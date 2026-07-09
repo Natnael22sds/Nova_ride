@@ -1,7 +1,50 @@
 import { createBooking as createBookingRepository } from "../repositories/booking.repository";
 import { generateBookingReference } from "../utils/bookingReference";
+import {
+  getAllBookings,
+  getBookingById,
+  updateBookingStatus
+} from "../repositories/booking.repository";
 
 
+export async function getBookingsService() {
+
+  return getAllBookings();
+
+}
+
+
+export async function getBookingService(
+  id:string
+) {
+
+  return getBookingById(id);
+
+}
+
+
+export async function approveBookingService(
+  id:string
+){
+
+  return updateBookingStatus(
+    id,
+    "APPROVED"
+  );
+
+}
+
+
+export async function rejectBookingService(
+  id:string
+){
+
+  return updateBookingStatus(
+    id,
+    "REJECTED"
+  );
+
+}
 interface BookingInput {
   customerName: string;
   customerEmail: string;

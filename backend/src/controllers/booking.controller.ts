@@ -13,7 +13,114 @@ import {
   errorResponse
 } from "../utils/apiResponse";
 
+import {
+ getBookingsService,
+ getBookingService,
+ approveBookingService,
+ rejectBookingService
+} from "../services/booking.service";
 
+
+export async function getBookingsController(
+ req:Request,
+ res:Response
+){
+
+ try {
+
+  const bookings =
+    await getBookingsService();
+
+  return successResponse(
+    res,
+    bookings
+  );
+
+
+ } catch(error:any){
+
+  return errorResponse(
+    res,
+    error.message
+  );
+
+ }
+
+}
+
+
+
+export async function getBookingController(
+ req:Request,
+ res:Response
+){
+
+ try {
+
+  const booking =
+    await getBookingService(
+      req.params.id
+    );
+
+
+  return successResponse(
+    res,
+    booking
+  );
+
+
+ }catch(error:any){
+
+  return errorResponse(
+    res,
+    error.message
+  );
+
+ }
+
+}
+
+
+
+export async function approveBookingController(
+ req:Request,
+ res:Response
+){
+
+ const booking =
+ await approveBookingService(
+   req.params.id
+ );
+
+
+ return successResponse(
+  res,
+  booking,
+  "Booking approved"
+ );
+
+}
+
+
+
+export async function rejectBookingController(
+ req:Request,
+ res:Response
+){
+
+ const booking =
+ await rejectBookingService(
+   req.params.id
+ );
+
+
+ return successResponse(
+  res,
+  booking,
+  "Booking rejected"
+ );
+
+}
 
 export async function createBookingController(
   req: Request,

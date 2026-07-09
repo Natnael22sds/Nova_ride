@@ -3,6 +3,7 @@ import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import morgan from "morgan";
+import authRoutes from "./auth/auth.routes";
 
 const app = express();
 
@@ -20,6 +21,10 @@ app.get("/health", (_, res) => {
     message: "NovaRide API is running 🚖"
   });
 });
+
+app.use("/api/v1/auth", 
+  authRoutes
+);
 
 app.use(
  "/api/v1/bookings",

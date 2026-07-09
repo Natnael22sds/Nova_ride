@@ -12,6 +12,12 @@ enum UserRole {
   DISPATCHER
 }
 
+enum DriverStatus {
+  AVAILABLE
+  ON_TRIP
+  OFF_DUTY
+}
+
 enum VehicleType {
   SEDAN
   SUV
@@ -77,8 +83,10 @@ model Driver {
   phone         String
   licenseNumber String
 
-  vehicle  Vehicle?
-  bookings Booking[]
+  status      DriverStatus @default(AVAILABLE)
+
+  vehicle     Vehicle?
+  bookings    Booking[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -90,10 +98,13 @@ model Vehicle {
   model             String
   year              Int
   plateNumber       String @unique
+
   vehicleType       VehicleType
+
   passengerCapacity Int
   luggageCapacity   Int
-  status            VehicleStatus
+
+  status            VehicleStatus @default(AVAILABLE)
 
   driverId String? @unique
   driver   Driver? @relation(fields: [driverId], references: [id])
@@ -108,9 +119,9 @@ model Booking {
   id               String @id @default(uuid())
   bookingReference String @unique
 
-  customerName  String
-  customerEmail String
-  customerPhone String
+  customerName     String
+  customerEmail    String
+  customerPhone    String
 
   pickupAddress      String
   destinationAddress String
@@ -123,9 +134,16 @@ model Booking {
   flightNumber String?
   notes        String?
 
+  isAirportPickup Boolean @default(false)
+
   estimatedDistance Float?
   estimatedDuration Float?
-  estimatedFare     Float
+
+  baseFare       Float?
+  distanceFare   Float?
+  timeFare       Float?
+
+  estimatedFare Float
 
   paymentOption PaymentOption
   paymentStatus PaymentStatus @default(PENDING)
@@ -139,7 +157,12 @@ model Booking {
   vehicle   Vehicle? @relation(fields: [vehicleId], references: [id])
 
   approvedById String?
-  approvedBy   User? @relation("ApprovedBy", fields: [approvedById], references: [id])
+  approvedBy User? @relation("ApprovedBy", fields: [approvedById], references: [id])
+
+  approvedAt DateTime?
+  pickedUpAt DateTime?
+  completedAt DateTime?
+  cancelledAt DateTime?
 
   payment Payment?
 

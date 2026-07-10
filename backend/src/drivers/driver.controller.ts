@@ -15,10 +15,11 @@ import {
   getAvailableDriversService
 } from "./driver.service";
 
+
 export async function getAvailableDriversController(
   req: Request,
   res: Response
-){
+) {
 
   try {
 
@@ -32,7 +33,7 @@ export async function getAvailableDriversController(
     );
 
 
-  } catch(error:any){
+  } catch(error:any) {
 
     return errorResponse(
       res,

@@ -6,7 +6,7 @@ import {
 
 export async function getAvailableVehiclesService(){
 
-  return getAvailableVehicles();
+ return getAvailableVehicles();
 
 }
 
@@ -31,3 +31,4 @@ export function assignDriverService(
     driverId
   );
 }
+

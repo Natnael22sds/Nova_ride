@@ -16,31 +16,33 @@ import {
   getAvailableVehiclesService
 } from "./vehicle.service";
 
+
+
 export async function getAvailableVehiclesController(
-  req: Request,
-  res: Response
+ req: Request,
+ res: Response
 ){
 
-  try {
+ try {
 
-    const vehicles =
-      await getAvailableVehiclesService();
-
-
-    return successResponse(
-      res,
-      vehicles
-    );
+  const vehicles =
+    await getAvailableVehiclesService();
 
 
-  } catch(error:any){
+  return successResponse(
+    res,
+    vehicles
+  );
 
-    return errorResponse(
-      res,
-      error.message
-    );
 
-  }
+ }catch(error:any){
+
+  return errorResponse(
+    res,
+    error.message
+  );
+
+ }
 
 }
 

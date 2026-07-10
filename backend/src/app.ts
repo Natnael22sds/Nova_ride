@@ -6,6 +6,7 @@ import morgan from "morgan";
 import authRoutes from "./auth/auth.routes";
 import driverRoutes from "./drivers/driver.routes";
 import vehicleRoutes from "./vehicles/vehicle.routes";
+import paymentRoutes from "./payments/payment.routes";
 
 const app = express();
 
@@ -41,6 +42,11 @@ app.use(
 app.use(
   "/api/v1/vehicles",
   vehicleRoutes
+);
+
+app.use(
+  "/api/v1/payments",
+  paymentRoutes
 );
 
 export default app;

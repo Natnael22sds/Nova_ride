@@ -11,6 +11,7 @@ import {
 import { authMiddleware } from "../middlewares/auth.middleware";
 import { authorizeRoles } from "../middlewares/role.middleware";
 
+
 const router = Router();
 
 router.post(
@@ -33,5 +34,4 @@ router.get(
  authorizeRoles("ADMIN", "DISPATCHER"),
  getAvailableDriversController
 );
-
 export default router;

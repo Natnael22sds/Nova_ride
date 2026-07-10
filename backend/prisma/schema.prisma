@@ -189,7 +189,7 @@ model Payment {
 
   amount Float
 
-  status PaymentStatus
+  status PaymentStatus @default(PENDING)
 
   paidAt DateTime?
 

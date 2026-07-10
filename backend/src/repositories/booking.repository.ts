@@ -1,4 +1,43 @@
 import prisma from "../prisma/client";
+import { canTransition } from "../utils/bookingStatus";
+
+
+async function validateTransition(
+  tx: any,
+  bookingId: string,
+  nextStatus: any
+) {
+
+  const booking = await tx.booking.findUnique({
+    where: {
+      id: bookingId
+    }
+  });
+
+
+  if (!booking) {
+    throw new Error("Booking not found");
+  }
+
+
+  if (
+    !canTransition(
+      booking.bookingStatus,
+      nextStatus
+    )
+  ) {
+
+    throw new Error(
+      `Cannot change booking from ${booking.bookingStatus} to ${nextStatus}`
+    );
+
+  }
+
+
+  return booking;
+
+}
+
 
 
 export async function createBooking(data: any) {
@@ -10,6 +49,7 @@ export async function createBooking(data: any) {
 }
 
 
+
 export async function cancelBooking(
   bookingId: string
 ) {
@@ -17,18 +57,13 @@ export async function cancelBooking(
   return prisma.$transaction(async (tx) => {
 
 
-    const booking = await tx.booking.findUnique({
+    const booking =
+      await validateTransition(
+        tx,
+        bookingId,
+        "CANCELLED"
+      );
 
-      where:{
-        id: bookingId
-      }
-
-    });
-
-
-    if (!booking) {
-      throw new Error("Booking not found");
-    }
 
 
     const pickupTime =
@@ -47,22 +82,11 @@ export async function cancelBooking(
       60 * 60 * 1000;
 
 
+
     if (difference < oneHour) {
 
       throw new Error(
         "Cancellation must be made at least 1 hour before pickup"
-      );
-
-    }
-
-
-    if (
-      booking.bookingStatus === "COMPLETED" ||
-      booking.bookingStatus === "PASSENGER_PICKED_UP"
-    ) {
-
-      throw new Error(
-        "This booking cannot be cancelled"
       );
 
     }
@@ -74,6 +98,7 @@ export async function cancelBooking(
       where:{
         id: bookingId
       },
+
 
       data:{
 
@@ -95,6 +120,7 @@ export async function cancelBooking(
           id:booking.driverId
         },
 
+
         data:{
           status:"AVAILABLE"
         }
@@ -113,8 +139,10 @@ export async function cancelBooking(
           id:booking.vehicleId
         },
 
+
         data:{
-          status:"AVAILABLE"
+          status:"AVAILABLE",
+          driverId:null
         }
 
       });
@@ -129,9 +157,44 @@ export async function cancelBooking(
         id:bookingId
       },
 
+
       include:{
+
         driver:true,
+
         vehicle:true
+
+      }
+
+    });
+
+
+  });
+
+}
+export async function updateBookingStatus(
+  id: string,
+  status: any
+) {
+
+  return prisma.$transaction(async (tx) => {
+
+
+    await validateTransition(
+      tx,
+      id,
+      status
+    );
+
+
+    return tx.booking.update({
+
+      where: {
+        id
+      },
+
+      data: {
+        bookingStatus: status
       }
 
     });
@@ -141,47 +204,9 @@ export async function cancelBooking(
 
 }
 
-export async function findBookingById(id:string){
-
-  return prisma.booking.findUnique({
-    where:{
-      id
-    }
-  });
-
-}
-
-export async function getAllBookings() {
-  return prisma.booking.findMany({
-    orderBy: {
-      createdAt: "desc"
-    }
-  });
-}
 
 
-export async function getBookingById(id: string) {
-  return prisma.booking.findUnique({
-    where: {
-      id
-    }
-  });
-}
 
-
-export async function updateBookingStatus(
-  id: string,
-  status: "APPROVED" | "REJECTED" | "CANCELLED"
-) {
-  return prisma.booking.update({
-    where: {
-      id
-    },
-    data: {
-      bookingStatus: status
-    }
-  });
-}
 
 export async function updateTripStatus(
   bookingId: string,
@@ -193,22 +218,40 @@ export async function updateTripStatus(
 
   return prisma.$transaction(async (tx) => {
 
-    const booking = await tx.booking.update({
+
+    const booking =
+      await validateTransition(
+        tx,
+        bookingId,
+        status
+      );
+
+
+
+    await tx.booking.update({
 
       where: {
         id: bookingId
       },
 
+
       data: {
 
         bookingStatus: status,
 
+
         ...(status === "PASSENGER_PICKED_UP" && {
+
           pickedUpAt: new Date()
+
         }),
 
+
+
         ...(status === "COMPLETED" && {
+
           completedAt: new Date()
+
         })
 
       }
@@ -216,8 +259,9 @@ export async function updateTripStatus(
     });
 
 
-    // When trip is completed,
-    // free the driver and vehicle
+
+
+    // Free driver and vehicle after completing trip
 
     if (status === "COMPLETED") {
 
@@ -239,6 +283,7 @@ export async function updateTripStatus(
       }
 
 
+
       if (booking.vehicleId) {
 
         await tx.vehicle.update({
@@ -248,7 +293,8 @@ export async function updateTripStatus(
           },
 
           data: {
-            status: "AVAILABLE"
+            status: "AVAILABLE",
+            driverId: null
           }
 
         });
@@ -258,11 +304,14 @@ export async function updateTripStatus(
     }
 
 
+
+
     return tx.booking.findUnique({
 
       where: {
         id: bookingId
       },
+
 
       include: {
 
@@ -278,7 +327,6 @@ export async function updateTripStatus(
   });
 
 }
-
 export async function assignBooking(
   bookingId: string,
   driverId: string,
@@ -288,11 +336,117 @@ export async function assignBooking(
 
   return prisma.$transaction(async (tx) => {
 
+
+    // 1. Get booking
+    const booking = await tx.booking.findUnique({
+
+      where: {
+        id: bookingId
+      }
+
+    });
+
+
+
+    if (!booking) {
+
+      throw new Error(
+        "Booking not found"
+      );
+
+    }
+
+
+
+    // 2. Prevent invalid assignments
+
+    if (
+      booking.bookingStatus === "COMPLETED" ||
+      booking.bookingStatus === "CANCELLED"
+    ) {
+
+      throw new Error(
+        "Completed or cancelled bookings cannot be assigned"
+      );
+
+    }
+
+
+
+    // 3. Check driver
+
+    const driver = await tx.driver.findUnique({
+
+      where: {
+        id: driverId
+      }
+
+    });
+
+
+
+    if (!driver) {
+
+      throw new Error(
+        "Driver not found"
+      );
+
+    }
+
+
+
+    if (driver.status !== "AVAILABLE") {
+
+      throw new Error(
+        "Driver is currently unavailable"
+      );
+
+    }
+
+
+
+
+    // 4. Check vehicle
+
+    const vehicle = await tx.vehicle.findUnique({
+
+      where: {
+        id: vehicleId
+      }
+
+    });
+
+
+
+    if (!vehicle) {
+
+      throw new Error(
+        "Vehicle not found"
+      );
+
+    }
+
+
+
+    if (vehicle.status !== "AVAILABLE") {
+
+      throw new Error(
+        "Vehicle is currently unavailable"
+      );
+
+    }
+
+
+
+
+    // 5. Assign booking
+
     await tx.booking.update({
 
       where: {
         id: bookingId
       },
+
 
       data: {
 
@@ -312,27 +466,16 @@ export async function assignBooking(
 
 
 
+
+
+    // 6. Make driver busy
+
     await tx.driver.update({
 
       where: {
         id: driverId
       },
 
-      data: {
-
-        status: "BUSY"
-
-      }
-
-    });
-
-
-
-    await tx.vehicle.update({
-
-      where: {
-        id: vehicleId
-      },
 
       data: {
 
@@ -344,13 +487,38 @@ export async function assignBooking(
 
 
 
-    // Return the final updated booking with latest driver and vehicle data
+
+
+    // 7. Make vehicle busy
+
+ await tx.vehicle.update({
+
+  where: {
+    id: vehicleId
+  },
+
+  data: {
+
+    status: "BUSY",
+
+    driverId: driverId
+
+  }
+
+});
+
+
+
+
+
+    // 8. Return updated booking
 
     return tx.booking.findUnique({
 
       where: {
         id: bookingId
       },
+
 
       include: {
 

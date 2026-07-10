@@ -34,7 +34,7 @@ export async function cancelBookingController(
 
   const booking =
     await cancelBookingService(
-      req.params.id
+      String(req.params.id)
     );
 
 
@@ -65,7 +65,7 @@ export async function updateTripStatusController(
 
     const booking =
       await updateTripStatusService(
-        req.params.id,
+        String(req.params.id),
         req.body.status
       );
 
@@ -127,7 +127,7 @@ export async function getBookingController(
 
   const booking =
     await getBookingService(
-      req.params.id
+      String(req.params.id)
     );
 
 
@@ -157,7 +157,7 @@ export async function approveBookingController(
 
  const booking =
  await approveBookingService(
-   req.params.id
+   String(req.params.id)
  );
 
 
@@ -178,7 +178,7 @@ export async function rejectBookingController(
 
  const booking =
  await rejectBookingService(
-   req.params.id
+   String(req.params.id)
  );
 
 
@@ -244,7 +244,7 @@ export async function assignBookingController(
 
     const booking =
       await assignBookingService(
-        req.params.id,
+        String(req.params.id),
         driverId,
         vehicleId,
         approvedById

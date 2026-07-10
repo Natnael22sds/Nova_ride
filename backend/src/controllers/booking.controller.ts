@@ -1,7 +1,12 @@
 import { Request, Response } from "express";
 
 import {
-  createBookingService
+  createBookingService,
+  assignBookingService,
+  getBookingsService,
+  getBookingService,
+  approveBookingService,
+  rejectBookingService
 } from "../services/booking.service";
 
 import {
@@ -13,12 +18,7 @@ import {
   errorResponse
 } from "../utils/apiResponse";
 
-import {
- getBookingsService,
- getBookingService,
- approveBookingService,
- rejectBookingService
-} from "../services/booking.service";
+
 
 
 export async function getBookingsController(
@@ -147,6 +147,50 @@ export async function createBookingController(
 
 
   } catch(error:any){
+
+    return errorResponse(
+      res,
+      error.message
+    );
+
+  }
+
+}
+
+export async function assignBookingController(
+  req: Request,
+  res: Response
+) {
+
+  try {
+
+    const {
+      driverId,
+      vehicleId
+    } = req.body;
+
+
+    const approvedById =
+      (req as any).user.userId;
+
+
+    const booking =
+      await assignBookingService(
+        req.params.id,
+        driverId,
+        vehicleId,
+        approvedById
+      );
+
+
+    return successResponse(
+      res,
+      booking,
+      "Booking assigned successfully"
+    );
+
+
+  } catch(error:any) {
 
     return errorResponse(
       res,

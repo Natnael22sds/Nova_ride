@@ -41,3 +41,19 @@ export async function updateDriverStatus(
     },
   });
 }
+
+export async function getAvailableDrivers() {
+
+  return prisma.driver.findMany({
+
+    where: {
+      status: "AVAILABLE"
+    },
+
+    orderBy: {
+      createdAt: "desc"
+    }
+
+  });
+
+}

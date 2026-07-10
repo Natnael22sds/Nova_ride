@@ -12,6 +12,38 @@ import {
   errorResponse
 } from "../utils/apiResponse";
 
+import {
+  getAvailableVehiclesService
+} from "./vehicle.service";
+
+export async function getAvailableVehiclesController(
+  req: Request,
+  res: Response
+){
+
+  try {
+
+    const vehicles =
+      await getAvailableVehiclesService();
+
+
+    return successResponse(
+      res,
+      vehicles
+    );
+
+
+  } catch(error:any){
+
+    return errorResponse(
+      res,
+      error.message
+    );
+
+  }
+
+}
+
 export async function createVehicleController(
   req: Request,
   res: Response

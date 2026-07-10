@@ -41,3 +41,19 @@ export function assignDriver(
     }
   });
 }
+
+export async function getAvailableVehicles() {
+
+  return prisma.vehicle.findMany({
+
+    where: {
+      status: "AVAILABLE"
+    },
+
+    orderBy: {
+      createdAt: "desc"
+    }
+
+  });
+
+}

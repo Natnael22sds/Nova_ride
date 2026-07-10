@@ -11,6 +11,37 @@ import {
   successResponse,
   errorResponse,
 } from "../utils/apiResponse";
+import {
+  getAvailableDriversService
+} from "./driver.service";
+
+export async function getAvailableDriversController(
+  req: Request,
+  res: Response
+){
+
+  try {
+
+    const drivers =
+      await getAvailableDriversService();
+
+
+    return successResponse(
+      res,
+      drivers
+    );
+
+
+  } catch(error:any){
+
+    return errorResponse(
+      res,
+      error.message
+    );
+
+  }
+
+}
 
 export async function createDriverController(
   req: Request,

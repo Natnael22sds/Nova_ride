@@ -1,4 +1,14 @@
 import * as repository from "./vehicle.repository";
+import {
+  getAvailableVehicles
+} from "./vehicle.repository";
+
+
+export async function getAvailableVehiclesService(){
+
+  return getAvailableVehicles();
+
+}
 
 export function createVehicleService(data: any) {
   return repository.createVehicle(data);

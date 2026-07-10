@@ -1,10 +1,12 @@
-import { createBooking as createBookingRepository } from "../repositories/booking.repository";
-import { generateBookingReference } from "../utils/bookingReference";
 import {
+  createBooking as createBookingRepository,
+  assignBooking as assignBookingRepository,
   getAllBookings,
   getBookingById,
   updateBookingStatus
 } from "../repositories/booking.repository";
+import { generateBookingReference } from "../utils/bookingReference";
+
 
 
 export async function getBookingsService() {
@@ -97,5 +99,21 @@ export async function createBookingService(
 
 
   return booking;
+
+}
+
+export async function assignBookingService(
+  bookingId: string,
+  driverId: string,
+  vehicleId: string,
+  approvedById: string
+) {
+
+  return assignBookingRepository(
+    bookingId,
+    driverId,
+    vehicleId,
+    approvedById
+  );
 
 }

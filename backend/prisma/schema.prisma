@@ -15,6 +15,7 @@ enum UserRole {
 enum DriverStatus {
   AVAILABLE
   ON_TRIP
+  BUSY
   OFF_DUTY
 }
 

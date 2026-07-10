@@ -6,6 +6,16 @@ import {
   getDriverById,
   updateDriverStatus,
 } from "./driver.repository";
+import {
+  getAvailableDrivers
+} from "./driver.repository";
+
+
+export async function getAvailableDriversService(){
+
+  return getAvailableDrivers();
+
+}
 
 export function createDriverService(data: {
   fullName: string;

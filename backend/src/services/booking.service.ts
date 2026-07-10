@@ -6,8 +6,25 @@ import {
   updateBookingStatus
 } from "../repositories/booking.repository";
 import { generateBookingReference } from "../utils/bookingReference";
+import {
+  updateTripStatus
+} from "../repositories/booking.repository";
 
 
+export async function updateTripStatusService(
+  bookingId: string,
+  status:
+    | "DRIVER_EN_ROUTE"
+    | "PASSENGER_PICKED_UP"
+    | "COMPLETED"
+){
+
+  return updateTripStatus(
+    bookingId,
+    status
+  );
+
+}
 
 export async function getBookingsService() {
 

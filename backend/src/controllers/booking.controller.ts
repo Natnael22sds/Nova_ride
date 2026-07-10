@@ -18,7 +18,42 @@ import {
   errorResponse
 } from "../utils/apiResponse";
 
+import {
+  updateTripStatusService
+} from "../services/booking.service";
 
+
+export async function updateTripStatusController(
+  req: Request,
+  res: Response
+){
+
+  try {
+
+    const booking =
+      await updateTripStatusService(
+        req.params.id,
+        req.body.status
+      );
+
+
+    return successResponse(
+      res,
+      booking,
+      "Trip status updated successfully"
+    );
+
+
+  } catch(error:any){
+
+    return errorResponse(
+      res,
+      error.message
+    );
+
+  }
+
+}
 
 
 export async function getBookingsController(

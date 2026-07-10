@@ -5,7 +5,8 @@ import {
   getBookingController,
   assignBookingController,
   approveBookingController,
-  rejectBookingController
+  rejectBookingController,
+  updateTripStatusController
 } from "../controllers/booking.controller";
 
 import { authMiddleware } from "../middlewares/auth.middleware";
@@ -51,6 +52,13 @@ router.patch(
  authMiddleware,
  authorizeRoles("ADMIN", "DISPATCHER"),
  assignBookingController
+);
+
+router.patch(
+ "/:id/status",
+ authMiddleware,
+ authorizeRoles("ADMIN", "DISPATCHER"),
+ updateTripStatusController
 );
 
 export default router;

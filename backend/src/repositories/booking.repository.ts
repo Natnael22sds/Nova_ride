@@ -52,6 +52,102 @@ export async function updateBookingStatus(
   });
 }
 
+export async function updateTripStatus(
+  bookingId: string,
+  status:
+    | "DRIVER_EN_ROUTE"
+    | "PASSENGER_PICKED_UP"
+    | "COMPLETED"
+) {
+
+  return prisma.$transaction(async (tx) => {
+
+    const booking = await tx.booking.update({
+
+      where: {
+        id: bookingId
+      },
+
+      data: {
+
+        bookingStatus: status,
+
+        ...(status === "PASSENGER_PICKED_UP" && {
+          pickedUpAt: new Date()
+        }),
+
+        ...(status === "COMPLETED" && {
+          completedAt: new Date()
+        })
+
+      }
+
+    });
+
+
+    // When trip is completed,
+    // free the driver and vehicle
+
+    if (status === "COMPLETED") {
+
+
+      if (booking.driverId) {
+
+        await tx.driver.update({
+
+          where: {
+            id: booking.driverId
+          },
+
+          data: {
+            status: "AVAILABLE"
+          }
+
+        });
+
+      }
+
+
+      if (booking.vehicleId) {
+
+        await tx.vehicle.update({
+
+          where: {
+            id: booking.vehicleId
+          },
+
+          data: {
+            status: "AVAILABLE"
+          }
+
+        });
+
+      }
+
+    }
+
+
+    return tx.booking.findUnique({
+
+      where: {
+        id: bookingId
+      },
+
+      include: {
+
+        driver: true,
+
+        vehicle: true
+
+      }
+
+    });
+
+
+  });
+
+}
+
 export async function assignBooking(
   bookingId: string,
   driverId: string,

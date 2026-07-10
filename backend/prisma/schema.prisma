@@ -78,15 +78,16 @@ model User {
 
 model Driver {
   id            String @id @default(uuid())
+
   fullName      String
   email         String @unique
   phone         String
   licenseNumber String
 
-  status      DriverStatus @default(AVAILABLE)
+  status DriverStatus @default(AVAILABLE)
 
-  vehicle     Vehicle?
-  bookings    Booking[]
+  vehicle  Vehicle?
+  bookings Booking[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -94,17 +95,22 @@ model Driver {
 
 model Vehicle {
   id                String @id @default(uuid())
+
   make              String
   model             String
   year              Int
+
+  color             String
+
   plateNumber       String @unique
 
   vehicleType       VehicleType
 
   passengerCapacity Int
+
   luggageCapacity   Int
 
-  status            VehicleStatus @default(AVAILABLE)
+  status VehicleStatus @default(AVAILABLE)
 
   driverId String? @unique
   driver   Driver? @relation(fields: [driverId], references: [id])

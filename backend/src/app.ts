@@ -4,6 +4,8 @@ import cors from "cors";
 import helmet from "helmet";
 import morgan from "morgan";
 import authRoutes from "./auth/auth.routes";
+import driverRoutes from "./drivers/driver.routes";
+import vehicleRoutes from "./vehicles/vehicle.routes";
 
 const app = express();
 
@@ -29,6 +31,16 @@ app.use("/api/v1/auth",
 app.use(
  "/api/v1/bookings",
  bookingRoutes
+);
+
+app.use(
+  "/api/v1/drivers",
+  driverRoutes
+);
+
+app.use(
+  "/api/v1/vehicles",
+  vehicleRoutes
 );
 
 export default app;

@@ -21,7 +21,40 @@ import {
 import {
   updateTripStatusService
 } from "../services/booking.service";
+import {
+ cancelBookingService
+} from "../services/booking.service";
 
+export async function cancelBookingController(
+ req:Request,
+ res:Response
+){
+
+ try {
+
+  const booking =
+    await cancelBookingService(
+      req.params.id
+    );
+
+
+  return successResponse(
+    res,
+    booking,
+    "Booking cancelled successfully"
+  );
+
+
+ }catch(error:any){
+
+  return errorResponse(
+    res,
+    error.message
+  );
+
+ }
+
+}
 
 export async function updateTripStatusController(
   req: Request,

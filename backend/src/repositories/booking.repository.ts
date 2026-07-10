@@ -10,6 +10,137 @@ export async function createBooking(data: any) {
 }
 
 
+export async function cancelBooking(
+  bookingId: string
+) {
+
+  return prisma.$transaction(async (tx) => {
+
+
+    const booking = await tx.booking.findUnique({
+
+      where:{
+        id: bookingId
+      }
+
+    });
+
+
+    if (!booking) {
+      throw new Error("Booking not found");
+    }
+
+
+    const pickupTime =
+      new Date(booking.pickupDateTime);
+
+
+    const now =
+      new Date();
+
+
+    const difference =
+      pickupTime.getTime() - now.getTime();
+
+
+    const oneHour =
+      60 * 60 * 1000;
+
+
+    if (difference < oneHour) {
+
+      throw new Error(
+        "Cancellation must be made at least 1 hour before pickup"
+      );
+
+    }
+
+
+    if (
+      booking.bookingStatus === "COMPLETED" ||
+      booking.bookingStatus === "PASSENGER_PICKED_UP"
+    ) {
+
+      throw new Error(
+        "This booking cannot be cancelled"
+      );
+
+    }
+
+
+
+    await tx.booking.update({
+
+      where:{
+        id: bookingId
+      },
+
+      data:{
+
+        bookingStatus:"CANCELLED",
+
+        cancelledAt:new Date()
+
+      }
+
+    });
+
+
+
+    if(booking.driverId){
+
+      await tx.driver.update({
+
+        where:{
+          id:booking.driverId
+        },
+
+        data:{
+          status:"AVAILABLE"
+        }
+
+      });
+
+    }
+
+
+
+    if(booking.vehicleId){
+
+      await tx.vehicle.update({
+
+        where:{
+          id:booking.vehicleId
+        },
+
+        data:{
+          status:"AVAILABLE"
+        }
+
+      });
+
+    }
+
+
+
+    return tx.booking.findUnique({
+
+      where:{
+        id:bookingId
+      },
+
+      include:{
+        driver:true,
+        vehicle:true
+      }
+
+    });
+
+
+  });
+
+}
+
 export async function findBookingById(id:string){
 
   return prisma.booking.findUnique({

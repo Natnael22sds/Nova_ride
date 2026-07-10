@@ -9,6 +9,20 @@ import { generateBookingReference } from "../utils/bookingReference";
 import {
   updateTripStatus
 } from "../repositories/booking.repository";
+import {
+ cancelBooking
+} from "../repositories/booking.repository";
+
+
+export async function cancelBookingService(
+ bookingId:string
+){
+
+ return cancelBooking(
+   bookingId
+ );
+
+}
 
 
 export async function updateTripStatusService(

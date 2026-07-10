@@ -11,6 +11,9 @@ import {
 
 import { authMiddleware } from "../middlewares/auth.middleware";
 import { authorizeRoles } from "../middlewares/role.middleware";
+import {
+ cancelBookingController
+} from "../controllers//booking.controller";
 
 const router = Router();
 
@@ -59,6 +62,13 @@ router.patch(
  authMiddleware,
  authorizeRoles("ADMIN", "DISPATCHER"),
  updateTripStatusController
+);
+
+router.patch(
+ "/:id/cancel",
+ authMiddleware,
+ authorizeRoles("ADMIN","DISPATCHER"),
+ cancelBookingController
 );
 
 export default router;

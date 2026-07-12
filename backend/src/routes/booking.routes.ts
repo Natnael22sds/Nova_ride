@@ -18,11 +18,6 @@ import {
 const router = Router();
 
 router.post(
-  "/",
-  createBookingController
-);
-
-router.post(
  "/",
  createBookingController
 );
@@ -60,7 +55,7 @@ router.patch(
 router.patch(
  "/:id/status",
  authMiddleware,
- authorizeRoles("ADMIN", "DISPATCHER"),
+ authorizeRoles("DRIVER"),
  updateTripStatusController
 );
 
@@ -70,5 +65,6 @@ router.patch(
  authorizeRoles("ADMIN","DISPATCHER"),
  cancelBookingController
 );
+
 
 export default router;

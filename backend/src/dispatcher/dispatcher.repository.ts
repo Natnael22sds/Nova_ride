@@ -1,0 +1,163 @@
+import prisma from "../prisma/client";
+
+
+export async function getDispatcherDashboard() {
+
+
+  const pendingBookings =
+    await prisma.booking.findMany({
+
+      where: {
+        bookingStatus: "PENDING"
+      },
+
+      orderBy: {
+        createdAt: "desc"
+      }
+
+    });
+
+
+
+  const approvedBookings =
+    await prisma.booking.findMany({
+
+      where: {
+        bookingStatus: "APPROVED"
+      },
+
+      orderBy: {
+        createdAt: "desc"
+      }
+
+    });
+
+
+
+  const assignedTrips =
+    await prisma.booking.findMany({
+
+      where: {
+        bookingStatus: "DRIVER_ASSIGNED"
+      },
+
+      include: {
+
+        driver: true,
+
+        vehicle: true
+
+      },
+
+      orderBy: {
+        createdAt: "desc"
+      }
+
+    });
+
+
+
+  const availableDrivers =
+    await prisma.driver.findMany({
+
+      where: {
+        status: "AVAILABLE"
+      },
+
+      orderBy: {
+        createdAt: "desc"
+      }
+
+    });
+
+
+
+  const availableVehicles =
+    await prisma.vehicle.findMany({
+
+      where: {
+        status: "AVAILABLE"
+      },
+
+      orderBy: {
+        createdAt: "desc"
+      }
+
+    });
+
+    const busyDrivers =
+  await prisma.driver.count({
+    where: {
+      status: "BUSY"
+    }
+  });
+
+const availableDriversCount =
+  await prisma.driver.count({
+    where: {
+      status: "AVAILABLE"
+    }
+  });
+
+const busyVehicles =
+  await prisma.vehicle.count({
+    where: {
+      status: "BUSY"
+    }
+  });
+
+const availableVehiclesCount =
+  await prisma.vehicle.count({
+    where: {
+      status: "AVAILABLE"
+    }
+  });
+
+const pendingBookingsCount =
+  await prisma.booking.count({
+    where: {
+      bookingStatus: "PENDING"
+    }
+  });
+
+const completedTrips =
+  await prisma.booking.count({
+    where: {
+      bookingStatus: "COMPLETED"
+    }
+  });
+
+
+
+  return {
+
+  statistics: {
+
+    pendingBookings: pendingBookingsCount,
+
+    completedTrips,
+
+    availableDrivers: availableDriversCount,
+
+    busyDrivers,
+
+    availableVehicles: availableVehiclesCount,
+
+    busyVehicles
+
+  },
+
+  pendingBookings,
+
+  approvedBookings,
+
+  assignedTrips,
+
+  availableDrivers,
+
+  availableVehicles
+
+};
+
+
+}

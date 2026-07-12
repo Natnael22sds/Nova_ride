@@ -1,39 +1,54 @@
-import { PrismaClient, UserRole } from "@prisma/client";
 import bcrypt from "bcrypt";
-
-const prisma = new PrismaClient();
+import prisma from "../src/prisma/client";
 
 async function main() {
-  const existingAdmin = await prisma.user.findUnique({
+
+  const passwordHash = await bcrypt.hash(
+    "Admin@123",
+    10
+  );
+
+
+  const admin = await prisma.user.upsert({
+
     where: {
-      email: "admin@novaride.ca",
+      email: "admin@novaride.ca"
     },
-  });
 
-  if (existingAdmin) {
-    console.log("✅ Admin user already exists.");
-    return;
-  }
+    update: {},
 
-  const passwordHash = await bcrypt.hash("Admin@123", 10);
+    create: {
 
-  await prisma.user.create({
-    data: {
-      fullName: "NovaRide Administrator",
+      fullName: "NovaRide Admin",
+
       email: "admin@novaride.ca",
+
       passwordHash,
-      role: UserRole.ADMIN,
-    },
+
+      role: "ADMIN"
+
+    }
+
   });
 
-  console.log("✅ Admin user created successfully.");
+
+  console.log("Admin created:", admin.email);
+
 }
 
+
 main()
-  .catch((error) => {
-    console.error(error);
-    process.exit(1);
-  })
-  .finally(async () => {
-    await prisma.$disconnect();
-  });
+.then(async () => {
+
+  await prisma.$disconnect();
+
+})
+.catch(async (e) => {
+
+  console.error(e);
+
+  await prisma.$disconnect();
+
+  process.exit(1);
+
+});

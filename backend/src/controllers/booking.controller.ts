@@ -6,7 +6,9 @@ import {
   getBookingsService,
   getBookingService,
   approveBookingService,
-  rejectBookingService
+  rejectBookingService,
+  updateTripStatusService,
+  cancelBookingService
 } from "../services/booking.service";
 
 import {
@@ -18,12 +20,7 @@ import {
   errorResponse
 } from "../utils/apiResponse";
 
-import {
-  updateTripStatusService
-} from "../services/booking.service";
-import {
- cancelBookingService
-} from "../services/booking.service";
+
 
 export async function cancelBookingController(
  req:Request,
@@ -88,34 +85,117 @@ export async function updateTripStatusController(
 
 }
 
-
 export async function getBookingsController(
- req:Request,
- res:Response
-){
+  req: Request,
+  res: Response
+) {
 
- try {
+  try {
 
-  const bookings =
-    await getBookingsService();
-
-  return successResponse(
-    res,
-    bookings
-  );
+    const page =
+      Number(req.query.page) || 1;
 
 
- } catch(error:any){
+    const limit =
+      Number(req.query.limit) || 10;
 
-  return errorResponse(
-    res,
-    error.message
-  );
 
- }
+    const status =
+      req.query.status as string | undefined;
+
+
+    const paymentStatus =
+      req.query.paymentStatus as string | undefined;
+
+
+    const customerName =
+      req.query.customerName as string | undefined;
+
+
+    const bookingReference =
+      req.query.bookingReference as string | undefined;
+
+
+    const sortBy =
+      req.query.sortBy as string | undefined;
+
+
+    const order =
+      (req.query.order as "asc" | "desc") || "desc";
+
+
+    const result =
+      await getBookingsService({
+
+        page,
+
+        limit,
+
+        status,
+
+        paymentStatus,
+
+        customerName,
+
+        bookingReference,
+
+        sortBy,
+
+        order
+
+      });
+
+
+
+    return successResponse(
+      res,
+      {
+
+        bookings: result.bookings,
+
+
+        pagination: {
+
+          page,
+
+          limit,
+
+
+          totalItems:
+            result.totalItems,
+
+
+          totalPages:
+            Math.ceil(
+              result.totalItems / limit
+            ),
+
+
+          hasNext:
+            page * limit < result.totalItems,
+
+
+          hasPrevious:
+            page > 1
+
+        }
+
+      }
+    );
+
+
+  } catch (error:any) {
+
+
+    return errorResponse(
+      res,
+      error.message
+    );
+
+
+  }
 
 }
-
 
 
 export async function getBookingController(
@@ -151,42 +231,62 @@ export async function getBookingController(
 
 
 export async function approveBookingController(
- req:Request,
- res:Response
-){
+  req: Request,
+  res: Response
+) {
 
- const booking =
- await approveBookingService(
-   String(req.params.id)
- );
+  try {
 
+    const booking =
+      await approveBookingService(
+        String(req.params.id)
+      );
 
- return successResponse(
-  res,
-  booking,
-  "Booking approved"
- );
+    return successResponse(
+      res,
+      booking,
+      "Booking approved"
+    );
+
+  } catch (error: any) {
+
+    return errorResponse(
+      res,
+      error.message
+    );
+
+  }
 
 }
 
 
 
 export async function rejectBookingController(
- req:Request,
- res:Response
-){
+  req: Request,
+  res: Response
+) {
 
- const booking =
- await rejectBookingService(
-   String(req.params.id)
- );
+  try {
 
+    const booking =
+      await rejectBookingService(
+        String(req.params.id)
+      );
 
- return successResponse(
-  res,
-  booking,
-  "Booking rejected"
- );
+    return successResponse(
+      res,
+      booking,
+      "Booking rejected"
+    );
+
+  } catch (error: any) {
+
+    return errorResponse(
+      res,
+      error.message
+    );
+
+  }
 
 }
 

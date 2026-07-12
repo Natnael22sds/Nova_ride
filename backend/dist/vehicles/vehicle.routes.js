@@ -1,0 +1,11 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const vehicle_controller_1 = require("./vehicle.controller");
+const auth_middleware_1 = require("../middlewares/auth.middleware");
+const role_middleware_1 = require("../middlewares/role.middleware");
+const router = (0, express_1.Router)();
+router.post("/", auth_middleware_1.authMiddleware, (0, role_middleware_1.authorizeRoles)("ADMIN"), vehicle_controller_1.createVehicleController);
+router.get("/", auth_middleware_1.authMiddleware, (0, role_middleware_1.authorizeRoles)("ADMIN", "DISPATCHER"), vehicle_controller_1.getVehiclesController);
+router.get("/available", auth_middleware_1.authMiddleware, (0, role_middleware_1.authorizeRoles)("ADMIN", "DISPATCHER"), vehicle_controller_1.getAvailableVehiclesController);
+exports.default = router;

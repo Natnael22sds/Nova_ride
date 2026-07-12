@@ -1,0 +1,17 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const booking_controller_1 = require("../controllers/booking.controller");
+const auth_middleware_1 = require("../middlewares/auth.middleware");
+const role_middleware_1 = require("../middlewares/role.middleware");
+const booking_controller_2 = require("../controllers//booking.controller");
+const router = (0, express_1.Router)();
+router.post("/", booking_controller_1.createBookingController);
+router.get("/", auth_middleware_1.authMiddleware, booking_controller_1.getBookingsController);
+router.get("/:id", booking_controller_1.getBookingController);
+router.patch("/:id/approve", auth_middleware_1.authMiddleware, booking_controller_1.approveBookingController);
+router.patch("/:id/reject", auth_middleware_1.authMiddleware, booking_controller_1.rejectBookingController);
+router.patch("/:id/assign", auth_middleware_1.authMiddleware, (0, role_middleware_1.authorizeRoles)("ADMIN", "DISPATCHER"), booking_controller_1.assignBookingController);
+router.patch("/:id/status", auth_middleware_1.authMiddleware, (0, role_middleware_1.authorizeRoles)("DRIVER"), booking_controller_1.updateTripStatusController);
+router.patch("/:id/cancel", auth_middleware_1.authMiddleware, (0, role_middleware_1.authorizeRoles)("ADMIN", "DISPATCHER"), booking_controller_2.cancelBookingController);
+exports.default = router;

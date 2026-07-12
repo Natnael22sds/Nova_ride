@@ -1,30 +1,46 @@
 import { Request, Response } from "express";
+import {
+  createPaymentSchema,
+  markPaymentPaidSchema,
+  markPaymentFailedSchema
+} from "./payment.validator";
 
 import {
   createPaymentService,
-  getPaymentsService,
   getPaymentService,
-  payPaymentService
+  getBookingPaymentService,
+  payPaymentService,
+  failPaymentService,
+  getPaymentsService
 } from "./payment.service";
-
-import { createPaymentSchema } from "./payment.validator";
 
 import {
   successResponse,
   errorResponse
 } from "../utils/apiResponse";
 
+
+
 export async function createPaymentController(
   req: Request,
   res: Response
 ) {
+
   try {
 
-    const validatedData =
-      createPaymentSchema.parse(req.body);
+  const {
+  bookingId,
+  provider
+} =
+createPaymentSchema.parse(req.body);
+
 
     const payment =
-      await createPaymentService(validatedData);
+      await createPaymentService(
+        bookingId,
+        provider
+      );
+
 
     return successResponse(
       res,
@@ -32,7 +48,8 @@ export async function createPaymentController(
       "Payment created successfully"
     );
 
-  } catch (error: any) {
+
+  } catch(error:any) {
 
     return errorResponse(
       res,
@@ -40,7 +57,153 @@ export async function createPaymentController(
     );
 
   }
+
 }
+
+
+
+export async function getPaymentController(
+  req: Request,
+  res: Response
+) {
+
+  try {
+
+    const payment =
+      await getPaymentService(
+        String(req.params.id)
+      );
+
+
+    return successResponse(
+      res,
+      payment
+    );
+
+
+  } catch(error:any) {
+
+    return errorResponse(
+      res,
+      error.message
+    );
+
+  }
+
+}
+
+
+
+export async function getBookingPaymentController(
+  req: Request,
+  res: Response
+) {
+
+  try {
+
+    const payment =
+      await getBookingPaymentService(
+        String(req.params.bookingId)
+      );
+
+
+    return successResponse(
+      res,
+      payment
+    );
+
+
+  } catch(error:any) {
+
+    return errorResponse(
+      res,
+      error.message
+    );
+
+  }
+
+}
+
+
+
+export async function markPaymentPaidController(
+  req: Request,
+  res: Response
+) {
+
+  try {
+
+  const {
+    transactionId
+  } =
+  markPaymentPaidSchema.parse(req.body);
+
+    const payment =
+      await payPaymentService(
+        String(req.params.id),
+        transactionId
+      );
+
+
+    return successResponse(
+      res,
+      payment,
+      "Payment completed successfully"
+    );
+
+
+  } catch(error:any) {
+
+    return errorResponse(
+      res,
+      error.message
+    );
+
+  }
+
+}
+
+
+
+export async function markPaymentFailedController(
+  req: Request,
+  res: Response
+) {
+
+  try {
+
+   const {
+      reason
+    } =
+    markPaymentFailedSchema.parse(req.body);
+
+
+    const payment =
+      await failPaymentService(
+        String(req.params.id),
+        reason
+      );
+
+
+    return successResponse(
+      res,
+      payment,
+      "Payment failed"
+    );
+
+
+  } catch(error:any) {
+
+    return errorResponse(
+      res,
+      error.message
+    );
+
+  }
+
+}
+
+
 
 export async function getPaymentsController(
   req: Request,
@@ -52,72 +215,14 @@ export async function getPaymentsController(
     const payments =
       await getPaymentsService();
 
+
     return successResponse(
       res,
       payments
     );
 
-  } catch (error: any) {
 
-    return errorResponse(
-      res,
-      error.message
-    );
-
-  }
-
-}
-
-export async function getPaymentController(
-  req: Request,
-  res: Response
-) {
-
-  try {
-
-    const payment =
-      await getPaymentService(
-       String(req.params.id)
-      );
-
-    return successResponse(
-      res,
-      payment
-    );
-
-  } catch (error: any) {
-
-    return errorResponse(
-      res,
-      error.message
-    );
-
-  }
-
-}
-
-export async function payPaymentController(
-  req: Request,
-  res: Response
-) {
-
-  try {
-
-    const { transactionId } = req.body;
-
-    const payment =
-      await payPaymentService(
-        String(req.params.id),
-        transactionId
-      );
-
-    return successResponse(
-      res,
-      payment,
-      "Payment completed successfully"
-    );
-
-  } catch (error: any) {
+  } catch(error:any) {
 
     return errorResponse(
       res,

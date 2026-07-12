@@ -1,6 +1,17 @@
 import prisma from "../prisma/client";
 import { canTransition } from "../utils/bookingStatus";
 
+interface GetBookingsOptions {
+  page: number;
+  limit: number;
+  status?: string;
+  paymentStatus?: string;
+  customerName?: string;
+  bookingReference?: string;
+  sortBy?: string;
+  order?: "asc" | "desc";
+}
+
 
 async function validateTransition(
   tx: any,
@@ -33,6 +44,104 @@ async function validateTransition(
 
   }
 
+
+  return booking;
+
+}
+
+export async function getAllBookings(
+  options: GetBookingsOptions
+) {
+
+  const {
+    page,
+    limit,
+    status,
+    paymentStatus,
+    customerName,
+    bookingReference,
+    sortBy = "createdAt",
+    order = "desc"
+  } = options;
+
+  const skip = (page - 1) * limit;
+
+  const where: any = {};
+
+  if (status) {
+    where.bookingStatus = status;
+  }
+
+  if (paymentStatus) {
+    where.paymentStatus = paymentStatus;
+  }
+
+  if (customerName) {
+    where.customerName = {
+      contains: customerName,
+      mode: "insensitive"
+    };
+  }
+
+  if (bookingReference) {
+    where.bookingReference = {
+      contains: bookingReference,
+      mode: "insensitive"
+    };
+  }
+
+  const bookings = await prisma.booking.findMany({
+
+    where,
+
+    include: {
+      driver: true,
+      vehicle: true
+    },
+
+    orderBy: {
+      [sortBy]: order
+    },
+
+    skip,
+
+    take: limit
+
+  });
+
+  const totalItems = await prisma.booking.count({
+    where
+  });
+
+  return {
+    bookings,
+    totalItems
+  };
+
+}
+
+
+export async function getBookingById(
+  id: string
+) {
+
+  const booking =
+    await prisma.booking.findUnique({
+
+      where: {
+        id
+      },
+
+      include: {
+        driver: true,
+        vehicle: true
+      }
+
+    });
+
+  if (!booking) {
+    throw new Error("Booking not found");
+  }
 
   return booking;
 

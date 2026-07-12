@@ -3,15 +3,11 @@ import {
   assignBooking as assignBookingRepository,
   getAllBookings,
   getBookingById,
-  updateBookingStatus
+  updateBookingStatus,
+  updateTripStatus,
+  cancelBooking
 } from "../repositories/booking.repository";
 import { generateBookingReference } from "../utils/bookingReference";
-import {
-  updateTripStatus
-} from "../repositories/booking.repository";
-import {
- cancelBooking
-} from "../repositories/booking.repository";
 
 
 export async function cancelBookingService(
@@ -40,9 +36,35 @@ export async function updateTripStatusService(
 
 }
 
-export async function getBookingsService() {
+interface GetBookingsOptions {
 
-  return getAllBookings();
+  page: number;
+
+  limit: number;
+
+  status?: string;
+
+  paymentStatus?: string;
+
+  customerName?: string;
+
+  bookingReference?: string;
+
+  sortBy?: string;
+
+  order?: "asc" | "desc";
+
+}
+
+
+
+export async function getBookingsService(
+  options: GetBookingsOptions
+) {
+
+  return getAllBookings(
+    options
+  );
 
 }
 

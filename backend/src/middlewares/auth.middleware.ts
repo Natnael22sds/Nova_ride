@@ -1,14 +1,14 @@
 import { Request, Response, NextFunction } from "express";
 import { verifyToken } from "../utils/jwt";
 import { errorResponse } from "../utils/apiResponse";
+import { UserRole } from "@prisma/client";
 
 export interface AuthRequest extends Request {
   user?: {
     userId: string;
-    role: "ADMIN" | "DISPATCHER";
+    role: UserRole;
   };
 }
-
 
 export function authMiddleware(
   req: AuthRequest,

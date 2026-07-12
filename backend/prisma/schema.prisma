@@ -10,6 +10,7 @@ datasource db {
 enum UserRole {
   ADMIN
   DISPATCHER
+  DRIVER
 }
 
 enum DriverStatus {
@@ -65,11 +66,15 @@ enum PaymentProvider {
 }
 
 model User {
-  id           String   @id @default(uuid())
+  id String @id @default(uuid())
+
   fullName     String
-  email        String   @unique
+  email        String @unique
   passwordHash String
-  role         UserRole
+
+  role UserRole
+
+  driver Driver?
 
   approvedBookings Booking[] @relation("ApprovedBy")
 
@@ -78,16 +83,19 @@ model User {
 }
 
 model Driver {
-  id            String @id @default(uuid())
+  id String @id @default(uuid())
 
-  fullName      String
-  email         String @unique
-  phone         String
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id])
+
+  phone String
+
   licenseNumber String
 
   status DriverStatus @default(AVAILABLE)
 
-  vehicle  Vehicle?
+  vehicle Vehicle?
+
   bookings Booking[]
 
   createdAt DateTime @default(now())
@@ -95,21 +103,21 @@ model Driver {
 }
 
 model Vehicle {
-  id                String @id @default(uuid())
+  id String @id @default(uuid())
 
-  make              String
-  model             String
-  year              Int
+  make  String
+  model String
+  year  Int
 
-  color             String
+  color String
 
-  plateNumber       String @unique
+  plateNumber String @unique
 
-  vehicleType       VehicleType
+  vehicleType VehicleType
 
   passengerCapacity Int
 
-  luggageCapacity   Int
+  luggageCapacity Int
 
   status VehicleStatus @default(AVAILABLE)
 
@@ -126,9 +134,9 @@ model Booking {
   id               String @id @default(uuid())
   bookingReference String @unique
 
-  customerName     String
-  customerEmail    String
-  customerPhone    String
+  customerName  String
+  customerEmail String
+  customerPhone String
 
   pickupAddress      String
   destinationAddress String
@@ -146,9 +154,9 @@ model Booking {
   estimatedDistance Float?
   estimatedDuration Float?
 
-  baseFare       Float?
-  distanceFare   Float?
-  timeFare       Float?
+  baseFare     Float?
+  distanceFare Float?
+  timeFare     Float?
 
   estimatedFare Float
 
@@ -164,10 +172,10 @@ model Booking {
   vehicle   Vehicle? @relation(fields: [vehicleId], references: [id])
 
   approvedById String?
-  approvedBy User? @relation("ApprovedBy", fields: [approvedById], references: [id])
+  approvedBy   User?   @relation("ApprovedBy", fields: [approvedById], references: [id])
 
-  approvedAt DateTime?
-  pickedUpAt DateTime?
+  approvedAt  DateTime?
+  pickedUpAt  DateTime?
   completedAt DateTime?
   cancelledAt DateTime?
 
@@ -181,7 +189,7 @@ model Payment {
   id String @id @default(uuid())
 
   bookingId String @unique
-  booking   Booking @relation(fields: [bookingId], references: [id])
+  booking Booking @relation(fields: [bookingId], references: [id])
 
   provider PaymentProvider
 
@@ -189,9 +197,18 @@ model Payment {
 
   amount Float
 
+  currency String @default("CAD")
+
   status PaymentStatus @default(PENDING)
 
   paidAt DateTime?
 
+  refundedAt DateTime?
+
+  refundTransactionId String?
+
+  failureReason String?
+
   createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }

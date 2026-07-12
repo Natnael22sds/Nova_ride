@@ -1,11 +1,19 @@
 import { z } from "zod";
 
-export const createDriverSchema = z.object({
-  fullName: z.string().min(2).max(100),
 
-  email: z.string().email(),
+export const createDriverSchema =
+z.object({
 
-  phone: z.string().min(7).max(20),
+ fullName:z.string(),
 
-  licenseNumber: z.string().min(3).max(50),
+ email:z.string().email(),
+
+ password:z.string()
+   .min(6),
+
+
+ phone:z.string(),
+
+ licenseNumber:z.string()
+
 });

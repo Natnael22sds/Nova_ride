@@ -19,6 +19,41 @@ import {
   errorResponse
 } from "../utils/apiResponse";
 
+import {
+  createStripePaymentIntentService
+} from "./payment.service";
+
+
+
+export async function createPaymentIntentController(
+  req: Request,
+  res: Response
+) {
+
+  try {
+
+    const paymentIntent =
+      await createStripePaymentIntentService(
+        String(req.params.bookingId)
+      );
+
+    return successResponse(
+      res,
+      paymentIntent,
+      "Stripe Payment Intent created successfully"
+    );
+
+  } catch (error: any) {
+
+    return errorResponse(
+      res,
+      error.message
+    );
+
+  }
+
+}
+
 
 
 export async function createPaymentController(

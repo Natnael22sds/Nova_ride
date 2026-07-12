@@ -17,6 +17,10 @@ import {
   authorizeRoles
 } from "../middlewares/role.middleware";
 
+import {
+  createPaymentIntentController
+} from "./payment.controller";
+
 
 const router = Router();
 
@@ -29,6 +33,13 @@ router.post(
   createPaymentController
 );
 
+
+router.post(
+  "/:bookingId/create-intent",
+  authMiddleware,
+  authorizeRoles("ADMIN", "DISPATCHER"),
+  createPaymentIntentController
+);
 
 // All payments
 router.get(

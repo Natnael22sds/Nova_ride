@@ -6,8 +6,82 @@ import {
   markPaymentFailed,
   getPayments
 } from "./payment.repository";
-
 import prisma from "../prisma/client";
+import stripe from "./stripe.service";
+import Stripe from "stripe";
+
+
+export async function createStripePaymentIntentService(
+  bookingId: string
+) {
+
+  const booking =
+    await prisma.booking.findUnique({
+
+      where: {
+        id: bookingId
+      }
+
+    });
+
+  if (!booking) {
+    throw new Error("Booking not found");
+  }
+
+  if (booking.paymentOption !== "ONLINE") {
+    throw new Error(
+      "Only online bookings can create Stripe Payment Intents."
+    );
+  }
+
+  const amount =
+    Math.round(booking.estimatedFare * 100);
+
+
+    const existingPayment =
+        await getPaymentByBookingId(bookingId);
+
+        if (!existingPayment) {
+
+        await createPayment({
+
+          bookingId,
+
+          provider: "STRIPE",
+
+          amount: booking.estimatedFare
+
+        });
+
+        }
+
+  const paymentIntent =
+    await stripe.paymentIntents.create({
+
+      amount,
+
+      currency: "cad",
+
+      automatic_payment_methods: {
+      enabled: true,
+      allow_redirects: "never"
+    },
+
+      metadata: {
+        bookingId
+      }
+
+    });
+
+  return {
+
+    paymentIntentId: paymentIntent.id,
+
+    clientSecret: paymentIntent.client_secret
+
+  };
+
+}
 
 
 export async function createPaymentService(
@@ -171,5 +245,102 @@ export async function failPaymentService(
 export async function getPaymentsService() {
 
   return getPayments();
+
+}
+
+export async function handleStripePaymentSucceeded(
+  paymentIntent: Stripe.PaymentIntent
+) {
+
+  const bookingId =
+    paymentIntent.metadata.bookingId;
+
+  if (!bookingId) {
+    throw new Error("Booking ID missing from metadata");
+  }
+
+  await prisma.$transaction(async (tx) => {
+
+    await tx.payment.update({
+
+      where: {
+        bookingId
+      },
+
+      data: {
+
+        status: "PAID",
+
+        transactionId: paymentIntent.id,
+
+        paidAt: new Date()
+
+      }
+
+    });
+
+    await tx.booking.update({
+
+      where: {
+        id: bookingId
+      },
+
+      data: {
+
+        paymentStatus: "PAID"
+
+      }
+
+    });
+
+  });
+
+}
+
+
+export async function handleStripePaymentFailed(
+  paymentIntent: Stripe.PaymentIntent
+) {
+
+  const bookingId =
+    paymentIntent.metadata.bookingId;
+
+  if (!bookingId) {
+    throw new Error("Booking ID missing from metadata");
+  }
+
+  await prisma.$transaction(async (tx) => {
+
+    await tx.payment.update({
+
+      where: {
+        bookingId
+      },
+
+      data: {
+
+        status: "FAILED",
+
+        transactionId: paymentIntent.id
+
+      }
+
+    });
+
+    await tx.booking.update({
+
+      where: {
+        id: bookingId
+      },
+
+      data: {
+
+        paymentStatus: "FAILED"
+
+      }
+
+    });
+
+  });
 
 }

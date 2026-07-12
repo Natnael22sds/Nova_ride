@@ -10,7 +10,7 @@ import vehicleRoutes from "./vehicles/vehicle.routes";
 import paymentRoutes from "./payments/payment.routes";
 import dispatcherRoutes from "./dispatcher/dispatcher.routes";
 import driverDashboardRoutes from "./drivers-dashboard/driverDashboard.routes";
-
+import stripeRoutes from "./payments/stripe.routes";
 
 
 const app = express();
@@ -19,6 +19,13 @@ const app = express();
 app.use(cors());
 
 app.use(helmet());
+
+// Payment processer
+
+app.use(
+  "/api/v1/payments",
+  stripeRoutes
+);
 
 app.use(express.json());
 
@@ -107,6 +114,7 @@ app.use(
   "/api/v1/driver/dashboard",
   driverDashboardRoutes
 );
+
 
 
 

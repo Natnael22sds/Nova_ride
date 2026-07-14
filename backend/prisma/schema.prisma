@@ -195,11 +195,14 @@ model Payment {
 
   transactionId String?
 
-  amount Float
+  amount Decimal
 
   currency String @default("CAD")
 
   status PaymentStatus @default(PENDING)
+
+  gatewayFee Decimal?
+  netAmount Decimal?
 
   paidAt DateTime?
 

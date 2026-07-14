@@ -9,6 +9,12 @@ import {
 import prisma from "../prisma/client";
 import stripe from "./stripe.service";
 import Stripe from "stripe";
+import {
+ refundStripePayment
+} from "./stripe.refund";
+import {
+ refundPayPalPayment
+} from "./paypal.refund";
 
 
 export async function createStripePaymentIntentService(
@@ -132,25 +138,74 @@ export async function handlePayPalPaymentSucceeded(
     }
 
 
-    await tx.payment.update({
+    // Prevent duplicate PayPal payment updates
+    if (payment.status === "PAID") {
 
-      where: {
-        bookingId
-      },
+      return;
 
-      data: {
+    }
 
-        status: "PAID",
 
-        transactionId:
-          order.id,
+    const capture =
+      order
+        ?.purchase_units?.[0]
+        ?.payments
+        ?.captures?.[0];
 
-        paidAt:
-          new Date()
 
-      }
+    const gatewayFee =
+      capture
+        ?.seller_receivable_breakdown
+        ?.paypal_fee
+        ?.value
+        ? Number(
+            capture
+              .seller_receivable_breakdown
+              .paypal_fee
+              .value
+          )
+        : null;
 
-    });
+
+    const netAmount =
+      capture
+        ?.seller_receivable_breakdown
+        ?.net_amount
+        ?.value
+        ? Number(
+            capture
+              .seller_receivable_breakdown
+              .net_amount
+              .value
+          )
+        : null;
+
+
+
+   await tx.payment.update({
+
+  where: {
+    bookingId
+  },
+
+  data: {
+
+    status: "PAID",
+
+    transactionId:
+      capture?.id,
+
+    gatewayFee,
+
+    netAmount,
+
+    paidAt:
+      new Date()
+
+  }
+
+});
+
 
 
     await tx.booking.update({
@@ -175,6 +230,107 @@ export async function handlePayPalPaymentSucceeded(
 
 }
 
+
+export async function refundPaymentService(
+ bookingId:string
+){
+
+ const payment =
+   await prisma.payment.findUnique({
+
+     where:{
+       bookingId
+     }
+
+   });
+
+
+ if(!payment){
+
+   throw new Error(
+     "Payment not found"
+   );
+
+ }
+
+
+ if(payment.status !== "PAID"){
+
+   throw new Error(
+     "Only paid payments can be refunded"
+   );
+
+ }
+
+
+ let refund;
+
+
+ if(payment.provider === "STRIPE"){
+
+   refund =
+    await refundStripePayment(
+      payment.transactionId!
+    );
+
+ }
+
+
+if (payment.provider === "PAYPAL") {
+
+  refund =
+    await refundPayPalPayment(
+      payment.transactionId!,
+      Number(payment.amount)
+    );
+
+}
+
+
+ await prisma.payment.update({
+
+   where:{
+     bookingId
+   },
+
+   data:{
+
+     status:"REFUNDED",
+
+     refundedAt:
+       new Date(),
+
+     refundTransactionId:
+       refund.id
+
+   }
+
+ });
+
+
+ await prisma.booking.update({
+
+   where:{
+     id:bookingId
+   },
+
+   data:{
+
+     paymentStatus:"REFUNDED",
+
+     bookingStatus:"CANCELLED",
+
+     cancelledAt:
+       new Date()
+
+   }
+
+ });
+
+
+ return refund;
+
+}
 
 export async function markCashPaymentPaidService(
   bookingId: string

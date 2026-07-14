@@ -7,7 +7,8 @@ import {
   markPaymentPaidController,
   markPaymentFailedController,
   getPaymentsController,
-  paypalSuccessController
+  paypalSuccessController,
+  refundPaymentController
 } from "./payment.controller";
 
 import {
@@ -54,6 +55,13 @@ router.post(
 router.get(
  "/paypal/success",
  paypalSuccessController
+);
+
+
+// Refund payment
+router.post(
+ "/:bookingId/refund",
+ refundPaymentController
 );
 
 

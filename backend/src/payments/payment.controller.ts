@@ -13,7 +13,8 @@ import {
   failPaymentService,
   getPaymentsService,
   createStripePaymentIntentService,
-  markCashPaymentPaidService
+  markCashPaymentPaidService,
+  refundPaymentService
 } from "./payment.service";
 
 import {
@@ -86,6 +87,36 @@ export async function paypalSuccessController(
 }
 
 
+export async function refundPaymentController(
+ req:Request,
+ res:Response
+){
+
+ try{
+
+  const refund =
+   await refundPaymentService(
+     String(req.params.bookingId)
+   );
+
+
+  return successResponse(
+    res,
+    refund,
+    "Payment refunded successfully"
+  );
+
+
+ }catch(error:any){
+
+  return errorResponse(
+    res,
+    error.message
+  );
+
+ }
+
+}
 
 
 export async function createPaymentIntentController(

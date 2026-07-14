@@ -28,6 +28,14 @@ export async function createStripePaymentIntentService(
     throw new Error("Booking not found");
   }
 
+  if (
+  booking.bookingStatus !== "APPROVED"
+    ) {
+      throw new Error(
+        "Booking must be approved before payment"
+      );
+    }
+
   if (booking.paymentOption !== "ONLINE") {
     throw new Error(
       "Only online bookings can create Stripe Payment Intents."
@@ -86,6 +94,87 @@ export async function createStripePaymentIntentService(
   };
 
 }
+
+
+export async function handlePayPalPaymentSucceeded(
+  order: any,
+  bookingId: string
+) {
+
+  if (!bookingId) {
+
+    throw new Error(
+      "Booking ID missing from PayPal order"
+    );
+
+  }
+
+
+  await prisma.$transaction(async (tx) => {
+
+
+    const payment =
+      await tx.payment.findUnique({
+
+        where: {
+          bookingId
+        }
+
+      });
+
+
+    if (!payment) {
+
+      throw new Error(
+        "Payment record not found for booking"
+      );
+
+    }
+
+
+    await tx.payment.update({
+
+      where: {
+        bookingId
+      },
+
+      data: {
+
+        status: "PAID",
+
+        transactionId:
+          order.id,
+
+        paidAt:
+          new Date()
+
+      }
+
+    });
+
+
+    await tx.booking.update({
+
+      where: {
+        id: bookingId
+      },
+
+      data: {
+
+        paymentStatus: "PAID"
+
+      }
+
+    });
+
+
+  });
+
+
+  return bookingId;
+
+}
+
 
 export async function markCashPaymentPaidService(
   bookingId: string

@@ -6,7 +6,8 @@ import {
   getBookingPaymentController,
   markPaymentPaidController,
   markPaymentFailedController,
-  getPaymentsController
+  getPaymentsController,
+  paypalSuccessController
 } from "./payment.controller";
 
 import {
@@ -21,6 +22,8 @@ import {
   createPaymentIntentController,
   completeCashPaymentController
 } from "./payment.controller";
+
+import { createPayPalOrderController } from "./payment.controller";
 
 
 const router = Router();
@@ -41,6 +44,18 @@ router.post(
   authorizeRoles("ADMIN", "DISPATCHER"),
   createPaymentIntentController
 );
+
+// Create paypal order
+router.post(
+ "/paypal/create-order/:bookingId",
+ createPayPalOrderController
+);
+
+router.get(
+ "/paypal/success",
+ paypalSuccessController
+);
+
 
 // All payments
 router.get(

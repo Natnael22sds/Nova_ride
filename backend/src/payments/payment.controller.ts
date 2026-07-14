@@ -11,18 +11,80 @@ import {
   getBookingPaymentService,
   payPaymentService,
   failPaymentService,
-  getPaymentsService
+  getPaymentsService,
+  createStripePaymentIntentService,
+  markCashPaymentPaidService
 } from "./payment.service";
+
+import {
+  createPayPalOrderService
+}from "./paypal.service";
 
 import {
   successResponse,
   errorResponse
 } from "../utils/apiResponse";
+import {
+  capturePayPalOrderService
+} from "./paypal.service";
 
 import {
-  createStripePaymentIntentService,
-  markCashPaymentPaidService
+  handlePayPalPaymentSucceeded
 } from "./payment.service";
+
+
+export async function paypalSuccessController(
+ req:Request,
+ res:Response
+){
+
+ try {
+
+
+  const orderId =
+    String(req.query.token);
+
+
+  const capture =
+    await capturePayPalOrderService(
+      orderId
+    );
+
+
+  await handlePayPalPaymentSucceeded(
+    capture.capture,
+    capture.bookingId
+  );
+
+
+  return res.json({
+
+    success:true,
+
+    message:
+      "PayPal payment completed",
+
+    data:capture
+
+  });
+
+
+ }catch(error:any){
+
+
+  return res.status(400).json({
+
+    success:false,
+
+    message:error.message
+
+  });
+
+
+ }
+
+}
+
 
 
 
@@ -52,6 +114,38 @@ export async function createPaymentIntentController(
     );
 
   }
+
+}
+
+
+export async function createPayPalOrderController(
+ req:Request,
+ res:Response
+){
+
+try{
+
+ const order =
+ await createPayPalOrderService(
+   String(req.params.bookingId)
+ );
+
+
+ return successResponse(
+   res,
+   order,
+   "PayPal order created"
+ );
+
+
+}catch(error:any){
+
+ return errorResponse(
+   res,
+   error.message
+ );
+
+}
 
 }
 

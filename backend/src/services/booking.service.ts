@@ -30,6 +30,47 @@ export async function updateTripStatusService(
     | "COMPLETED"
 ){
 
+  if(status === "COMPLETED") {
+
+
+    const booking =
+      await prisma.booking.findUnique({
+
+        where:{
+          id: bookingId
+        },
+
+        include:{
+          payment:true
+        }
+
+      });
+
+
+    if(!booking){
+
+      throw new Error(
+        "Booking not found"
+      );
+
+    }
+
+
+    if(
+      booking.paymentOption === "ONLINE" &&
+      booking.paymentStatus !== "PAID"
+    ){
+
+      throw new Error(
+        "Cannot complete trip. Online payment is not completed."
+      );
+
+    }
+
+
+  }
+
+
   return updateTripStatus(
     bookingId,
     status

@@ -1,3 +1,4 @@
+import prisma from "../prisma/prisma";
 import {
   createBooking as createBookingRepository,
   assignBooking as assignBookingRepository,
@@ -151,9 +152,31 @@ export async function createBookingService(
     });
 
 
+    if (booking.paymentOption === "PAY_IN_CAR") {
+
+  await prisma.payment.create({
+
+    data: {
+
+      bookingId: booking.id,
+
+      provider: "CASH",
+
+      amount: booking.estimatedFare,
+
+      status: "PENDING"
+
+    }
+
+  });
+
+}
+
+
   return booking;
 
 }
+
 
 export async function assignBookingService(
   bookingId: string,

@@ -34,6 +34,7 @@ export async function createStripePaymentIntentService(
     );
   }
 
+
   const amount =
     Math.round(booking.estimatedFare * 100);
 
@@ -73,6 +74,9 @@ export async function createStripePaymentIntentService(
 
     });
 
+
+    
+
   return {
 
     paymentIntentId: paymentIntent.id,
@@ -80,6 +84,58 @@ export async function createStripePaymentIntentService(
     clientSecret: paymentIntent.client_secret
 
   };
+
+}
+
+export async function markCashPaymentPaidService(
+  bookingId: string
+) {
+
+  const payment =
+    await getPaymentByBookingId(
+      bookingId
+    );
+
+
+  if (!payment) {
+
+    throw new Error(
+      "Payment not found"
+    );
+
+  }
+
+    if(payment.provider !== "CASH"){
+    throw new Error(
+      "Only cash payments can be completed this way"
+    );
+}
+
+
+  if (payment.status === "PAID") {
+
+    throw new Error(
+      "Cash payment already completed"
+    );
+
+  }
+
+
+  return prisma.payment.update({
+
+    where:{
+      id: payment.id
+    },
+
+    data:{
+
+      status:"PAID",
+
+      paidAt:new Date()
+
+    }
+
+  });
 
 }
 

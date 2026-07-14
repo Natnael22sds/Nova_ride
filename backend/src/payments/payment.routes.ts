@@ -18,7 +18,8 @@ import {
 } from "../middlewares/role.middleware";
 
 import {
-  createPaymentIntentController
+  createPaymentIntentController,
+  completeCashPaymentController
 } from "./payment.controller";
 
 
@@ -83,6 +84,17 @@ router.patch(
   authMiddleware,
   authorizeRoles("ADMIN","DISPATCHER"),
   markPaymentFailedController
+);
+
+router.patch(
+ "/cash/:bookingId/complete",
+ authMiddleware,
+ authorizeRoles(
+   "ADMIN",
+   "DISPATCHER",
+   "DRIVER"
+ ),
+ completeCashPaymentController
 );
 
 

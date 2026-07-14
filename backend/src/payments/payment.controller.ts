@@ -20,7 +20,8 @@ import {
 } from "../utils/apiResponse";
 
 import {
-  createStripePaymentIntentService
+  createStripePaymentIntentService,
+  markCashPaymentPaidService
 } from "./payment.service";
 
 
@@ -54,6 +55,47 @@ export async function createPaymentIntentController(
 
 }
 
+export async function completeCashPaymentController(
+  req: Request,
+  res: Response
+){
+
+ try {
+
+   const bookingId = String(req.params.bookingId);
+
+
+   const payment =
+     await markCashPaymentPaidService(
+       bookingId
+     );
+
+
+   res.json({
+
+     success:true,
+
+     message:
+       "Cash payment completed",
+
+     data: payment
+
+   });
+
+
+ } catch(error:any){
+
+   res.status(400).json({
+
+     success:false,
+
+     message:error.message
+
+   });
+
+ }
+
+}
 
 
 export async function createPaymentController(

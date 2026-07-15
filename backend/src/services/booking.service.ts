@@ -6,21 +6,124 @@ import {
   getBookingById,
   updateBookingStatus,
   updateTripStatus,
-  cancelBooking
+  cancelBooking,
+  markDriverArrived,
+  markDriverEnRoute,
+  markPassengerPickedUp,
+  completeBooking
 } from "../repositories/booking.repository";
 import { generateBookingReference } from "../utils/bookingReference";
+import {
+  sendBookingCreatedNotification,
+  sendDriverAssignedCustomerNotification,
+  sendDriverAssignedDriverNotification,
+  sendBookingApprovedNotification,
+  sendBookingCancelledNotification,
+  sendDriverArrivedNotification,
+  sendDriverEnRouteNotification,
+  sendPassengerPickedUpNotification,
+  sendBookingCompletedNotification
+} from "../notifications/notification.service";
 
 
 export async function cancelBookingService(
- bookingId:string
+  bookingId:string
 ){
 
- return cancelBooking(
-   bookingId
- );
+  const booking =
+    await cancelBooking(
+      bookingId
+    );
+
+
+
+  try {
+
+    await sendBookingCancelledNotification(
+      booking
+    );
+
+
+  } catch(error){
+
+    console.error(
+      "Booking cancellation email failed:",
+      error
+    );
+
+  }
+
+
+
+  return booking;
 
 }
 
+
+
+export async function completeBookingService(
+  bookingId:string
+){
+
+  const booking =
+    await completeBooking(
+      bookingId
+    );
+
+
+  try{
+
+    await sendBookingCompletedNotification(
+      booking
+    );
+
+
+  }catch(error){
+
+    console.error(
+      "Booking completed email failed:",
+      error
+    );
+
+  }
+
+
+  return booking;
+
+}
+
+
+export async function markPassengerPickedUpService(
+  bookingId: string
+) {
+
+
+  const booking =
+    await markPassengerPickedUp(
+      bookingId
+    );
+
+
+  try {
+
+    await sendPassengerPickedUpNotification(
+      booking
+    );
+
+
+  } catch(error) {
+
+    console.error(
+      "Passenger picked up email failed:",
+      error
+    );
+
+  }
+
+
+  return booking;
+
+}
 
 export async function updateTripStatusService(
   bookingId: string,
@@ -98,7 +201,67 @@ interface GetBookingsOptions {
 
 }
 
+export async function markDriverEnRouteService(
+  bookingId:string
+){
 
+  const booking =
+    await markDriverEnRoute(
+      bookingId
+    );
+
+
+  try{
+
+    await sendDriverEnRouteNotification(
+      booking
+    );
+
+
+  }catch(error){
+
+    console.error(
+      "Driver en route email failed:",
+      error
+    );
+
+  }
+
+
+  return booking;
+
+}
+
+
+export async function markDriverArrivedService(
+  bookingId: string
+) {
+
+  const booking =
+    await markDriverArrived(
+      bookingId
+    );
+
+
+  try {
+
+    await sendDriverArrivedNotification(
+      booking
+    );
+
+  } catch (error) {
+
+    console.error(
+      "Driver arrived email failed:",
+      error
+    );
+
+  }
+
+
+  return booking;
+
+}
 
 export async function getBookingsService(
   options: GetBookingsOptions
@@ -124,10 +287,30 @@ export async function approveBookingService(
   id:string
 ){
 
-  return updateBookingStatus(
-    id,
-    "APPROVED"
-  );
+  const booking =
+    await updateBookingStatus(
+      id,
+      "APPROVED"
+    );
+
+
+  try {
+
+    await sendBookingApprovedNotification(
+      booking
+    );
+
+  } catch(error){
+
+    console.error(
+      "Approval email failed:",
+      error
+    );
+
+  }
+
+
+  return booking;
 
 }
 
@@ -193,6 +376,21 @@ export async function createBookingService(
     });
 
 
+          try {
+
+        await sendBookingCreatedNotification(
+          booking
+        );
+
+        } catch(error){
+
+        console.error(
+          "Booking email failed:",
+          error
+        );
+
+        }
+
     if (booking.paymentOption === "PAY_IN_CAR") {
 
   await prisma.payment.create({
@@ -211,7 +409,7 @@ export async function createBookingService(
 
   });
 
-}
+ }
 
 
   return booking;
@@ -224,13 +422,65 @@ export async function assignBookingService(
   driverId: string,
   vehicleId: string,
   approvedById: string
-) {
+){
 
-  return assignBookingRepository(
-    bookingId,
-    driverId,
-    vehicleId,
-    approvedById
-  );
+  const booking =
+    await assignBookingRepository(
+      bookingId,
+      driverId,
+      vehicleId,
+      approvedById
+    );
+
+
+  if(!booking){
+
+    throw new Error(
+      "Booking assignment failed"
+    );
+
+  }
+
+
+
+  try {
+
+    await sendDriverAssignedCustomerNotification(
+      booking
+    );
+
+
+  } catch(error){
+
+    console.error(
+      "Customer driver assignment email failed:",
+      error
+    );
+
+  }
+
+
+
+
+  try {
+
+    await sendDriverAssignedDriverNotification(
+      booking
+    );
+
+
+  } catch(error){
+
+    console.error(
+      "Driver assignment email failed:",
+      error
+    );
+
+  }
+
+
+
+
+  return booking;
 
 }

@@ -8,7 +8,11 @@ import {
   approveBookingService,
   rejectBookingService,
   updateTripStatusService,
-  cancelBookingService
+  cancelBookingService,
+  markDriverArrivedService,
+  markDriverEnRouteService,
+  markPassengerPickedUpService,
+  completeBookingService
 } from "../services/booking.service";
 
 import {
@@ -50,6 +54,48 @@ export async function cancelBookingController(
   );
 
  }
+
+}
+
+export async function completeBookingController(
+  req: Request,
+  res: Response
+){
+
+  try{
+
+
+    const booking =
+      await completeBookingService(
+        req.params.id as string
+      );
+
+
+    res.json({
+
+      success:true,
+
+      message:
+        "Booking completed successfully",
+
+      data:booking
+
+    });
+
+
+  }catch(error:any){
+
+
+    res.status(400).json({
+
+      success:false,
+
+      message:error.message
+
+    });
+
+
+  }
 
 }
 
@@ -324,6 +370,145 @@ export async function createBookingController(
   }
 
 }
+
+
+
+export async function markPassengerPickedUpController(
+  req: Request,
+  res: Response
+){
+
+  try {
+
+
+    const booking =
+      await markPassengerPickedUpService(
+        req.params.id as string
+      );
+
+
+    res.json({
+
+      success:true,
+
+      message:
+        "Passenger pickup recorded successfully",
+
+      data: booking
+
+    });
+
+
+  } catch(error:any){
+
+
+    res.status(400).json({
+
+      success:false,
+
+      message:error.message
+
+    });
+
+
+  }
+
+}
+
+
+export async function markDriverEnRouteController(
+  req: Request,
+  res: Response
+){
+
+  try{
+
+
+    const bookingId =
+      req.params.id as string;
+
+
+    const booking =
+      await markDriverEnRouteService(
+        bookingId
+      );
+
+
+    res.json({
+
+      success:true,
+
+      message:
+        "Driver is now en route",
+
+      data:booking
+
+    });
+
+
+  }catch(error:any){
+
+
+    res.status(400).json({
+
+      success:false,
+
+      message:error.message
+
+    });
+
+
+  }
+
+}
+
+export async function markDriverArrivedController(
+  req: Request,
+  res: Response
+) {
+
+  try {
+
+    const bookingId = req.params.id;
+
+    if (Array.isArray(bookingId)) {
+
+      throw new Error(
+        "Invalid booking ID"
+      );
+
+    }
+
+    const booking =
+      await markDriverArrivedService(
+        bookingId
+      );
+
+    res.json({
+
+      success: true,
+
+      message:
+        "Driver arrival recorded successfully",
+
+      data: booking
+
+    });
+
+  } catch (error: any) {
+
+    res.status(400).json({
+
+      success: false,
+
+      message: error.message
+
+    });
+
+  }
+
+}
+
 
 export async function assignBookingController(
   req: Request,

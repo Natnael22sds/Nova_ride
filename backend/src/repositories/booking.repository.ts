@@ -260,27 +260,49 @@ export async function cancelBooking(
 
 
 
-    return tx.booking.findUnique({
+  const updatedBooking =
+  await tx.booking.findUnique({
 
-      where:{
-        id:bookingId
-      },
+    where:{
+      id:bookingId
+    },
 
 
-      include:{
+    include:{
 
-        driver:true,
+      driver:true,
 
-        vehicle:true
+      vehicle:true
 
-      }
-
-    });
-
+    }
 
   });
 
+
+
+if(!updatedBooking){
+
+  throw new Error(
+    "Booking not found after cancellation"
+  );
+
 }
+
+
+
+return updatedBooking;
+
+
+
+
+});
+
+}
+
+
+
+
+
 export async function updateBookingStatus(
   id: string,
   status: any
@@ -620,24 +642,491 @@ export async function assignBooking(
 
 
 
-    // 8. Return updated booking
+    // 8. Return updated booking with driver and vehicle details
 
-    return tx.booking.findUnique({
+const updatedBooking =
+  await tx.booking.findUnique({
+
+    where: {
+      id: bookingId
+    },
+
+    include: {
+
+      driver: {
+
+        include: {
+
+          user: true
+
+        }
+
+      },
+
+      vehicle: true
+
+    }
+
+  });
+
+
+if (!updatedBooking) {
+
+  throw new Error(
+    "Booking not found after assignment"
+  );
+
+}
+
+
+return updatedBooking;
+
+
+  });
+
+}
+
+
+export async function markDriverArrived(
+  bookingId: string
+) {
+
+  return prisma.$transaction(async (tx) => {
+
+    const booking =
+      await tx.booking.findUnique({
+
+        where: {
+          id: bookingId
+        }
+
+      });
+
+
+    if (!booking) {
+
+      throw new Error(
+        "Booking not found"
+      );
+
+    }
+
+
+    if (booking.bookingStatus !== "DRIVER_ASSIGNED") {
+
+      throw new Error(
+        "Only assigned bookings can be marked as arrived"
+      );
+
+    }
+
+
+    await tx.booking.update({
+
+      where: {
+        id: bookingId
+      },
+
+      data: {
+
+        bookingStatus: "DRIVER_ARRIVED"
+
+      }
+
+    });
+
+
+    const updatedBooking =
+      await tx.booking.findUnique({
+
+        where: {
+          id: bookingId
+        },
+
+        include: {
+
+          driver: {
+
+            include: {
+
+              user: true
+
+            }
+
+          },
+
+          vehicle: true
+
+        }
+
+      });
+
+
+    if (!updatedBooking) {
+
+      throw new Error(
+        "Booking not found after update"
+      );
+
+    }
+
+
+    return updatedBooking;
+
+  });
+
+}
+
+
+export async function completeBooking(
+  bookingId: string
+) {
+
+  return prisma.$transaction(async (tx) => {
+
+
+    const booking =
+      await tx.booking.findUnique({
+
+        where:{
+          id: bookingId
+        }
+
+      });
+
+
+    if(!booking){
+
+      throw new Error(
+        "Booking not found"
+      );
+
+    }
+
+
+
+    if(
+      booking.bookingStatus !== "PASSENGER_PICKED_UP"
+    ){
+
+      throw new Error(
+        "Only picked up bookings can be completed"
+      );
+
+    }
+
+
+
+    await tx.booking.update({
+
+      where:{
+        id: bookingId
+      },
+
+      data:{
+
+        bookingStatus:
+          "COMPLETED",
+
+        completedAt:
+          new Date()
+
+      }
+
+    });
+
+
+
+    // Release driver
+    if(booking.driverId){
+
+      await tx.driver.update({
+
+        where:{
+          id: booking.driverId
+        },
+
+        data:{
+
+          status:
+            "AVAILABLE"
+
+        }
+
+      });
+
+    }
+
+
+
+    // Release vehicle
+    if(booking.vehicleId){
+
+      await tx.vehicle.update({
+
+        where:{
+          id: booking.vehicleId
+        },
+
+        data:{
+
+          status:
+            "AVAILABLE",
+
+          driverId:null
+
+        }
+
+      });
+
+    }
+
+
+
+    const updatedBooking =
+      await tx.booking.findUnique({
+
+        where:{
+          id: bookingId
+        },
+
+
+        include:{
+
+          driver:{
+
+            include:{
+
+              user:true
+
+            }
+
+          },
+
+          vehicle:true,
+
+          payment:true
+
+        }
+
+      });
+
+
+
+    if(!updatedBooking){
+
+      throw new Error(
+        "Booking not found after completion"
+      );
+
+    }
+
+
+
+    return updatedBooking;
+
+
+  });
+
+}
+
+
+export async function markPassengerPickedUp(
+  bookingId: string
+) {
+
+  return prisma.$transaction(async (tx) => {
+
+
+    const booking =
+      await tx.booking.findUnique({
+
+        where: {
+          id: bookingId
+        }
+
+      });
+
+
+    if (!booking) {
+
+      throw new Error(
+        "Booking not found"
+      );
+
+    }
+
+
+    if (
+      booking.bookingStatus !== "DRIVER_ARRIVED"
+    ) {
+
+      throw new Error(
+        "Only arrived bookings can be marked as passenger picked up"
+      );
+
+    }
+
+
+
+    await tx.booking.update({
 
       where: {
         id: bookingId
       },
 
 
-      include: {
+      data: {
 
-        driver: true,
+        bookingStatus:
+          "PASSENGER_PICKED_UP",
 
-        vehicle: true
+        pickedUpAt:
+          new Date()
 
       }
 
     });
+
+
+
+    const updatedBooking =
+      await tx.booking.findUnique({
+
+        where: {
+          id: bookingId
+        },
+
+
+        include: {
+
+          driver: {
+
+            include: {
+
+              user: true
+
+            }
+
+          },
+
+          vehicle: true
+
+        }
+
+      });
+
+
+
+    if (!updatedBooking) {
+
+      throw new Error(
+        "Booking not found after pickup"
+      );
+
+    }
+
+
+
+    return updatedBooking;
+
+
+  });
+
+}
+
+
+export async function markDriverEnRoute(
+  bookingId: string
+) {
+
+  return prisma.$transaction(async (tx) => {
+
+
+    const booking =
+      await tx.booking.findUnique({
+
+        where:{
+          id: bookingId
+        }
+
+      });
+
+
+    if(!booking){
+
+      throw new Error(
+        "Booking not found"
+      );
+
+    }
+
+
+
+    if(
+      booking.bookingStatus !== "DRIVER_ASSIGNED"
+    ){
+
+      throw new Error(
+        "Only assigned bookings can be marked as en route"
+      );
+
+    }
+
+
+
+    await tx.booking.update({
+
+      where:{
+        id: bookingId
+      },
+
+      data:{
+
+        bookingStatus:
+          "DRIVER_EN_ROUTE"
+
+      }
+
+    });
+
+
+
+    const updatedBooking =
+      await tx.booking.findUnique({
+
+        where:{
+          id: bookingId
+        },
+
+
+        include:{
+
+          driver:{
+            include:{
+              user:true
+            }
+          },
+
+          vehicle:true
+
+        }
+
+      });
+
+
+
+    if(!updatedBooking){
+
+      throw new Error(
+        "Booking not found after update"
+      );
+
+    }
+
+
+
+    return updatedBooking;
 
 
   });

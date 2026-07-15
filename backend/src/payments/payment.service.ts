@@ -15,6 +15,10 @@ import {
 import {
  refundPayPalPayment
 } from "./paypal.refund";
+import { sendPaymentSuccessfulNotification } from "../notifications/notification.service";
+import {
+  sendPaymentRefundedNotification
+} from "../notifications/notification.service";
 
 
 export async function createStripePaymentIntentService(
@@ -116,233 +120,195 @@ export async function handlePayPalPaymentSucceeded(
   }
 
 
-  await prisma.$transaction(async (tx) => {
+
+  const result =
+    await prisma.$transaction(async (tx) => {
 
 
-    const payment =
-      await tx.payment.findUnique({
+      const payment =
+        await tx.payment.findUnique({
+
+          where: {
+            bookingId
+          },
+
+          include: {
+
+            booking: true
+
+          }
+
+        });
+
+
+
+      if (!payment) {
+
+        throw new Error(
+          "Payment record not found for booking"
+        );
+
+      }
+
+
+
+      // Prevent duplicate PayPal payment updates
+      if (payment.status === "PAID") {
+
+        return payment;
+
+      }
+
+
+
+      const capture =
+        order
+          ?.purchase_units?.[0]
+          ?.payments
+          ?.captures?.[0];
+
+
+
+      const gatewayFee =
+        capture
+          ?.seller_receivable_breakdown
+          ?.paypal_fee
+          ?.value
+          ? Number(
+              capture
+                .seller_receivable_breakdown
+                .paypal_fee
+                .value
+            )
+          : null;
+
+
+
+      const netAmount =
+        capture
+          ?.seller_receivable_breakdown
+          ?.net_amount
+          ?.value
+          ? Number(
+              capture
+                .seller_receivable_breakdown
+                .net_amount
+                .value
+            )
+          : null;
+
+
+
+      const updatedPayment =
+        await tx.payment.update({
+
+          where: {
+            bookingId
+          },
+
+
+          data: {
+
+            status: "PAID",
+
+            transactionId:
+              capture?.id,
+
+
+            gatewayFee,
+
+            netAmount,
+
+
+            paidAt:
+              new Date()
+
+          },
+
+
+          include: {
+
+            booking:true
+
+          }
+
+        });
+
+
+
+      await tx.booking.update({
 
         where: {
-          bookingId
+
+          id: bookingId
+
+        },
+
+
+        data: {
+
+          paymentStatus:
+            "PAID"
+
         }
 
       });
 
 
-    if (!payment) {
 
-      throw new Error(
-        "Payment record not found for booking"
-      );
+      return updatedPayment;
 
-    }
-
-
-    // Prevent duplicate PayPal payment updates
-    if (payment.status === "PAID") {
-
-      return;
-
-    }
-
-
-    const capture =
-      order
-        ?.purchase_units?.[0]
-        ?.payments
-        ?.captures?.[0];
-
-
-    const gatewayFee =
-      capture
-        ?.seller_receivable_breakdown
-        ?.paypal_fee
-        ?.value
-        ? Number(
-            capture
-              .seller_receivable_breakdown
-              .paypal_fee
-              .value
-          )
-        : null;
-
-
-    const netAmount =
-      capture
-        ?.seller_receivable_breakdown
-        ?.net_amount
-        ?.value
-        ? Number(
-            capture
-              .seller_receivable_breakdown
-              .net_amount
-              .value
-          )
-        : null;
-
-
-
-   await tx.payment.update({
-
-  where: {
-    bookingId
-  },
-
-  data: {
-
-    status: "PAID",
-
-    transactionId:
-      capture?.id,
-
-    gatewayFee,
-
-    netAmount,
-
-    paidAt:
-      new Date()
-
-  }
-
-});
-
-
-
-    await tx.booking.update({
-
-      where: {
-        id: bookingId
-      },
-
-      data: {
-
-        paymentStatus: "PAID"
-
-      }
 
     });
 
 
-  });
 
 
-  return bookingId;
+  // Send email after database transaction completes
+  try {
+
+    await sendPaymentSuccessfulNotification(
+      result.booking,
+      result
+    );
+
+
+  } catch(error){
+
+    console.error(
+      "PayPal payment email failed:",
+      error
+    );
+
+  }
+
+
+
+  return result;
 
 }
 
 
 export async function refundPaymentService(
- bookingId:string
+  bookingId: string
 ){
 
- const payment =
-   await prisma.payment.findUnique({
-
-     where:{
-       bookingId
-     }
-
-   });
-
-
- if(!payment){
-
-   throw new Error(
-     "Payment not found"
-   );
-
- }
-
-
- if(payment.status !== "PAID"){
-
-   throw new Error(
-     "Only paid payments can be refunded"
-   );
-
- }
-
-
- let refund;
-
-
- if(payment.provider === "STRIPE"){
-
-   refund =
-    await refundStripePayment(
-      payment.transactionId!
-    );
-
- }
-
-
-if (payment.provider === "PAYPAL") {
-
-  refund =
-    await refundPayPalPayment(
-      payment.transactionId!,
-      Number(payment.amount)
-    );
-
-}
-
-
- await prisma.payment.update({
-
-   where:{
-     bookingId
-   },
-
-   data:{
-
-     status:"REFUNDED",
-
-     refundedAt:
-       new Date(),
-
-     refundTransactionId:
-       refund.id
-
-   }
-
- });
-
-
- await prisma.booking.update({
-
-   where:{
-     id:bookingId
-   },
-
-   data:{
-
-     paymentStatus:"REFUNDED",
-
-     bookingStatus:"CANCELLED",
-
-     cancelledAt:
-       new Date()
-
-   }
-
- });
-
-
- return refund;
-
-}
-
-export async function markCashPaymentPaidService(
-  bookingId: string
-) {
-
   const payment =
-    await getPaymentByBookingId(
-      bookingId
-    );
+    await prisma.payment.findUnique({
+
+      where:{
+        bookingId
+      },
+
+      include:{
+        booking:true
+      }
+
+    });
 
 
-  if (!payment) {
+
+  if(!payment){
 
     throw new Error(
       "Payment not found"
@@ -350,37 +316,251 @@ export async function markCashPaymentPaidService(
 
   }
 
-    if(payment.provider !== "CASH"){
-    throw new Error(
-      "Only cash payments can be completed this way"
-    );
-}
 
 
-  if (payment.status === "PAID") {
+  if(payment.status !== "PAID"){
 
     throw new Error(
-      "Cash payment already completed"
+      "Only paid payments can be refunded"
     );
 
   }
 
 
-  return prisma.payment.update({
+
+  let refund;
+
+
+
+  if(payment.provider === "STRIPE"){
+
+    refund =
+      await refundStripePayment(
+        payment.transactionId!
+      );
+
+  }
+
+
+
+  if(payment.provider === "PAYPAL"){
+
+    refund =
+      await refundPayPalPayment(
+        payment.transactionId!,
+        Number(payment.amount)
+      );
+
+  }
+
+
+
+  if(!refund){
+
+    throw new Error(
+      "Refund failed"
+    );
+
+  }
+
+
+
+  const updatedPayment =
+    await prisma.payment.update({
+
+      where:{
+        bookingId
+      },
+
+
+      data:{
+
+        status:"REFUNDED",
+
+        refundedAt:
+          new Date(),
+
+        refundTransactionId:
+          refund.id
+
+      },
+
+
+      include:{
+        booking:true
+      }
+
+    });
+
+
+
+
+
+  await prisma.booking.update({
 
     where:{
-      id: payment.id
+      id:bookingId
     },
+
 
     data:{
 
-      status:"PAID",
+      paymentStatus:
+        "REFUNDED",
 
-      paidAt:new Date()
+
+      bookingStatus:
+        "CANCELLED",
+
+
+      cancelledAt:
+        new Date()
 
     }
 
   });
+
+
+
+
+
+  // Send refund email after database update
+  try {
+
+    await sendPaymentRefundedNotification(
+
+      updatedPayment.booking,
+
+      updatedPayment
+
+    );
+
+
+  } catch(error){
+
+    console.error(
+      "Refund email failed:",
+      error
+    );
+
+  }
+
+
+
+  return refund;
+
+}
+
+export async function markCashPaymentPaidService(
+  bookingId:string
+){
+
+  const result =
+    await prisma.$transaction(async(tx)=>{
+
+
+      const payment =
+        await tx.payment.findUnique({
+
+          where:{
+            bookingId
+          },
+
+          include:{
+            booking:true
+          }
+
+        });
+
+
+
+      if(!payment){
+
+        throw new Error(
+          "Payment not found"
+        );
+
+      }
+
+
+
+      // Prevent duplicate cash completion
+      if(payment.status === "PAID"){
+
+        return payment;
+
+      }
+
+
+
+      const updatedPayment =
+        await tx.payment.update({
+
+          where:{
+            bookingId
+          },
+
+          data:{
+
+            status:"PAID",
+
+            paidAt:
+              new Date()
+
+          },
+
+          include:{
+            booking:true
+          }
+
+        });
+
+
+
+      await tx.booking.update({
+
+        where:{
+          id:bookingId
+        },
+
+        data:{
+
+          paymentStatus:
+            "PAID"
+
+        }
+
+      });
+
+
+
+      return updatedPayment;
+
+
+    });
+
+
+
+  try {
+
+    await sendPaymentSuccessfulNotification(
+      result.booking,
+      result
+    );
+
+
+  } catch(error){
+
+    console.error(
+      "Payment email failed:",
+      error
+    );
+
+  }
+
+
+
+  return result;
 
 }
 
@@ -556,45 +736,126 @@ export async function handleStripePaymentSucceeded(
   const bookingId =
     paymentIntent.metadata.bookingId;
 
+
   if (!bookingId) {
-    throw new Error("Booking ID missing from metadata");
+
+    throw new Error(
+      "Booking ID missing from metadata"
+    );
+
   }
 
-  await prisma.$transaction(async (tx) => {
 
-    await tx.payment.update({
 
-      where: {
-        bookingId
-      },
+  const result =
+    await prisma.$transaction(async (tx) => {
 
-      data: {
 
-        status: "PAID",
+      const payment =
+        await tx.payment.findUnique({
 
-        transactionId: paymentIntent.id,
+          where:{
+            bookingId
+          },
 
-        paidAt: new Date()
+          include:{
+            booking:true
+          }
 
-      }
+        });
 
-    });
 
-    await tx.booking.update({
 
-      where: {
-        id: bookingId
-      },
+      if(!payment){
 
-      data: {
-
-        paymentStatus: "PAID"
+        throw new Error(
+          "Payment record not found"
+        );
 
       }
 
+
+
+      // Prevent duplicate webhook processing
+      if(payment.status === "PAID"){
+
+        return payment;
+
+      }
+
+
+
+      const updatedPayment =
+        await tx.payment.update({
+
+          where:{
+            bookingId
+          },
+
+          data:{
+
+            status:"PAID",
+
+            transactionId:
+              paymentIntent.id,
+
+            paidAt:
+              new Date()
+
+          },
+
+          include:{
+            booking:true
+          }
+
+        });
+
+
+
+      await tx.booking.update({
+
+        where:{
+          id:bookingId
+        },
+
+        data:{
+
+          paymentStatus:
+            "PAID"
+
+        }
+
+      });
+
+
+
+      return updatedPayment;
+
+
     });
 
-  });
+
+
+  // Send email AFTER transaction completes
+  try {
+
+    await sendPaymentSuccessfulNotification(
+      result.booking,
+      result
+    );
+
+
+  } catch(error){
+
+    console.error(
+      "Stripe payment email failed:",
+      error
+    );
+
+  }
+
+
+  return result;
 
 }
 

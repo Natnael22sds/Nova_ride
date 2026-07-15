@@ -45,6 +45,7 @@ enum BookingStatus {
   PASSENGER_PICKED_UP
   COMPLETED
   CANCELLED
+  DRIVER_ARRIVED
 }
 
 enum PaymentOption {

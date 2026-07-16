@@ -25,6 +25,7 @@ import {
   successResponse,
   errorResponse
 } from "../utils/apiResponse";
+import { AuthRequest } from "../middlewares/auth.middleware";
 
 
 
@@ -279,17 +280,33 @@ export async function getBookingController(
 
 
 export async function approveBookingController(
-  req: Request,
+  req: AuthRequest,
   res: Response
 ) {
 
   try {
 
+
+    if(!req.user){
+
+      return errorResponse(
+        res,
+        "Unauthorized"
+      );
+
+    }
+
+
+
     const booking =
       await approveBookingService(
+
         String(req.params.id),
-        req.body.approvedById
+
+        req.user.userId
+
       );
+
 
 
     return successResponse(
@@ -299,12 +316,15 @@ export async function approveBookingController(
     );
 
 
-  } catch (error: any) {
+
+  } catch (error:any) {
+
 
     return errorResponse(
       res,
       error.message
     );
+
 
   }
 

@@ -561,13 +561,14 @@ export async function assignBooking(
 
 
     // 1. Get booking
-    const booking = await tx.booking.findUnique({
+    const booking =
+      await tx.booking.findUnique({
 
-      where: {
-        id: bookingId
-      }
+        where: {
+          id: bookingId
+        }
 
-    });
+      });
 
 
 
@@ -581,7 +582,8 @@ export async function assignBooking(
 
 
 
-    // 2. Prevent invalid assignments
+
+    // 2. Validate booking status
 
     if (
       booking.bookingStatus === "COMPLETED" ||
@@ -596,15 +598,55 @@ export async function assignBooking(
 
 
 
-    // 3. Check driver
+    if (
+      booking.bookingStatus !== "APPROVED"
+    ) {
 
-    const driver = await tx.driver.findUnique({
+      throw new Error(
+        "Only approved bookings can be assigned"
+      );
 
-      where: {
-        id: driverId
-      }
+    }
 
-    });
+
+
+
+    // 3. Check if already assigned
+
+    if (
+      booking.driverId ||
+      booking.vehicleId
+    ) {
+
+      throw new Error(
+        "This booking already has an assigned driver or vehicle"
+      );
+
+    }
+
+
+
+
+
+
+    // 4. Find driver with user information
+
+    const driver =
+      await tx.driver.findUnique({
+
+        where: {
+          id: driverId
+        },
+
+        include: {
+
+          user: true
+
+        }
+
+      });
+
+
 
 
 
@@ -618,7 +660,11 @@ export async function assignBooking(
 
 
 
-    if (driver.status !== "AVAILABLE") {
+
+
+    if (
+      driver.status !== "AVAILABLE"
+    ) {
 
       throw new Error(
         "Driver is currently unavailable"
@@ -629,15 +675,22 @@ export async function assignBooking(
 
 
 
-    // 4. Check vehicle
 
-    const vehicle = await tx.vehicle.findUnique({
 
-      where: {
-        id: vehicleId
-      }
 
-    });
+    // 5. Find vehicle
+
+    const vehicle =
+      await tx.vehicle.findUnique({
+
+        where: {
+          id: vehicleId
+        }
+
+      });
+
+
+
 
 
 
@@ -651,7 +704,13 @@ export async function assignBooking(
 
 
 
-    if (vehicle.status !== "AVAILABLE") {
+
+
+
+
+    if (
+      vehicle.status !== "AVAILABLE"
+    ) {
 
       throw new Error(
         "Vehicle is currently unavailable"
@@ -662,7 +721,11 @@ export async function assignBooking(
 
 
 
-    // 5. Assign booking
+
+
+
+
+    // 6. Assign booking
 
     await tx.booking.update({
 
@@ -679,9 +742,11 @@ export async function assignBooking(
 
         approvedById,
 
-        approvedAt: new Date(),
+        approvedAt:
+          new Date(),
 
-        bookingStatus: "DRIVER_ASSIGNED"
+        bookingStatus:
+          "DRIVER_ASSIGNED"
 
       }
 
@@ -691,7 +756,10 @@ export async function assignBooking(
 
 
 
-    // 6. Make driver busy
+
+
+
+    // 7. Update driver status
 
     await tx.driver.update({
 
@@ -702,7 +770,8 @@ export async function assignBooking(
 
       data: {
 
-        status: "BUSY"
+        status:
+          "BUSY"
 
       }
 
@@ -712,69 +781,93 @@ export async function assignBooking(
 
 
 
-    // 7. Make vehicle busy
-
- await tx.vehicle.update({
-
-  where: {
-    id: vehicleId
-  },
-
-  data: {
-
-    status: "BUSY",
-
-    driverId: driverId
-
-  }
-
-});
 
 
 
 
+    // 8. Update vehicle status
 
-    // 8. Return updated booking with driver and vehicle details
+    await tx.vehicle.update({
 
-const updatedBooking =
-  await tx.booking.findUnique({
+      where: {
+        id: vehicleId
+      },
 
-    where: {
-      id: bookingId
-    },
 
-    include: {
+      data: {
 
-      driver: {
+        status:
+          "BUSY",
+
+
+        driverId
+
+      }
+
+    });
+
+
+
+
+
+
+
+
+
+    // 9. Return updated booking
+
+    const updatedBooking =
+      await tx.booking.findUnique({
+
+        where: {
+          id: bookingId
+        },
+
 
         include: {
 
-          user: true
+
+          driver: {
+
+            include: {
+
+              user: true
+
+            }
+
+          },
+
+
+          vehicle: true,
+
+
+          payment: true
+
 
         }
 
-      },
+      });
 
-      vehicle: true
+
+
+
+
+
+    if (!updatedBooking) {
+
+      throw new Error(
+        "Booking not found after assignment"
+      );
 
     }
 
-  });
 
 
-if (!updatedBooking) {
-
-  throw new Error(
-    "Booking not found after assignment"
-  );
-
-}
-
-
-return updatedBooking;
+    return updatedBooking;
 
 
   });
+
 
 }
 

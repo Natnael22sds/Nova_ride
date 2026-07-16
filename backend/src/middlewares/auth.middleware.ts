@@ -1,60 +1,99 @@
-import { Request, Response, NextFunction } from "express";
-import { verifyToken } from "../utils/jwt";
-import { errorResponse } from "../utils/apiResponse";
-import { UserRole } from "@prisma/client";
+import {
+  Request,
+  Response,
+  NextFunction
+} from "express";
+
+import {
+  verifyToken
+} from "../utils/jwt";
+
+import {
+  UserRole
+} from "@prisma/client";
+
 
 export interface AuthRequest extends Request {
+
   user?: {
-    userId: string;
-    role: UserRole;
+
+    userId:string;
+
+    role:UserRole;
+
   };
+
 }
 
+
+
 export function authMiddleware(
-  req: AuthRequest,
-  res: Response,
-  next: NextFunction
-) {
+  req:AuthRequest,
+  res:Response,
+  next:NextFunction
+){
 
-  try {
-
-    const authHeader = req.headers.authorization;
+  try{
 
 
-    if (!authHeader) {
-      return errorResponse(
-        res,
-        "Authorization token required"
-      );
+    const authHeader =
+      req.headers.authorization;
+
+
+
+    if(!authHeader){
+
+      return res.status(401).json({
+
+        message:
+        "No authorization token"
+
+      });
+
     }
 
 
-    const token = authHeader.split(" ")[1];
+
+    const token =
+      authHeader.split(" ")[1];
 
 
-    if (!token) {
-      return errorResponse(
-        res,
+
+    if(!token){
+
+      return res.status(401).json({
+
+        message:
         "Invalid authorization format"
-      );
+
+      });
+
     }
 
 
-    const decoded = verifyToken(token);
+
+    const decoded =
+      verifyToken(token);
 
 
-    req.user = decoded;
+
+    req.user =
+      decoded;
+
 
 
     next();
 
 
-  } catch(error:any){
 
-    return errorResponse(
-      res,
-      "Invalid or expired token"
-    );
+  }catch(error){
+
+    return res.status(401).json({
+
+      message:
+      "Invalid token"
+
+    });
 
   }
 

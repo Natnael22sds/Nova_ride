@@ -9,7 +9,8 @@ import Booking from "./pages/Booking";
 import BookingSuccess from "./pages/BookingSuccess";
 import PaymentSuccess from "./pages/PaymentSuccess";
 import PaymentCancel from "./pages/PaymentCancel";
-
+import DispatcherDashboard from "./pages/DispatcherDashboard";
+import Login from "./pages/Login";
 
 
 export default function App() {
@@ -44,6 +45,22 @@ export default function App() {
         <Route
           path="/payment-cancel"
           element={<PaymentCancel />}
+        />
+
+        <Route
+          path="/dispatcher"
+          element={<DispatcherDashboard />}
+        />
+
+        <Route
+          path="/login"
+          element={<Login />}
+        />
+
+
+        <Route
+          path="/dispatcher"
+          element={<DispatcherDashboard />}
         />
 
 

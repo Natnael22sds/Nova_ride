@@ -11,11 +11,19 @@ export async function getDispatcherDashboard() {
         bookingStatus: "PENDING"
       },
 
+      include: {
+
+        payment: true
+
+      },
+
       orderBy: {
         createdAt: "desc"
       }
 
     });
+
+
 
 
 
@@ -26,11 +34,20 @@ export async function getDispatcherDashboard() {
         bookingStatus: "APPROVED"
       },
 
+      include: {
+
+        payment: true
+
+      },
+
       orderBy: {
         createdAt: "desc"
       }
 
     });
+
+
+
 
 
 
@@ -41,19 +58,37 @@ export async function getDispatcherDashboard() {
         bookingStatus: "DRIVER_ASSIGNED"
       },
 
+
       include: {
 
-        driver: true,
+        driver: {
 
-        vehicle: true
+          include: {
+
+            user: true
+
+          }
+
+        },
+
+
+        vehicle: true,
+
+
+        payment: true
 
       },
+
 
       orderBy: {
         createdAt: "desc"
       }
 
     });
+
+
+
+
 
 
 
@@ -64,11 +99,23 @@ export async function getDispatcherDashboard() {
         status: "AVAILABLE"
       },
 
+
+      include: {
+
+        user: true
+
+      },
+
+
       orderBy: {
         createdAt: "desc"
       }
 
     });
+
+
+
+
 
 
 
@@ -79,85 +126,156 @@ export async function getDispatcherDashboard() {
         status: "AVAILABLE"
       },
 
+
       orderBy: {
         createdAt: "desc"
       }
 
     });
 
-    const busyDrivers =
-  await prisma.driver.count({
-    where: {
-      status: "BUSY"
-    }
-  });
 
-const availableDriversCount =
-  await prisma.driver.count({
-    where: {
-      status: "AVAILABLE"
-    }
-  });
 
-const busyVehicles =
-  await prisma.vehicle.count({
-    where: {
-      status: "BUSY"
-    }
-  });
 
-const availableVehiclesCount =
-  await prisma.vehicle.count({
-    where: {
-      status: "AVAILABLE"
-    }
-  });
 
-const pendingBookingsCount =
-  await prisma.booking.count({
-    where: {
-      bookingStatus: "PENDING"
-    }
-  });
 
-const completedTrips =
-  await prisma.booking.count({
-    where: {
-      bookingStatus: "COMPLETED"
-    }
-  });
+
+  const busyDrivers =
+    await prisma.driver.count({
+
+      where: {
+        status: "BUSY"
+      }
+
+    });
+
+
+
+
+
+
+  const availableDriversCount =
+    await prisma.driver.count({
+
+      where: {
+        status: "AVAILABLE"
+      }
+
+    });
+
+
+
+
+
+
+
+  const busyVehicles =
+    await prisma.vehicle.count({
+
+      where: {
+        status: "BUSY"
+      }
+
+    });
+
+
+
+
+
+
+
+  const availableVehiclesCount =
+    await prisma.vehicle.count({
+
+      where: {
+        status: "AVAILABLE"
+      }
+
+    });
+
+
+
+
+
+
+
+  const pendingBookingsCount =
+    await prisma.booking.count({
+
+      where: {
+        bookingStatus: "PENDING"
+      }
+
+    });
+
+
+
+
+
+
+
+  const completedTrips =
+    await prisma.booking.count({
+
+      where: {
+        bookingStatus: "COMPLETED"
+      }
+
+    });
+
+
+
+
+
 
 
 
   return {
 
-  statistics: {
 
-    pendingBookings: pendingBookingsCount,
+    statistics: {
 
-    completedTrips,
 
-    availableDrivers: availableDriversCount,
+      pendingBookings:
+        pendingBookingsCount,
 
-    busyDrivers,
 
-    availableVehicles: availableVehiclesCount,
+      completedTrips,
 
-    busyVehicles
 
-  },
+      availableDrivers:
+        availableDriversCount,
 
-  pendingBookings,
 
-  approvedBookings,
+      busyDrivers,
 
-  assignedTrips,
 
-  availableDrivers,
+      availableVehicles:
+        availableVehiclesCount,
 
-  availableVehicles
 
-};
+      busyVehicles
+
+
+    },
+
+
+
+    pendingBookings,
+
+
+    approvedBookings,
+
+
+    assignedTrips,
+
+
+    availableDrivers,
+
+
+    availableVehicles
+
+
+  };
 
 
 }

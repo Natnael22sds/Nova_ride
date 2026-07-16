@@ -171,13 +171,6 @@ app.use(
 // =================================
 // Driver dashboard
 // =================================
-
-app.use(
-  "/api/v1/driver",
-  driverDashboardRoutes
-);
-
-
 app.use(
   "/api/v1/driver/dashboard",
   driverDashboardRoutes

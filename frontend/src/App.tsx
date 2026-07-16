@@ -48,11 +48,6 @@ export default function App() {
         />
 
         <Route
-          path="/dispatcher"
-          element={<DispatcherDashboard />}
-        />
-
-        <Route
           path="/login"
           element={<Login />}
         />

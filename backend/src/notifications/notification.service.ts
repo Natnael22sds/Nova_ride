@@ -196,15 +196,177 @@ export async function sendBookingCreatedNotification(
 
 
 export async function sendBookingApprovedNotification(
-  booking: any
+  booking: any,
+  paymentLink?: string | null
 ) {
 
-  if (!booking.customerEmail) {
+  let paymentMessage = "";
 
-    return;
+  if (booking.paymentOption === "CARD") {
+
+    paymentMessage = `
+
+      <p>
+        Your card payment is ready.
+      </p>
+
+      <p>
+        Amount:
+        <strong>
+          $${booking.estimatedFare} CAD
+        </strong>
+      </p>
+
+      ${
+        paymentLink
+          ? `
+            <p>
+              <a
+                href="${paymentLink}"
+                style="
+                  background:#000;
+                  color:#fff;
+                  padding:12px 20px;
+                  border-radius:8px;
+                  text-decoration:none;
+                  display:inline-block;
+                "
+              >
+                Pay with Card
+              </a>
+            </p>
+          `
+          : `
+            <p>
+              Your payment link will be sent shortly.
+            </p>
+          `
+      }
+
+    `;
 
   }
 
+  else if (booking.paymentOption === "PAYPAL") {
+
+    paymentMessage = `
+
+      <p>
+        Your PayPal payment is ready.
+      </p>
+
+      <p>
+        Amount:
+        <strong>
+          $${booking.estimatedFare} CAD
+        </strong>
+      </p>
+
+      ${
+        paymentLink
+          ? `
+            <p>
+              <a
+                href="${paymentLink}"
+                style="
+                  background:#0070BA;
+                  color:#fff;
+                  padding:12px 20px;
+                  border-radius:8px;
+                  text-decoration:none;
+                  display:inline-block;
+                "
+              >
+                Pay with PayPal
+              </a>
+            </p>
+          `
+          : `
+            <p>
+              Your PayPal payment link will be sent shortly.
+            </p>
+          `
+      }
+
+    `;
+
+  }
+
+  else {
+
+    paymentMessage = `
+
+      <p>
+        Payment Method:
+        <strong>
+          💵 Pay in Car
+        </strong>
+      </p>
+
+    `;
+
+  }
+
+  const html = `
+
+  <h2>
+    NovaRide Booking Approved
+  </h2>
+
+  <p>
+    Hello ${booking.customerName},
+  </p>
+
+  <p>
+    Your booking has been approved.
+  </p>
+
+  <h3>
+    Booking Details
+  </h3>
+
+  <p>
+    <strong>
+      Booking Reference:
+    </strong>
+    ${booking.bookingReference}
+  </p>
+
+  <p>
+    <strong>
+      Route:
+    </strong>
+    <br/>
+    ${booking.pickupAddress}
+    <br/>
+    ↓
+    <br/>
+    ${booking.destinationAddress}
+  </p>
+
+  <p>
+    <strong>
+      Pickup Time:
+    </strong>
+    ${booking.pickupDateTime}
+  </p>
+
+  <p>
+    <strong>
+      Fare:
+    </strong>
+    $${booking.estimatedFare} CAD
+  </p>
+
+  ${paymentMessage}
+
+  <br/>
+
+  <p>
+    Thank you for choosing NovaRide.
+  </p>
+
+  `;
 
   await sendEmail({
 
@@ -214,13 +376,11 @@ export async function sendBookingApprovedNotification(
     subject:
       "NovaRide Booking Approved",
 
-    html:
-      bookingApprovedTemplate(booking)
+    html
 
   });
 
 }
-
 
 export async function sendPaymentSuccessfulNotification(
  booking:any,

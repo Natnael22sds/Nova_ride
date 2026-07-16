@@ -7,7 +7,6 @@ import {
   markPaymentPaidController,
   markPaymentFailedController,
   getPaymentsController,
-  paypalSuccessController,
   refundPaymentController
 } from "./payment.controller";
 
@@ -20,11 +19,10 @@ import {
 } from "../middlewares/role.middleware";
 
 import {
-  createPaymentIntentController,
   completeCashPaymentController
 } from "./payment.controller";
 
-import { createPayPalOrderController } from "./payment.controller";
+import { stripeWebhookHandler } from "./stripe.webhook";
 
 
 const router = Router();
@@ -38,23 +36,9 @@ router.post(
   createPaymentController
 );
 
-
 router.post(
-  "/:bookingId/create-intent",
-  authMiddleware,
-  authorizeRoles("ADMIN", "DISPATCHER"),
-  createPaymentIntentController
-);
-
-// Create paypal order
-router.post(
- "/paypal/create-order/:bookingId",
- createPayPalOrderController
-);
-
-router.get(
- "/paypal/success",
- paypalSuccessController
+ "/stripe/webhook",
+ stripeWebhookHandler
 );
 
 

@@ -12,7 +12,9 @@ import {
   markDriverArrivedService,
   markDriverEnRouteService,
   markPassengerPickedUpService,
-  completeBookingService
+  completeBookingService,
+  getBookingByIdService,
+  getPendingBookingsService
 } from "../services/booking.service";
 
 import {
@@ -285,14 +287,17 @@ export async function approveBookingController(
 
     const booking =
       await approveBookingService(
-        String(req.params.id)
+        String(req.params.id),
+        req.body.approvedById
       );
+
 
     return successResponse(
       res,
       booking,
       "Booking approved"
     );
+
 
   } catch (error: any) {
 
@@ -371,6 +376,70 @@ export async function createBookingController(
 
 }
 
+export async function getBookingByIdController(
+  req: Request,
+  res: Response
+){
+
+  try {
+
+
+    const booking =
+  await getBookingByIdService(
+    String(req.params.id)
+  );
+
+
+    return successResponse(
+      res,
+      booking,
+      "Booking fetched successfully"
+    );
+
+
+  } catch(error:any){
+
+
+    return errorResponse(
+      res,
+      error.message
+    );
+
+
+  }
+
+}
+
+
+
+export async function getPendingBookingsController(
+  req: Request,
+  res: Response
+){
+
+  try {
+
+    const bookings =
+      await getPendingBookingsService();
+
+
+    return successResponse(
+      res,
+      bookings,
+      "Pending bookings fetched successfully"
+    );
+
+
+  } catch(error:any){
+
+    return errorResponse(
+      res,
+      error.message
+    );
+
+  }
+
+}
 
 
 export async function markPassengerPickedUpController(

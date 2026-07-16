@@ -49,6 +49,98 @@ async function validateTransition(
 
 }
 
+export async function findPendingBookings(){
+
+  return prisma.booking.findMany({
+
+    where: {
+
+      bookingStatus: "PENDING"
+
+    },
+
+    include: {
+
+      routeFare: true,
+
+      payment: true,
+
+      driver: true,
+
+      vehicle: true
+
+    },
+
+    orderBy: {
+
+      createdAt: "desc"
+
+    }
+
+  });
+
+}
+
+
+
+export async function approveBooking(
+  bookingId:string,
+  approvedById:string
+){
+
+  return prisma.booking.update({
+
+    where:{
+      id: bookingId
+    },
+
+    data:{
+
+      bookingStatus:"APPROVED",
+
+      approvedById,
+
+      approvedAt:new Date()
+
+    },
+
+    include:{
+
+      routeFare:true
+
+    }
+
+  });
+
+}
+
+
+export async function findBookingById(
+  id: string
+) {
+
+  return prisma.booking.findUnique({
+
+    where: {
+      id
+    },
+
+    include: {
+
+      routeFare: true,
+
+      driver: true,
+
+      vehicle: true,
+
+      payment: true
+
+    }
+
+  });
+
+}
+
 export async function getAllBookings(
   options: GetBookingsOptions
 ) {

@@ -1,6 +1,6 @@
 import paypal from "@paypal/checkout-server-sdk";
-import paypalClient from "./paypal.service";
 import prisma from "../prisma/client";
+import { sendPaymentSuccessfulNotification } from "../notifications/notification.service";
 
 
 const environment =
@@ -10,19 +10,196 @@ const environment =
   );
 
 
-const client =
+
+const paypalClient =
   new paypal.core.PayPalHttpClient(
     environment
   );
+
+
+
+
+
+export async function createPayPalOrderService(
+  bookingId: string
+) {
+
+  const booking =
+    await prisma.booking.findUnique({
+
+      where: {
+        id: bookingId
+      }
+
+    });
+
+  if (!booking) {
+
+    throw new Error(
+      "Booking not found"
+    );
+
+  }
+
+  if (
+    booking.bookingStatus !== "APPROVED"
+  ) {
+
+    throw new Error(
+      "Booking must be approved before payment"
+    );
+
+  }
+
+  if (
+    booking.paymentOption !== "PAYPAL"
+  ) {
+
+    throw new Error(
+      "This booking is not using PayPal."
+    );
+
+  }
+
+  if (
+    booking.paymentStatus === "PAID"
+  ) {
+
+    throw new Error(
+      "This booking has already been paid."
+    );
+
+  }
+
+  if (
+    booking.estimatedFare === null
+  ) {
+
+    throw new Error(
+      "Booking fare has not been set."
+    );
+
+  }
+
+  const existingPayment =
+    await prisma.payment.findUnique({
+
+      where: {
+        bookingId
+      }
+
+    });
+
+  if (!existingPayment) {
+
+    await prisma.payment.create({
+
+      data: {
+
+        bookingId,
+
+        provider: "PAYPAL",
+
+        amount:
+          booking.estimatedFare,
+
+        currency: "CAD",
+
+        status: "PENDING"
+
+      }
+
+    });
+
+  }
+
+  const request =
+    new paypal.orders.OrdersCreateRequest();
+
+  request.prefer(
+    "return=representation"
+  );
+
+  request.requestBody({
+
+    intent: "CAPTURE",
+
+    purchase_units: [
+
+      {
+
+        reference_id:
+          booking.bookingReference,
+
+        custom_id:
+          booking.id,
+
+        description:
+          `NovaRide Booking ${booking.bookingReference}`,
+
+        amount: {
+
+          currency_code: "CAD",
+
+          value:
+            booking.estimatedFare.toFixed(2)
+
+        }
+
+      }
+
+    ],
+
+    application_context: {
+
+      brand_name:
+        "NovaRide",
+
+      landing_page:
+        "LOGIN",
+
+      user_action:
+        "PAY_NOW",
+
+      shipping_preference:
+        "NO_SHIPPING",
+
+      return_url:
+        "http://localhost:5173/payment-success",
+
+      cancel_url:
+        "http://localhost:5173/payment-cancel"
+
+    }
+
+  });
+
+  const order =
+    await paypalClient.execute(
+      request
+    );
+
+  return order.result;
+
+}
+
+
+
+
+
 
 
 export async function capturePayPalOrderService(
   orderId: string
 ) {
 
-  // 1. Get order details first
+
+  // 1. Get PayPal order details
+
   const getRequest =
-    new paypal.orders.OrdersGetRequest(orderId);
+    new paypal.orders.OrdersGetRequest(
+      orderId
+    );
 
 
   const orderDetails =
@@ -31,20 +208,75 @@ export async function capturePayPalOrderService(
     );
 
 
+  const paypalOrder =
+    orderDetails.result;
+
+
+
   const bookingId =
-    orderDetails.result
-      .purchase_units[0]
-      .custom_id;
+    paypalOrder
+      .purchase_units?.[0]
+      ?.custom_id;
+
 
 
   if(!bookingId){
+
     throw new Error(
       "Booking ID missing from PayPal order"
     );
+
   }
 
 
-  // 2. Capture payment
+
+  // 2. Check existing payment before capture
+
+  const existingPayment =
+    await prisma.payment.findUnique({
+
+      where:{
+        bookingId
+      }
+
+    });
+
+
+
+  if(!existingPayment){
+
+    throw new Error(
+      "Payment record not found"
+    );
+
+  }
+
+
+
+  // Prevent duplicate capture attempts
+
+  if(
+    existingPayment.status === "PAID"
+  ){
+
+    return {
+
+      message:
+        "Payment already completed",
+
+      payment:
+        existingPayment
+
+    };
+
+  }
+
+
+
+
+  // 3. Capture PayPal order
+
+
   const captureRequest =
     new paypal.orders.OrdersCaptureRequest(
       orderId
@@ -56,128 +288,217 @@ export async function capturePayPalOrderService(
   );
 
 
+
   const capture =
     await paypalClient.execute(
       captureRequest
     );
 
 
-  return {
-    capture: capture.result,
-    bookingId
-  };
 
-}
-
-export async function createPayPalOrderService(
-  bookingId:string
-){
-
-  const booking =
-    await prisma.booking.findUnique({
-
-      where:{
-        id:bookingId
-      }
-
-    });
+  const captureData =
+    capture.result;
 
 
-  if(!booking){
 
-    throw new Error(
-      "Booking not found"
-    );
+  console.log(
+    "PayPal Capture:",
+    JSON.stringify(
+      captureData,
+      null,
+      2
+    )
+  );
 
-  }
 
-  if (
-  booking.bookingStatus !== "APPROVED"
-    ) {
-      throw new Error(
-        "Booking must be approved before payment"
-      );
-    }
 
 
   if(
-    booking.paymentOption !== "ONLINE"
+    captureData.status !== "COMPLETED"
   ){
 
     throw new Error(
-      "Only online bookings can use PayPal"
+      `PayPal payment not completed. Status: ${captureData.status}`
     );
 
   }
 
-  const existingPayment =
-  await prisma.payment.findUnique({
-    where:{
-      bookingId
-    }
-  });
 
 
-  if(!existingPayment){
 
-    await prisma.payment.create({
-
-      data:{
-
-        bookingId,
-
-        provider:"PAYPAL",
-
-        amount:
-          booking.estimatedFare,
-
-        currency:"CAD",
-
-        status:"PENDING"
-
-      }
-
-    });
-
-}
+  // 4. Extract transaction ID
 
 
-  const request =
-  new paypal.orders.OrdersCreateRequest();
+  const captureObject =
+    captureData
+      .purchase_units?.[0]
+      ?.payments
+      ?.captures?.[0];
 
-request.prefer(
-  "return=representation"
-);
 
-request.requestBody({
-  intent: "CAPTURE",
 
-  purchase_units: [
-    {
-      amount: {
-        currency_code: "CAD",
-        value: booking.estimatedFare.toFixed(2)
-      },
+  const transactionId =
+    captureObject?.id;
 
-      custom_id: booking.id
-    }
-  ],
 
-application_context: {
-  return_url:
-    "http://localhost:5000/api/v1/payments/paypal/success",
-  cancel_url: "http://localhost:5000/api/v1/payments/paypal/cancel",
-}
-});
 
-  const order =
-    await paypalClient.execute(
-      request
+  if(!transactionId){
+
+    throw new Error(
+      "PayPal transaction ID not found"
+    );
+
+  }
+
+
+
+
+  // 5. Update database safely
+
+
+  const result =
+    await prisma.$transaction(
+      async(tx)=>{
+
+
+        const payment =
+          await tx.payment.findUnique({
+
+            where:{
+              bookingId
+            },
+
+            include:{
+              booking:true
+            }
+
+          });
+
+
+
+        if(!payment){
+
+          throw new Error(
+            "Payment record not found"
+          );
+
+        }
+
+
+
+
+        // Double protection
+
+        if(
+          payment.status === "PAID"
+        ){
+
+          return payment;
+
+        }
+
+
+
+
+        const updatedPayment =
+          await tx.payment.update({
+
+            where:{
+              bookingId
+            },
+
+
+            data:{
+
+              status:
+                "PAID",
+
+
+              transactionId,
+
+
+              paidAt:
+                new Date()
+
+            },
+
+
+            include:{
+              booking:true
+            }
+
+          });
+
+
+
+
+        await tx.booking.update({
+
+          where:{
+            id:bookingId
+          },
+
+
+          data:{
+
+            paymentStatus:
+              "PAID"
+
+          }
+
+        });
+
+
+
+        return updatedPayment;
+
+
+      });
+
+
+
+  // 6. Send payment confirmation email
+
+
+  try {
+
+
+    await sendPaymentSuccessfulNotification(
+      result.booking,
+      result
     );
 
 
-  return order.result;
+  } catch(error){
+
+
+    console.error(
+      "Payment confirmation email failed:",
+      error
+    );
+
+
+  }
+
+
+
+
+  return {
+
+    capture:
+      captureData,
+
+
+    payment:
+      result
+
+  };
+
 
 }
 
-export default client;
+
+
+
+
+export default paypalClient;

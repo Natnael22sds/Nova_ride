@@ -2,13 +2,17 @@ import { Request, Response } from "express";
 import Stripe from "stripe";
 
 import stripe from "./stripe.service";
+
 import {
   handleStripePaymentSucceeded,
   handleStripePaymentFailed
 } from "./payment.service";
 
+
 const webhookSecret =
   process.env.STRIPE_WEBHOOK_SECRET!;
+
+
 
 export async function stripeWebhookHandler(
   req: Request,
@@ -18,7 +22,9 @@ export async function stripeWebhookHandler(
   const signature =
     req.headers["stripe-signature"] as string;
 
+
   let event: Stripe.Event;
+
 
   try {
 
@@ -29,7 +35,8 @@ export async function stripeWebhookHandler(
         webhookSecret
       );
 
-  } catch (err: any) {
+
+  } catch(err:any){
 
     return res.status(400).send(
       `Webhook Error: ${err.message}`
@@ -37,48 +44,66 @@ export async function stripeWebhookHandler(
 
   }
 
-switch (event.type) {
-
-  case "payment_intent.succeeded":
-
-    const paymentIntent =
-      event.data.object as Stripe.PaymentIntent;
 
 
-    await handleStripePaymentSucceeded(
-      paymentIntent
-    );
+  switch(event.type){
 
 
-    console.log(
-      `✅ Payment confirmed for booking ${paymentIntent.metadata?.bookingId}`
-    );
+    case "checkout.session.completed":
 
 
-    break;
+      const session =
+        event.data.object as Stripe.Checkout.Session;
 
 
-  case "payment_intent.payment_failed":
 
-    const failedPaymentIntent =
-      event.data.object as Stripe.PaymentIntent;
-
-
-    await handleStripePaymentFailed(
-      failedPaymentIntent
-    );
+      await handleStripePaymentSucceeded(
+        session
+      );
 
 
-    console.log(
-      `❌ Payment failed for booking ${failedPaymentIntent.metadata?.bookingId}`
-    );
+
+      console.log(
+        `✅ Payment completed for booking ${session.metadata?.bookingId}`
+      );
 
 
-    break;
+      break;
 
-}
+
+
+
+    case "checkout.session.async_payment_failed":
+
+
+      const failedSession =
+        event.data.object as Stripe.Checkout.Session;
+
+
+
+      await handleStripePaymentFailed(
+        failedSession
+      );
+
+
+
+      console.log(
+        `❌ Payment failed for booking ${failedSession.metadata?.bookingId}`
+      );
+
+
+      break;
+
+
+
+  }
+
+
+
   res.json({
-    received: true
+
+    received:true
+
   });
 
 }

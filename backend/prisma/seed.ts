@@ -1,54 +1,88 @@
-import bcrypt from "bcrypt";
-import prisma from "../src/prisma/client";
+import { PrismaClient } from "@prisma/client";
+
+const prisma = new PrismaClient();
+
 
 async function main() {
 
-  const passwordHash = await bcrypt.hash(
-    "Admin@123",
-    10
-  );
+
+  await prisma.routeFare.createMany({
+
+    data:[
+
+      {
+        pickupAddress:
+          "Halifax Stanfield International Airport",
+
+        destinationAddress:
+          "Downtown Halifax",
+
+        fare:40,
+
+        active:true
+      },
 
 
-  const admin = await prisma.user.upsert({
+      {
+        pickupAddress:
+          "Halifax Stanfield International Airport",
 
-    where: {
-      email: "admin@novaride.ca"
-    },
+        destinationAddress:
+          "Dartmouth",
 
-    update: {},
+        fare:55,
 
-    create: {
+        active:true
+      },
 
-      fullName: "NovaRide Admin",
 
-      email: "admin@novaride.ca",
+      {
+        pickupAddress:
+          "Downtown Halifax",
 
-      passwordHash,
+        destinationAddress:
+          "Halifax Stanfield International Airport",
 
-      role: "ADMIN"
+        fare:40,
 
-    }
+        active:true
+      },
+
+
+      {
+        pickupAddress:
+          "Dartmouth",
+
+        destinationAddress:
+          "Halifax Stanfield International Airport",
+
+        fare:55,
+
+        active:true
+      }
+
+    ]
 
   });
 
 
-  console.log("Admin created:", admin.email);
+  console.log(
+    "✅ Route fares seeded"
+  );
 
 }
 
 
 main()
-.then(async () => {
+.catch((error)=>{
 
-  await prisma.$disconnect();
-
-})
-.catch(async (e) => {
-
-  console.error(e);
-
-  await prisma.$disconnect();
+  console.error(error);
 
   process.exit(1);
+
+})
+.finally(async()=>{
+
+  await prisma.$disconnect();
 
 });

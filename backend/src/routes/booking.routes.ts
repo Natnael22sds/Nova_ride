@@ -10,14 +10,16 @@ import {
   markDriverArrivedController,
   markDriverEnRouteController,
   markPassengerPickedUpController,
-  completeBookingController
+  completeBookingController,
+  cancelBookingController,
+  getBookingByIdController,
+  getPendingBookingsController
 } from "../controllers/booking.controller";
 
 import { authMiddleware } from "../middlewares/auth.middleware";
 import { authorizeRoles } from "../middlewares/role.middleware";
-import {
- cancelBookingController
-} from "../controllers//booking.controller";
+import { stripeWebhookHandler } from "../payments/stripe.webhook";
+
 
 const router = Router();
 
@@ -26,6 +28,8 @@ router.post(
  createBookingController
 );
 
+
+
 router.get(
   "/",
   authMiddleware,
@@ -33,8 +37,18 @@ router.get(
 );
 
 router.get(
+ "/pending",
+ getPendingBookingsController
+);
+
+router.get(
   "/:id",
   getBookingController
+);
+
+router.get(
+ "/:id",
+ getBookingByIdController
 );
 
 router.patch(

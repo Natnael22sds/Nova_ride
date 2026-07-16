@@ -21,7 +21,7 @@ import {
 } from "../notifications/notification.service";
 
 
-export async function createStripePaymentIntentService(
+export async function createStripeCheckoutSessionService(
   bookingId: string
 ) {
 
@@ -35,71 +35,150 @@ export async function createStripePaymentIntentService(
     });
 
   if (!booking) {
-    throw new Error("Booking not found");
+
+    throw new Error(
+      "Booking not found"
+    );
+
   }
 
   if (
-  booking.bookingStatus !== "APPROVED"
-    ) {
-      throw new Error(
-        "Booking must be approved before payment"
-      );
-    }
+    booking.bookingStatus !== "APPROVED"
+  ) {
 
-  if (booking.paymentOption !== "ONLINE") {
     throw new Error(
-      "Only online bookings can create Stripe Payment Intents."
+      "Booking must be approved before payment"
     );
+
   }
 
+  if (
+    booking.paymentOption !== "CARD"
+  ) {
 
-  const amount =
-    Math.round(booking.estimatedFare * 100);
+    throw new Error(
+      "This booking is not using card payment."
+    );
 
+  }
 
-    const existingPayment =
-        await getPaymentByBookingId(bookingId);
+  if (
+    booking.paymentStatus === "PAID"
+  ) {
 
-        if (!existingPayment) {
+    throw new Error(
+      "This booking has already been paid."
+    );
 
-        await createPayment({
+  }
 
-          bookingId,
+  if (
+    booking.estimatedFare === null
+  ) {
 
-          provider: "STRIPE",
+    throw new Error(
+      "Booking fare has not been set."
+    );
 
-          amount: booking.estimatedFare
+  }
 
-        });
+  const existingPayment =
+    await prisma.payment.findUnique({
 
-        }
-
-  const paymentIntent =
-    await stripe.paymentIntents.create({
-
-      amount,
-
-      currency: "cad",
-
-      automatic_payment_methods: {
-      enabled: true,
-      allow_redirects: "never"
-    },
-
-      metadata: {
+      where: {
         bookingId
       }
 
     });
 
+  if (!existingPayment) {
 
-    
+    await prisma.payment.create({
+
+      data: {
+
+        bookingId,
+
+        provider: "STRIPE",
+
+        amount:
+          booking.estimatedFare,
+
+        currency: "CAD",
+
+        status: "PENDING"
+
+      }
+
+    });
+
+  }
+
+  const session =
+    await stripe.checkout.sessions.create({
+
+      payment_method_types: [
+        "card"
+      ],
+
+      line_items: [
+
+        {
+
+          price_data: {
+
+            currency: "cad",
+
+            product_data: {
+
+              name:
+                `NovaRide Booking ${booking.bookingReference}`,
+
+              description:
+                `${booking.pickupAddress} → ${booking.destinationAddress}`
+
+            },
+
+            unit_amount:
+              Math.round(
+                booking.estimatedFare * 100
+              )
+
+          },
+
+          quantity: 1
+
+        }
+
+      ],
+
+      mode: "payment",
+
+      success_url:
+        "http://localhost:5173/payment-success",
+
+      cancel_url:
+        "http://localhost:5173/payment-cancel",
+
+      metadata: {
+
+        bookingId:
+          booking.id,
+
+        bookingReference:
+          booking.bookingReference
+
+      }
+
+    });
 
   return {
 
-    paymentIntentId: paymentIntent.id,
+    sessionId:
+      session.id,
 
-    clientSecret: paymentIntent.client_secret
+    paymentUrl:
+      session.url
 
   };
 
@@ -318,6 +397,18 @@ export async function refundPaymentService(
 
 
 
+
+  if(payment.status === "REFUNDED"){
+
+    throw new Error(
+      "Payment has already been refunded"
+    );
+
+  }
+
+
+
+
   if(payment.status !== "PAID"){
 
     throw new Error(
@@ -328,104 +419,196 @@ export async function refundPaymentService(
 
 
 
-  let refund;
 
-
-
-  if(payment.provider === "STRIPE"){
-
-    refund =
-      await refundStripePayment(
-        payment.transactionId!
-      );
-
-  }
-
-
-
-  if(payment.provider === "PAYPAL"){
-
-    refund =
-      await refundPayPalPayment(
-        payment.transactionId!,
-        Number(payment.amount)
-      );
-
-  }
-
-
-
-  if(!refund){
+  if(!payment.transactionId){
 
     throw new Error(
-      "Refund failed"
+      "Payment transaction ID is missing"
     );
 
   }
 
 
 
-  const updatedPayment =
-    await prisma.payment.update({
 
-      where:{
-        bookingId
-      },
-
-
-      data:{
-
-        status:"REFUNDED",
-
-        refundedAt:
-          new Date(),
-
-        refundTransactionId:
-          refund.id
-
-      },
-
-
-      include:{
-        booking:true
-      }
-
-    });
+  let refund;
 
 
 
+  try {
 
 
-  await prisma.booking.update({
 
-    where:{
-      id:bookingId
-    },
+    switch(payment.provider){
 
 
-    data:{
-
-      paymentStatus:
-        "REFUNDED",
+      case "STRIPE":
 
 
-      bookingStatus:
-        "CANCELLED",
+        refund =
+          await refundStripePayment(
+            payment.transactionId
+          );
 
 
-      cancelledAt:
-        new Date()
+        break;
+
+
+
+      case "PAYPAL":
+
+
+        refund =
+          await refundPayPalPayment(
+            payment.transactionId,
+            Number(payment.amount)
+          );
+
+
+        break;
+
+
+
+      default:
+
+
+        throw new Error(
+          "Unsupported payment provider"
+        );
+
 
     }
 
-  });
+
+
+  } catch(error:any){
+
+
+    console.error(
+      "Refund provider error:",
+      error
+    );
+
+
+    throw new Error(
+      error.message ||
+      "Refund provider failed"
+    );
+
+
+  }
 
 
 
 
 
-  // Send refund email after database update
+  if(!refund){
+
+
+    throw new Error(
+      "Refund failed"
+    );
+
+
+  }
+
+
+
+
+
+
+  const updatedPayment =
+
+    await prisma.$transaction(
+      async(tx)=>{
+
+
+
+        const paymentUpdate =
+
+          await tx.payment.update({
+
+            where:{
+              bookingId
+            },
+
+
+            data:{
+
+
+              status:
+                "REFUNDED",
+
+
+
+              refundedAt:
+                new Date(),
+
+
+
+              refundTransactionId:
+                refund.id
+
+
+            },
+
+
+            include:{
+              booking:true
+            }
+
+          });
+
+
+
+
+
+        await tx.booking.update({
+
+          where:{
+            id:bookingId
+          },
+
+
+          data:{
+
+
+            paymentStatus:
+              "REFUNDED",
+
+
+
+            bookingStatus:
+              "CANCELLED",
+
+
+
+            cancelledAt:
+              new Date()
+
+
+          }
+
+
+        });
+
+
+
+
+        return paymentUpdate;
+
+
+      }
+    );
+
+
+
+
+
+
+
   try {
+
 
     await sendPaymentRefundedNotification(
 
@@ -436,18 +619,27 @@ export async function refundPaymentService(
     );
 
 
+
   } catch(error){
+
 
     console.error(
       "Refund email failed:",
       error
     );
 
+
   }
 
+  return {
 
+    refund,
 
-  return refund;
+    payment:
+      updatedPayment
+
+  };
+
 
 }
 
@@ -570,7 +762,6 @@ export async function createPaymentService(
   provider: "STRIPE" | "PAYPAL" | "CASH"
 ) {
 
-  // Check booking exists
   const booking =
     await prisma.booking.findUnique({
 
@@ -581,23 +772,42 @@ export async function createPaymentService(
     });
 
 
+
   if (!booking) {
-    throw new Error("Booking not found");
+
+    throw new Error(
+      "Booking not found"
+    );
+
   }
 
 
-  // Prevent duplicate payment
+
+  if (!booking.estimatedFare) {
+
+    throw new Error(
+      "Booking fare has not been set yet"
+    );
+
+  }
+
+
+
   const existingPayment =
     await getPaymentByBookingId(
       bookingId
     );
 
 
+
   if (existingPayment) {
+
     throw new Error(
       "Payment already exists for this booking"
     );
+
   }
+
 
 
   return createPayment({
@@ -606,7 +816,8 @@ export async function createPaymentService(
 
     provider,
 
-    amount: booking.estimatedFare
+    amount:
+      booking.estimatedFare
 
   });
 
@@ -730,11 +941,11 @@ export async function getPaymentsService() {
 }
 
 export async function handleStripePaymentSucceeded(
-  paymentIntent: Stripe.PaymentIntent
+  session: Stripe.Checkout.Session
 ) {
 
   const bookingId =
-    paymentIntent.metadata.bookingId;
+    session.metadata?.bookingId;
 
 
   if (!bookingId) {
@@ -777,11 +988,13 @@ export async function handleStripePaymentSucceeded(
 
 
       // Prevent duplicate webhook processing
+
       if(payment.status === "PAID"){
 
         return payment;
 
       }
+
 
 
 
@@ -796,19 +1009,24 @@ export async function handleStripePaymentSucceeded(
 
             status:"PAID",
 
+
             transactionId:
-              paymentIntent.id,
+              session.payment_intent as string,
+
 
             paidAt:
               new Date()
 
           },
 
+
           include:{
             booking:true
           }
 
         });
+
+
 
 
 
@@ -836,8 +1054,12 @@ export async function handleStripePaymentSucceeded(
 
 
 
-  // Send email AFTER transaction completes
+
+
+  // Send email after database update
+
   try {
+
 
     await sendPaymentSuccessfulNotification(
       result.booking,
@@ -847,12 +1069,15 @@ export async function handleStripePaymentSucceeded(
 
   } catch(error){
 
+
     console.error(
       "Stripe payment email failed:",
       error
     );
 
+
   }
+
 
 
   return result;
@@ -861,17 +1086,25 @@ export async function handleStripePaymentSucceeded(
 
 
 export async function handleStripePaymentFailed(
-  paymentIntent: Stripe.PaymentIntent
+  session: Stripe.Checkout.Session
 ) {
 
   const bookingId =
-    paymentIntent.metadata.bookingId;
+    session.metadata?.bookingId;
+
 
   if (!bookingId) {
-    throw new Error("Booking ID missing from metadata");
+
+    throw new Error(
+      "Booking ID missing from metadata"
+    );
+
   }
 
+
+
   await prisma.$transaction(async (tx) => {
+
 
     await tx.payment.update({
 
@@ -879,15 +1112,20 @@ export async function handleStripePaymentFailed(
         bookingId
       },
 
+
       data: {
 
         status: "FAILED",
 
-        transactionId: paymentIntent.id
+
+        transactionId:
+          session.payment_intent as string
 
       }
 
     });
+
+
 
     await tx.booking.update({
 
@@ -895,13 +1133,16 @@ export async function handleStripePaymentFailed(
         id: bookingId
       },
 
+
       data: {
 
-        paymentStatus: "FAILED"
+        paymentStatus:
+          "FAILED"
 
       }
 
     });
+
 
   });
 

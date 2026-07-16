@@ -14,13 +14,8 @@ export const createBookingSchema = z.object({
     .string()
     .min(8, "Phone number is required"),
 
-  pickupAddress: z
-    .string()
-    .min(3),
-
-  destinationAddress: z
-    .string()
-    .min(3),
+  routeFareId:
+    z.string().uuid(),
 
   pickupDateTime: z
     .string(),
@@ -42,11 +37,12 @@ export const createBookingSchema = z.object({
     .optional(),
 
   estimatedFare: z
-    .number(),
+    .number().optional(),
 
-  paymentOption: z.enum([
-    "ONLINE",
-    "PAY_IN_CAR"
-  ])
+paymentOption: z.enum([
+  "PAY_IN_CAR",
+  "CARD",
+  "PAYPAL"
+])
 
 });

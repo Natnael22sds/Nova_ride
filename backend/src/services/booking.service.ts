@@ -1,5 +1,8 @@
 import prisma from "../prisma/prisma";
 import {
+  PaymentOption
+} from "@prisma/client";
+import {
   createBooking as createBookingRepository,
   assignBooking as assignBookingRepository,
   getAllBookings,
@@ -10,7 +13,9 @@ import {
   markDriverArrived,
   markDriverEnRoute,
   markPassengerPickedUp,
-  completeBooking
+  completeBooking,
+  findPendingBookings,
+  approveBooking
 } from "../repositories/booking.repository";
 import { generateBookingReference } from "../utils/bookingReference";
 import {
@@ -24,7 +29,43 @@ import {
   sendPassengerPickedUpNotification,
   sendBookingCompletedNotification
 } from "../notifications/notification.service";
+import {
+  findBookingById
+} from "../repositories/booking.repository";
+import {
+  createStripeCheckoutSessionService
+} from "../payments/payment.service";
 
+
+import{createPayPalOrderService}from "../payments/paypal.service";
+
+export async function getBookingByIdService(
+  id:string
+){
+
+  const booking =
+    await findBookingById(id);
+
+
+  if(!booking){
+
+    throw new Error(
+      "Booking not found"
+    );
+
+  }
+
+
+  return booking;
+
+}
+
+
+export async function getPendingBookingsService(){
+
+  return findPendingBookings();
+
+}
 
 export async function cancelBookingService(
   bookingId:string
@@ -159,17 +200,19 @@ export async function updateTripStatusService(
     }
 
 
-    if(
-      booking.paymentOption === "ONLINE" &&
-      booking.paymentStatus !== "PAID"
-    ){
+  if (
+  (
+    booking.paymentOption === "CARD" ||
+    booking.paymentOption === "PAYPAL"
+  ) &&
+  booking.paymentStatus !== "PAID"
+) {
 
-      throw new Error(
-        "Cannot complete trip. Online payment is not completed."
-      );
+  throw new Error(
+    "Cannot complete trip. Payment has not been completed."
+  );
 
-    }
-
+}
 
   }
 
@@ -284,23 +327,106 @@ export async function getBookingService(
 
 
 export async function approveBookingService(
-  id:string
-){
+  bookingId: string,
+  approvedById: string
+) {
 
   const booking =
-    await updateBookingStatus(
-      id,
-      "APPROVED"
+    await prisma.booking.findUnique({
+
+      where: {
+        id: bookingId
+      }
+
+    });
+
+  if (!booking) {
+
+    throw new Error(
+      "Booking not found"
     );
 
+  }
+
+  if (
+    booking.bookingStatus === "APPROVED"
+  ) {
+
+    throw new Error(
+      "Booking is already approved"
+    );
+
+  }
+
+  const approvedBooking =
+    await approveBooking(
+      bookingId,
+      approvedById
+    );
+
+  let paymentLink: string | null = null;
+
+  if (
+    approvedBooking.paymentOption === "CARD"
+  ) {
+
+    try {
+
+      const payment =
+        await createStripeCheckoutSessionService(
+          approvedBooking.id
+        );
+
+      paymentLink =
+        payment.paymentUrl;
+
+    } catch (error) {
+
+      console.error(
+        "Stripe checkout creation failed:",
+        error
+      );
+
+    }
+
+  }
+
+  else if (
+    approvedBooking.paymentOption === "PAYPAL"
+  ) {
+
+    try {
+
+      const order =
+        await createPayPalOrderService(
+          approvedBooking.id
+        );
+
+      paymentLink =
+        order.links?.find(
+          (link: any) =>
+            link.rel === "approve"
+        )?.href ?? null;
+
+    } catch (error) {
+
+      console.error(
+        "PayPal order creation failed:",
+        error
+      );
+
+    }
+
+  }
 
   try {
 
     await sendBookingApprovedNotification(
-      booking
+      approvedBooking,
+      paymentLink
     );
 
-  } catch(error){
+  } catch (error) {
 
     console.error(
       "Approval email failed:",
@@ -309,8 +435,7 @@ export async function approveBookingService(
 
   }
 
-
-  return booking;
+  return approvedBooking;
 
 }
 
@@ -325,25 +450,35 @@ export async function rejectBookingService(
   );
 
 }
-interface BookingInput {
+export interface BookingInput {
+
   customerName: string;
+
   customerEmail: string;
+
   customerPhone: string;
 
-  pickupAddress: string;
-  destinationAddress: string;
+
+  routeFareId: string;
+
 
   pickupDateTime: string;
 
+
   passengers: number;
+
+
   luggage?: number;
 
+
   flightNumber?: string;
+
+
   notes?: string;
 
-  estimatedFare: number;
 
-  paymentOption: "ONLINE" | "PAY_IN_CAR";
+  paymentOption: PaymentOption;
+
 }
 
 
@@ -355,20 +490,99 @@ export async function createBookingService(
     generateBookingReference();
 
 
+  const routeFare =
+    await prisma.routeFare.findUnique({
+
+      where: {
+        id: data.routeFareId
+      }
+
+    });
+
+
+  if (!routeFare) {
+
+    throw new Error(
+      "Selected route is not available. Please contact NovaRide dispatcher."
+    );
+
+  }
+
+
+  if (!routeFare.active) {
+
+    throw new Error(
+      "This route is currently unavailable."
+    );
+
+  }
+
+
   const booking =
     await createBookingRepository({
 
       bookingReference,
 
-      ...data,
+
+      customerName:
+        data.customerName,
+
+
+      customerEmail:
+        data.customerEmail,
+
+
+      customerPhone:
+        data.customerPhone,
+
+
+      pickupAddress:
+        routeFare.pickupAddress,
+
+
+      destinationAddress:
+        routeFare.destinationAddress,
+
 
       pickupDateTime:
         new Date(data.pickupDateTime),
 
+
+      passengers:
+        data.passengers,
+
+
+      luggage:
+        data.luggage,
+
+
+      flightNumber:
+        data.flightNumber,
+
+
+      notes:
+        data.notes,
+
+
+      paymentOption:
+        data.paymentOption,
+
+
+      routeFareId:
+        routeFare.id,
+
+
+      baseFare:
+        routeFare.fare,
+
+
+      estimatedFare:
+        routeFare.fare,
+
+
       paymentStatus:
-        data.paymentOption === "ONLINE"
-          ? "PENDING"
-          : "PENDING",
+        "PENDING",
+
 
       bookingStatus:
         "PENDING"
@@ -376,46 +590,26 @@ export async function createBookingService(
     });
 
 
-          try {
 
-        await sendBookingCreatedNotification(
-          booking
-        );
+  try {
 
-        } catch(error){
+    await sendBookingCreatedNotification(
+      booking
+    );
 
-        console.error(
-          "Booking email failed:",
-          error
-        );
+  } catch(error){
 
-        }
+    console.error(
+      "Booking email failed:",
+      error
+    );
 
-    if (booking.paymentOption === "PAY_IN_CAR") {
-
-  await prisma.payment.create({
-
-    data: {
-
-      bookingId: booking.id,
-
-      provider: "CASH",
-
-      amount: booking.estimatedFare,
-
-      status: "PENDING"
-
-    }
-
-  });
-
- }
+  }
 
 
   return booking;
 
 }
-
 
 export async function assignBookingService(
   bookingId: string,

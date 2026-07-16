@@ -12,171 +12,58 @@ import {
   payPaymentService,
   failPaymentService,
   getPaymentsService,
-  createStripePaymentIntentService,
   markCashPaymentPaidService,
-  refundPaymentService
+  refundPaymentService,
 } from "./payment.service";
-
-import {
-  createPayPalOrderService
-}from "./paypal.service";
-
 import {
   successResponse,
   errorResponse
 } from "../utils/apiResponse";
-import {
-  capturePayPalOrderService
-} from "./paypal.service";
-
-import {
-  handlePayPalPaymentSucceeded
-} from "./payment.service";
-
-
-export async function paypalSuccessController(
- req:Request,
- res:Response
-){
-
- try {
-
-
-  const orderId =
-    String(req.query.token);
-
-
-  const capture =
-    await capturePayPalOrderService(
-      orderId
-    );
-
-
-  await handlePayPalPaymentSucceeded(
-    capture.capture,
-    capture.bookingId
-  );
-
-
-  return res.json({
-
-    success:true,
-
-    message:
-      "PayPal payment completed",
-
-    data:capture
-
-  });
-
-
- }catch(error:any){
-
-
-  return res.status(400).json({
-
-    success:false,
-
-    message:error.message
-
-  });
-
-
- }
-
-}
-
 
 export async function refundPaymentController(
- req:Request,
- res:Response
-){
-
- try{
-
-  const refund =
-   await refundPaymentService(
-     String(req.params.bookingId)
-   );
-
-
-  return successResponse(
-    res,
-    refund,
-    "Payment refunded successfully"
-  );
-
-
- }catch(error:any){
-
-  return errorResponse(
-    res,
-    error.message
-  );
-
- }
-
-}
-
-
-export async function createPaymentIntentController(
   req: Request,
   res: Response
 ) {
 
   try {
 
-    const paymentIntent =
-      await createStripePaymentIntentService(
-        String(req.params.bookingId)
+    const bookingId =
+      String(req.params.bookingId);
+
+    if (!bookingId) {
+
+      return errorResponse(
+        res,
+        "Booking ID is required"
+      );
+
+    }
+
+    const refund =
+      await refundPaymentService(
+        bookingId
       );
 
     return successResponse(
       res,
-      paymentIntent,
-      "Stripe Payment Intent created successfully"
+      refund,
+      "Payment refunded successfully"
     );
 
   } catch (error: any) {
 
+    console.error(
+      "Refund Error:",
+      error
+    );
+
     return errorResponse(
       res,
-      error.message
+      error.message ||
+      "Refund failed"
     );
 
   }
-
-}
-
-
-export async function createPayPalOrderController(
- req:Request,
- res:Response
-){
-
-try{
-
- const order =
- await createPayPalOrderService(
-   String(req.params.bookingId)
- );
-
-
- return successResponse(
-   res,
-   order,
-   "PayPal order created"
- );
-
-
-}catch(error:any){
-
- return errorResponse(
-   res,
-   error.message
- );
-
-}
 
 }
 

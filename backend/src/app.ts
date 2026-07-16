@@ -11,27 +11,50 @@ import paymentRoutes from "./payments/payment.routes";
 import dispatcherRoutes from "./dispatcher/dispatcher.routes";
 import driverDashboardRoutes from "./drivers-dashboard/driverDashboard.routes";
 import stripeRoutes from "./payments/stripe.routes";
+import { stripeWebhookHandler } from "./payments/stripe.webhook";
+import paypalRoutes from "./payments/paypal.routes";
+
+import routeFareRoutes from "./modules/routeFare/routeFare.routes";
 
 
 const app = express();
+
 
 
 app.use(cors());
 
 app.use(helmet());
 
-// Payment processer
 
-app.use(
-  "/api/v1/payments",
-  stripeRoutes
+// =================================
+// Stripe webhook
+// MUST be before express.json()
+// =================================
+
+app.post(
+  "/api/v1/payments/stripe/webhook",
+  express.raw({
+    type: "application/json"
+  }),
+  stripeWebhookHandler
 );
+
+
+
+// =================================
+// Normal JSON middleware
+// =================================
 
 app.use(express.json());
 
 app.use(morgan("dev"));
 
 
+
+
+// =================================
+// Health Check
+// =================================
 
 app.get("/health", (_, res) => {
 
@@ -48,7 +71,34 @@ app.get("/health", (_, res) => {
 
 
 
+
+// =================================
+// Stripe routes
+// =================================
+
+app.use(
+  "/api/v1/payments",
+  stripeRoutes
+);
+
+
+
+
+// =================================
+// PayPal routes
+// =================================
+
+app.use(
+  "/api/v1/payments/paypal",
+  paypalRoutes
+);
+
+
+
+
+// =================================
 // Authentication
+// =================================
 
 app.use(
   "/api/v1/auth",
@@ -57,7 +107,10 @@ app.use(
 
 
 
+
+// =================================
 // Booking management
+// =================================
 
 app.use(
   "/api/v1/bookings",
@@ -66,7 +119,10 @@ app.use(
 
 
 
+
+// =================================
 // Driver management
+// =================================
 
 app.use(
   "/api/v1/drivers",
@@ -75,7 +131,10 @@ app.use(
 
 
 
+
+// =================================
 // Vehicle management
+// =================================
 
 app.use(
   "/api/v1/vehicles",
@@ -84,7 +143,10 @@ app.use(
 
 
 
-// Payments
+
+// =================================
+// Payment management
+// =================================
 
 app.use(
   "/api/v1/payments",
@@ -94,7 +156,9 @@ app.use(
 
 
 
+// =================================
 // Dispatcher dashboard
+// =================================
 
 app.use(
   "/api/v1/dispatcher",
@@ -103,18 +167,33 @@ app.use(
 
 
 
+
+// =================================
 // Driver dashboard
+// =================================
 
 app.use(
   "/api/v1/driver",
   driverDashboardRoutes
 );
 
+
 app.use(
   "/api/v1/driver/dashboard",
   driverDashboardRoutes
 );
 
+
+
+
+// =================================
+// Route Fare management
+// =================================
+
+app.use(
+  "/api/v1/route-fares",
+  routeFareRoutes
+);
 
 
 

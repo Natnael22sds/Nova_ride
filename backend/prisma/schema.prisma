@@ -49,8 +49,9 @@ enum BookingStatus {
 }
 
 enum PaymentOption {
-  ONLINE
   PAY_IN_CAR
+  CARD
+  PAYPAL
 }
 
 enum PaymentStatus {
@@ -155,11 +156,14 @@ model Booking {
   estimatedDistance Float?
   estimatedDuration Float?
 
+  routeFareId String?
+  routeFare   RouteFare? @relation(fields: [routeFareId], references: [id])
+
   baseFare     Float?
   distanceFare Float?
   timeFare     Float?
 
-  estimatedFare Float
+  estimatedFare Float?
 
   paymentOption PaymentOption
   paymentStatus PaymentStatus @default(PENDING)
@@ -189,8 +193,8 @@ model Booking {
 model Payment {
   id String @id @default(uuid())
 
-  bookingId String @unique
-  booking Booking @relation(fields: [bookingId], references: [id])
+  bookingId String  @unique
+  booking   Booking @relation(fields: [bookingId], references: [id])
 
   provider PaymentProvider
 
@@ -203,7 +207,7 @@ model Payment {
   status PaymentStatus @default(PENDING)
 
   gatewayFee Decimal?
-  netAmount Decimal?
+  netAmount  Decimal?
 
   paidAt DateTime?
 
@@ -214,5 +218,23 @@ model Payment {
   failureReason String?
 
   createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model RouteFare {
+  id String @id @default(uuid())
+
+  pickupAddress String
+
+  destinationAddress String
+
+  fare Float
+
+  active Boolean @default(true)
+
+  bookings Booking[]
+
+  createdAt DateTime @default(now())
+
   updatedAt DateTime @updatedAt
 }

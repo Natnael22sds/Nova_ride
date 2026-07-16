@@ -170,19 +170,33 @@ model Booking {
 
   bookingStatus BookingStatus @default(PENDING)
 
+  // Assignment information
+
   driverId String?
   driver   Driver? @relation(fields: [driverId], references: [id])
 
   vehicleId String?
   vehicle   Vehicle? @relation(fields: [vehicleId], references: [id])
 
-  approvedById String?
-  approvedBy   User?   @relation("ApprovedBy", fields: [approvedById], references: [id])
+  // Dispatcher approval
 
-  approvedAt  DateTime?
-  pickedUpAt  DateTime?
+  approvedById String?
+
+  approvedBy User? @relation("ApprovedBy", fields: [approvedById], references: [id])
+
+  approvedAt DateTime?
+
+  // Trip lifecycle
+
+  pickedUpAt DateTime?
+
   completedAt DateTime?
+
   cancelledAt DateTime?
+
+  // Driver email completion link
+
+  completeToken String? @unique
 
   payment Payment?
 

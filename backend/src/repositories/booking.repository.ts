@@ -1,5 +1,6 @@
 import prisma from "../prisma/client";
 import { canTransition } from "../utils/bookingStatus";
+import crypto from "crypto";
 
 interface GetBookingsOptions {
   page: number;
@@ -727,31 +728,38 @@ export async function assignBooking(
 
     // 6. Assign booking
 
-    await tx.booking.update({
+   // 6. Assign booking
 
-      where: {
-        id: bookingId
-      },
+const completeToken =
+  crypto.randomUUID();
 
 
-      data: {
+await tx.booking.update({
 
-        driverId,
+  where: {
+    id: bookingId
+  },
 
-        vehicleId,
 
-        approvedById,
+  data: {
 
-        approvedAt:
-          new Date(),
+    driverId,
 
-        bookingStatus:
-          "DRIVER_ASSIGNED"
+    vehicleId,
 
-      }
+    approvedById,
 
-    });
+    approvedAt:
+      new Date(),
 
+    completeToken,
+
+    bookingStatus:
+      "DRIVER_ASSIGNED"
+
+  }
+
+});
 
 
 

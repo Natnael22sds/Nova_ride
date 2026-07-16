@@ -11,6 +11,7 @@ import PaymentSuccess from "./pages/PaymentSuccess";
 import PaymentCancel from "./pages/PaymentCancel";
 import DispatcherDashboard from "./pages/DispatcherDashboard";
 import Login from "./pages/Login";
+import CompleteTrip from "./pages/CompleteTrip";
 
 
 export default function App() {
@@ -57,6 +58,12 @@ export default function App() {
           path="/dispatcher"
           element={<DispatcherDashboard />}
         />
+
+        <Route
+          path="/complete-trip/:token"
+          element={
+          <CompleteTrip />}
+          />
 
 
       </Routes>

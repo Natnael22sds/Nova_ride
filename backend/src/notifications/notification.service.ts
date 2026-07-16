@@ -542,35 +542,35 @@ export async function sendDriverAssignedCustomerNotification(
 
 
 export async function sendDriverAssignedDriverNotification(
- booking:any
+  booking:any
 ){
 
- const driverEmail =
-   booking.driver?.user?.email;
+  const driverEmail =
+    booking.driver?.user?.email;
 
 
- if(!driverEmail){
+  if(!driverEmail){
 
-   return;
+    return;
 
- }
-
-
- await sendEmail({
-
-   to:
-     driverEmail,
+  }
 
 
-   subject:
-     "NovaRide New Trip Assigned 🚕",
+  await sendEmail({
+
+    to:
+      driverEmail,
 
 
-   html:
-     driverAssignedDriverTemplate(
-       booking
-     )
+    subject:
+      "NovaRide New Trip Assigned 🚕",
 
- });
+
+    html:
+      driverAssignedDriverTemplate(
+        booking
+      )
+
+  });
 
 }

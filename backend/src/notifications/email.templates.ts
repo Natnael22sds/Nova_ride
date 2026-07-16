@@ -553,6 +553,10 @@ export function driverAssignedDriverTemplate(
   booking:any
 ){
 
+const completeUrl =
+  `${process.env.FRONTEND_URL}/complete-trip/${booking.completeToken}`;
+
+
 return `
 
 <!DOCTYPE html>
@@ -575,6 +579,7 @@ You have been assigned a new NovaRide trip.
 </p>
 
 
+
 <h3>
 Trip Details
 </h3>
@@ -593,6 +598,12 @@ ${booking.customerName}
 
 
 <p>
+<strong>Customer Phone:</strong>
+${booking.customerPhone}
+</p>
+
+
+<p>
 <strong>Pickup:</strong>
 ${booking.pickupAddress}
 </p>
@@ -607,6 +618,96 @@ ${booking.destinationAddress}
 <p>
 <strong>Pickup Time:</strong>
 ${booking.pickupDateTime}
+</p>
+
+
+
+
+<h3>
+Vehicle Details
+</h3>
+
+
+<p>
+<strong>
+Vehicle:
+</strong>
+
+${booking.vehicle?.make || ""}
+${booking.vehicle?.model || ""}
+
+</p>
+
+
+<p>
+<strong>
+Plate:
+</strong>
+
+${booking.vehicle?.plateNumber || ""}
+
+</p>
+
+
+
+
+<h3>
+Payment Information
+</h3>
+
+
+<p>
+<strong>
+Payment Option:
+</strong>
+
+${booking.paymentOption}
+
+</p>
+
+
+
+<br/>
+
+
+<p>
+After completing the trip, please click the button below:
+</p>
+
+
+
+<a
+
+href="${completeUrl}"
+
+style="
+background:#000;
+color:#fff;
+padding:12px 24px;
+border-radius:8px;
+text-decoration:none;
+display:inline-block;
+font-weight:bold;
+"
+
+>
+
+Complete Trip
+
+</a>
+
+
+
+<br/><br/>
+
+
+<p>
+Thank you.
+</p>
+
+
+<p>
+NovaRide Team 🚖
 </p>
 
 
@@ -1048,22 +1149,22 @@ ${booking.destinationAddress}
 </p>
 
 
-<p>
 <strong>Completed At:</strong>
 ${
-  new Date(
-    booking.completedAt
-  ).toLocaleString("en-CA", {
+  booking.completedAt
+    ? new Date(
+        booking.completedAt
+      ).toLocaleString("en-CA", {
 
-    dateStyle:"full",
+        dateStyle:"full",
 
-    timeStyle:"short",
+        timeStyle:"short",
 
-    timeZone:"America/Halifax"
+        timeZone:"America/Halifax"
 
-  })
+      })
+    : "N/A"
 }
-</p>
 
 
 <p>

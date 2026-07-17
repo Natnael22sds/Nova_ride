@@ -1200,3 +1200,117 @@ Thank you for choosing NovaRide.
 `;
 
 }
+
+export function adminNewBookingTemplate(
+  booking: any
+){
+
+return `
+
+<!DOCTYPE html>
+<html>
+
+<body style="font-family:Arial,sans-serif;">
+
+<h2>
+🚖 New Booking Received
+</h2>
+
+<p>
+A new booking has been submitted and is waiting for approval.
+</p>
+
+<hr/>
+
+<h3>Customer</h3>
+
+<p>
+<strong>Name:</strong>
+${booking.customerName}
+</p>
+
+<p>
+<strong>Email:</strong>
+${booking.customerEmail}
+</p>
+
+<p>
+<strong>Phone:</strong>
+${booking.customerPhone}
+</p>
+
+<hr/>
+
+<h3>Trip</h3>
+
+<p>
+<strong>Booking Reference:</strong>
+${booking.bookingReference}
+</p>
+
+<p>
+<strong>Pickup:</strong>
+${booking.pickupAddress}
+</p>
+
+<p>
+<strong>Destination:</strong>
+${booking.destinationAddress}
+</p>
+
+<p>
+<strong>Pickup Time:</strong>
+${new Date(
+booking.pickupDateTime
+).toLocaleString("en-CA",{
+
+dateStyle:"full",
+
+timeStyle:"short",
+
+timeZone:"America/Halifax"
+
+})}
+</p>
+
+<p>
+<strong>Passengers:</strong>
+${booking.passengers}
+</p>
+
+<p>
+<strong>Luggage:</strong>
+${booking.luggage ?? 0}
+</p>
+
+<p>
+<strong>Flight Number:</strong>
+${booking.flightNumber || "N/A"}
+</p>
+
+<p>
+<strong>Payment:</strong>
+${booking.paymentOption}
+</p>
+
+<p>
+<strong>Estimated Fare:</strong>
+$${booking.estimatedFare} CAD
+</p>
+
+<hr/>
+
+<p>
+
+Please log in to the NovaRide Dispatcher Dashboard
+to approve and assign this booking.
+
+</p>
+
+</body>
+
+</html>
+
+`;
+
+}

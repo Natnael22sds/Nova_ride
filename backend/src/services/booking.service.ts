@@ -27,7 +27,8 @@ import {
   sendDriverArrivedNotification,
   sendDriverEnRouteNotification,
   sendPassengerPickedUpNotification,
-  sendBookingCompletedNotification
+  sendBookingCompletedNotification,
+  sendAdminNewBookingNotification
 } from "../notifications/notification.service";
 import {
   findBookingById
@@ -591,20 +592,45 @@ export async function createBookingService(
 
 
 
+
+  // Customer confirmation email
+
   try {
 
     await sendBookingCreatedNotification(
       booking
     );
 
-  } catch(error){
+  } catch (error) {
 
     console.error(
-      "Booking email failed:",
+      "Customer booking email failed:",
       error
     );
 
   }
+
+
+
+
+  // Dispatcher/Admin notification email
+
+  try {
+
+    await sendAdminNewBookingNotification(
+      booking
+    );
+
+  } catch (error) {
+
+    console.error(
+      "Admin notification email failed:",
+      error
+    );
+
+  }
+
+
 
 
   return booking;

@@ -2,37 +2,19 @@ import { sendEmail } from "./email.service";
 
 import {
   bookingCreatedTemplate,
-  bookingApprovedTemplate
+  bookingApprovedTemplate,
+  driverAssignedTemplate,
+  paymentSuccessfulTemplate,
+  paymentRefundedTemplate,
+  bookingCancelledTemplate,
+  driverAssignedCustomerTemplate,
+  driverAssignedDriverTemplate,
+  driverArrivedTemplate,
+  driverEnRouteTemplate,
+  passengerPickedUpTemplate,
+  bookingCompletedTemplate,
+  adminNewBookingTemplate
 } from "./email.templates";
-import {
-  driverAssignedTemplate
-} from "./email.templates";
-import {
- paymentSuccessfulTemplate
-} from "./email.templates";
-import {
- paymentRefundedTemplate
-} from "./email.templates";
-import {
- bookingCancelledTemplate
-} from "./email.templates";
-import {
- driverAssignedCustomerTemplate,
- driverAssignedDriverTemplate
-} from "./email.templates";
-import {
-  driverArrivedTemplate
-} from "./email.templates";
-import {
-  driverEnRouteTemplate
-} from "./email.templates";
-import {
-  passengerPickedUpTemplate
-} from "./email.templates";
-import {
-  bookingCompletedTemplate
-} from "./email.templates";
-
 
 export async function sendDriverEnRouteNotification(
   booking: any
@@ -572,5 +554,39 @@ export async function sendDriverAssignedDriverNotification(
       )
 
   });
+
+}
+
+
+export async function sendAdminNewBookingNotification(
+booking:any
+){
+
+const adminEmail =
+process.env.ADMIN_NOTIFICATION_EMAIL;
+
+if(!adminEmail){
+
+console.warn(
+"ADMIN_NOTIFICATION_EMAIL not configured."
+);
+
+return;
+
+}
+
+await sendEmail({
+
+to:adminEmail,
+
+subject:
+`🚖 New Booking Received - ${booking.bookingReference}`,
+
+html:
+adminNewBookingTemplate(
+booking
+)
+
+});
 
 }

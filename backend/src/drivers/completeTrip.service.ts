@@ -1,6 +1,5 @@
 import prisma from "../prisma/client";
-import { bookingCompletedTemplate } from "../notifications/email.templates";
-
+import { sendBookingCompletedNotification } from "../notifications/notification.service";
 
 
 export async function completeTripService(
@@ -33,9 +32,6 @@ payment:true
 
 });
 
-
-
-
 if(!booking){
 
 throw new Error(
@@ -43,10 +39,6 @@ throw new Error(
 );
 
 }
-
-
-
-
 
 // Already completed
 // Make endpoint idempotent
@@ -58,9 +50,6 @@ booking.bookingStatus === "COMPLETED"
 return booking;
 
 }
-
-
-
 
 
 // Complete booking
@@ -85,13 +74,6 @@ new Date()
 
 });
 
-
-
-
-
-
-
-
 // Release driver
 
 if(booking.driverId){
@@ -115,28 +97,17 @@ status:
 }
 
 
-
-
-
-
-
-
 // Release vehicle
-
 if(booking.vehicleId){
-
 await tx.vehicle.update({
-
 where:{
 id:booking.vehicleId
 },
-
 
 data:{
 
 status:
 "AVAILABLE",
-
 
 driverId:null
 
@@ -145,13 +116,6 @@ driverId:null
 });
 
 }
-
-
-
-
-
-
-
 
 // Pay in car collected
 
@@ -165,7 +129,6 @@ where:{
 id:booking.id
 },
 
-
 data:{
 
 paymentStatus:
@@ -177,14 +140,8 @@ paymentStatus:
 
 }
 
-
-
-
-
 // Return complete booking data
-
 return await tx.booking.findUnique({
-
 where:{
 id:booking.id
 },
@@ -202,38 +159,26 @@ user:true
 
 },
 
-
 vehicle:true,
-
-
 payment:true
 
 }
 
 });
 
-
 }
 
 );
-
-
-
-
-
 
 // Send customer email after transaction
 
 try{
 
-
-await bookingCompletedTemplate(
+await sendBookingCompletedNotification(
  completedBooking
 );
 
-
 }catch(error){
-
 
 console.error(
 "Completion email failed:",
@@ -244,9 +189,6 @@ error
 }
 
 
-
-
 return completedBooking;
-
 
 }

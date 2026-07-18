@@ -73,7 +73,13 @@ Booking Details
 
 <tr>
 <td style="padding:10px 0; color:#666;"><strong>Pickup Time</strong></td>
-<td style="padding:10px 0;">${booking.pickupDateTime}</td>
+<td style="padding:10px 0;">
+  ${new Date(booking.pickupDateTime).toLocaleString("en-CA", {
+    dateStyle: "full",
+    timeStyle: "short",
+    timeZone: "America/Halifax"
+  })}
+</td>
 </tr>
 
 <tr>
@@ -189,7 +195,13 @@ Ride Information
 
 <tr>
 <td style="padding:10px 0; color:#666;"><strong>Pickup Time</strong></td>
-<td style="padding:10px 0;">${booking.pickupDateTime}</td>
+<td style="padding:10px 0;">
+  ${new Date(booking.pickupDateTime).toLocaleString("en-CA", {
+    dateStyle: "full",
+    timeStyle: "short",
+    timeZone: "America/Halifax"
+  })}
+</td>
 </tr>
 
 <tr>
@@ -359,7 +371,13 @@ Trip Details
 
 <tr>
 <td style="padding:10px 0; color:#666;"><strong>Pickup Time</strong></td>
-<td style="padding:10px 0;">${booking.pickupDateTime}</td>
+<td style="padding:10px 0;">
+  ${new Date(booking.pickupDateTime).toLocaleString("en-CA", {
+    dateStyle: "full",
+    timeStyle: "short",
+    timeZone: "America/Halifax"
+  })}
+</td>
 </tr>
 
 <tr>
@@ -708,7 +726,13 @@ Booking Details
 
 <tr>
 <td style="padding:10px 0; color:#666;"><strong>Pickup Time</strong></td>
-<td style="padding:10px 0;">${booking.pickupDateTime}</td>
+<td style="padding:10px 0;">
+  ${new Date(booking.pickupDateTime).toLocaleString("en-CA", {
+    dateStyle: "full",
+    timeStyle: "short",
+    timeZone: "America/Halifax"
+  })}
+</td>
 </tr>
 
 <tr>
@@ -991,7 +1015,13 @@ Trip Details
 
 <tr>
 <td style="padding:10px 0; color:#666;"><strong>Pickup Time</strong></td>
-<td style="padding:10px 0;">${booking.pickupDateTime}</td>
+<td style="padding:10px 0;">
+  ${new Date(booking.pickupDateTime).toLocaleString("en-CA", {
+    dateStyle: "full",
+    timeStyle: "short",
+    timeZone: "America/Halifax"
+  })}
+</td>
 </tr>
 
 <tr>

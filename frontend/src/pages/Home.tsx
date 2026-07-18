@@ -12,21 +12,31 @@ export default function Home(){
 return (
 
 <>
+  <Navbar />
 
-<Navbar/>
+  <section id="home">
+    <Hero />
+  </section>
 
-<Hero/>
+  <section id="airport">
+    <AirportSection />
+  </section>
 
-<AirportSection/>
+  <section id="vehicles">
+    <VehicleCards />
+  </section>
 
-<VehicleCards/>
+  <section id="how-it-works">
+    <HowItWorks />
+  </section>
 
-<HowItWorks/>
+  <section id="services">
+    <Features />
+  </section>
 
-<Features/>
-
-<Footer/>
-
+  <section id="contact">
+    <Footer />
+  </section>
 </>
 
 );

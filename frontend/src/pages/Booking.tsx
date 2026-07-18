@@ -613,7 +613,7 @@ setSelectedRoute(route)
       <div>
         <div className="text-xl">💳</div>
         <div className="text-sm font-medium text-gray-700">Card Payment</div>
-        <div className="text-xs text-gray-400">Apple Pay, Google Pay</div>
+        <div className="text-xs text-gray-400">Card, Apple Pay, Google Pay</div>
       </div>
     </label>
 

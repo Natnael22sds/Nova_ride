@@ -27,7 +27,6 @@ import {
   sendDriverArrivedNotification,
   sendDriverEnRouteNotification,
   sendPassengerPickedUpNotification,
-  sendBookingCompletedNotification,
   sendAdminNewBookingNotification
 } from "../notifications/notification.service";
 import {
@@ -111,24 +110,6 @@ export async function completeBookingService(
     await completeBooking(
       bookingId
     );
-
-
-  try{
-
-    await sendBookingCompletedNotification(
-      booking
-    );
-
-
-  }catch(error){
-
-    console.error(
-      "Booking completed email failed:",
-      error
-    );
-
-  }
-
 
   return booking;
 
@@ -534,62 +515,41 @@ export async function createBookingService(
 
       bookingReference,
 
-
       customerName:
         data.customerName,
-
 
       customerEmail:
         data.customerEmail,
 
-
       customerPhone:
         data.customerPhone,
-
-
 
       pickupAddress:
         routeFare.pickupAddress,
 
-
       destinationAddress:
         routeFare.destinationAddress,
-
-
 
       pickupDateTime:
         new Date(data.pickupDateTime),
 
-
-
       passengers:
         data.passengers,
-
 
       luggage:
         data.luggage,
 
-
-
       flightNumber:
         data.flightNumber,
-
-
 
       notes:
         data.notes,
 
-
-
       paymentOption:
         data.paymentOption,
 
-
-
       preferredVehicleType:
         data.preferredVehicleType,
-
-
 
       routeFare:{
         connect:{
@@ -597,22 +557,14 @@ export async function createBookingService(
         }
       },
 
-
-
       baseFare:
         routeFare.fare,
-
-
 
       estimatedFare:
         routeFare.fare,
 
-
-
       paymentStatus:
         "PENDING",
-
-
 
       bookingStatus:
         "PENDING"
@@ -621,42 +573,31 @@ export async function createBookingService(
 
 
 
+  // Send emails in the background (non-blocking)
 
-
-  try{
-
-    await sendBookingCreatedNotification(
-      booking
-    );
-
-  }catch(error){
+  void sendBookingCreatedNotification(
+    booking
+  ).catch(error => {
 
     console.error(
       "Customer booking email failed:",
       error
     );
 
-  }
+  });
 
 
 
-
-
-  try{
-
-    await sendAdminNewBookingNotification(
-      booking
-    );
-
-  }catch(error){
+  void sendAdminNewBookingNotification(
+    booking
+  ).catch(error => {
 
     console.error(
       "Admin notification email failed:",
       error
     );
 
-  }
-
+  });
 
 
 

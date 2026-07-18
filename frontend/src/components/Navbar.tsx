@@ -41,10 +41,10 @@ export default function Navbar() {
 
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center gap-1 lg:gap-2">
-            <NavLink to="/">Home</NavLink>
-            <NavLink to="/services">Services</NavLink>
-            <NavLink to="/vehicles">Vehicles</NavLink>
-            <NavLink to="/contact">Contact</NavLink>
+            <NavLink target="home">Home</NavLink>
+            <NavLink target="services">Services</NavLink>
+            <NavLink target="vehicles">Vehicles</NavLink>
+            <NavLink target="contact">Contact</NavLink>
             
             <Link
               to="/Booking"
@@ -93,18 +93,33 @@ export default function Navbar() {
           }`}
         >
           <div className="pt-4 pb-2 space-y-1 border-t border-gray-100 mt-4">
-            <MobileNavLink to="/" onClick={() => setIsMobileMenuOpen(false)}>
-              Home
-            </MobileNavLink>
-            <MobileNavLink to="/services" onClick={() => setIsMobileMenuOpen(false)}>
-              Services
-            </MobileNavLink>
-            <MobileNavLink to="/vehicles" onClick={() => setIsMobileMenuOpen(false)}>
-              Vehicles
-            </MobileNavLink>
-            <MobileNavLink to="/contact" onClick={() => setIsMobileMenuOpen(false)}>
-              Contact
-            </MobileNavLink>
+           <MobileNavLink
+  target="home"
+  onClick={() => setIsMobileMenuOpen(false)}
+>
+  Home
+</MobileNavLink>
+
+<MobileNavLink
+  target="services"
+  onClick={() => setIsMobileMenuOpen(false)}
+>
+  Services
+</MobileNavLink>
+
+<MobileNavLink
+  target="vehicles"
+  onClick={() => setIsMobileMenuOpen(false)}
+>
+  Vehicles
+</MobileNavLink>
+
+<MobileNavLink
+  target="contact"
+  onClick={() => setIsMobileMenuOpen(false)}
+>
+  Contact
+</MobileNavLink>
             <Link
               to="/Booking"
               onClick={() => setIsMobileMenuOpen(false)}
@@ -134,35 +149,58 @@ export default function Navbar() {
 }
 
 // Desktop Navigation Link Component
-function NavLink({ to, children }: { to: string; children: React.ReactNode }) {
+function NavLink({
+  target,
+  children,
+}: {
+  target: string;
+  children: React.ReactNode;
+}) {
+  const scrollToSection = () => {
+    document.getElementById(target)?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+  };
+
   return (
-    <Link
-      to={to}
+    <button
+      onClick={scrollToSection}
       className="relative px-4 py-2 text-sm font-medium text-gray-700 hover:text-gray-900 transition-colors duration-200 group"
     >
       {children}
       <span className="absolute bottom-0 left-1/2 w-0 h-0.5 bg-gradient-to-r from-blue-600 to-indigo-600 group-hover:w-full group-hover:left-0 transition-all duration-300"></span>
-    </Link>
+    </button>
   );
 }
 
 // Mobile Navigation Link Component
-function MobileNavLink({ 
-  to, 
-  children, 
-  onClick 
-}: { 
-  to: string; 
+function MobileNavLink({
+  target,
+  children,
+  onClick,
+}: {
+  target: string;
   children: React.ReactNode;
   onClick: () => void;
 }) {
+  const handleClick = () => {
+    onClick();
+
+    setTimeout(() => {
+      document.getElementById(target)?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }, 150);
+  };
+
   return (
-    <Link
-      to={to}
-      onClick={onClick}
-      className="block px-4 py-3 text-base font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-50 rounded-lg transition-all duration-200"
+    <button
+      onClick={handleClick}
+      className="block w-full text-left px-4 py-3 text-base font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-50 rounded-lg transition-all duration-200"
     >
       {children}
-    </Link>
+    </button>
   );
 }

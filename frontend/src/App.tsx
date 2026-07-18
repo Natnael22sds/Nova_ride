@@ -12,6 +12,7 @@ import PaymentCancel from "./pages/PaymentCancel";
 import DispatcherDashboard from "./pages/DispatcherDashboard";
 import Login from "./pages/Login";
 import Home from "./pages/Home";
+import HowItWorks from "./pages/Home";
 import CompleteTrip from "./pages/CompleteTrip";
 import {
  NotificationProvider
@@ -31,6 +32,11 @@ export default function App() {
          <Route
           path="/"
           element={<Home />}
+        />
+
+        <Route
+          path="/HowItWorks"
+          element={<HowItWorks />}
         />
 
 

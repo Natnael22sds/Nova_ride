@@ -39,7 +39,14 @@ const transitions: Record<BookingStatus, BookingStatus[]> = {
 
 
   DRIVER_EN_ROUTE: [
-    "PASSENGER_PICKED_UP"
+    "DRIVER_ARRIVED",
+    "CANCELLED"
+  ],
+
+
+  DRIVER_ARRIVED: [
+    "PASSENGER_PICKED_UP",
+    "CANCELLED"
   ],
 
 
@@ -54,7 +61,6 @@ const transitions: Record<BookingStatus, BookingStatus[]> = {
   CANCELLED: []
 
 };
-
 
 
 export function canTransition(

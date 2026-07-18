@@ -1,4 +1,4 @@
-import { useState } from 'react';
+
 
 const vehicles = [
   {
@@ -31,7 +31,7 @@ const vehicles = [
 ];
 
 export default function VehicleCards() {
-  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  
 
   return (
     <section className="py-16 sm:py-20 px-4 sm:px-6 lg:px-10 bg-gradient-to-br from-gray-50 via-white to-blue-50/30 relative overflow-hidden">
@@ -63,11 +63,10 @@ export default function VehicleCards() {
 
         {/* Vehicle Cards Grid */}
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-          {vehicles.map((vehicle, index) => (
+          {vehicles.map((vehicle) => (
             <div
               key={vehicle.name}
-              onMouseEnter={() => setHoveredIndex(index)}
-              onMouseLeave={() => setHoveredIndex(null)}
+      
               className={`
                 group relative bg-white rounded-3xl shadow-lg overflow-hidden 
                 transition-all duration-500 hover:shadow-2xl hover:shadow-${vehicle.color.split(' ')[1]}/20

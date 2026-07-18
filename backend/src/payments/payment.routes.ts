@@ -19,7 +19,8 @@ import {
 } from "../middlewares/role.middleware";
 
 import {
-  completeCashPaymentController
+  completeCashPaymentController,
+  getRefundedPaymentsController
 } from "./payment.controller";
 
 import { stripeWebhookHandler } from "./stripe.webhook";
@@ -44,8 +45,20 @@ router.post(
 
 // Refund payment
 router.post(
- "/:bookingId/refund",
- refundPaymentController
+  "/:bookingId/refund",
+  authMiddleware,
+  authorizeRoles(
+    "ADMIN",
+    "DISPATCHER"
+  ),
+  refundPaymentController
+);
+
+router.get(
+  "/refunds",
+  authMiddleware,
+  authorizeRoles("ADMIN","DISPATCHER"),
+  getRefundedPaymentsController
 );
 
 

@@ -1,764 +1,1158 @@
-export function bookingCreatedTemplate(
-  booking: any
-) {
-
-return `
+export function bookingCreatedTemplate(booking: any) {
+  return `
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
-<body>
+<head>
+<meta charset="UTF-8">
+<title>Booking Received</title>
+</head>
 
-<h2>NovaRide Booking Received 🚖</h2>
+<body style="
+    margin:0;
+    padding:40px 20px;
+    background:#f5f5f5;
+    font-family:Arial, Helvetica, sans-serif;
+    color:#333;
+">
 
-<p>Hello ${booking.customerName},</p>
+<div style="
+    max-width:600px;
+    margin:0 auto;
+    background:#ffffff;
+    border:1px solid #e5e5e5;
+    border-radius:8px;
+    padding:40px;
+">
 
-<p>
-Your booking request has been received successfully.
-</p>
-
-<h3>Booking Details</h3>
-
-<p>
-<strong>Reference:</strong>
-${booking.bookingReference}
-</p>
-
-<p>
-<strong>Pickup:</strong>
-${booking.pickupAddress}
-</p>
-
-<p>
-<strong>Destination:</strong>
-${booking.destinationAddress}
-</p>
-
-<p>
-<strong>Date:</strong>
-${booking.pickupDateTime}
-</p>
-
-<p>
-<strong>Status:</strong>
-PENDING
-</p>
-
-
-<br/>
-
-<p>
-Thank you for choosing NovaRide.
-</p>
-
-</body>
-
-</html>
-`;
-
-}
-
-
-
-export function bookingApprovedTemplate(
- booking:any
-){
-
-return `
-<!DOCTYPE html>
-<html>
-
-<body>
-
-<h2>Booking Approved ✅</h2>
-
-<p>Hello ${booking.customerName},</p>
-
-<p>
-Your NovaRide booking has been approved.
-</p>
-
-
-<h3>Ride Information</h3>
-
-<p>
-Reference:
-${booking.bookingReference}
-</p>
-
-<p>
-Pickup:
-${booking.pickupAddress}
-</p>
-
-<p>
-Destination:
-${booking.destinationAddress}
-</p>
-
-
-<p>
-Status:
-APPROVED
-</p>
-
-
-<p>
-Thank you for choosing NovaRide.
-</p>
-
-
-</body>
-
-</html>
-`;
-
-}
-
-export function driverAssignedTemplate(
-  booking:any
-){
-
-return `
-
-<!DOCTYPE html>
-<html>
-
-<body>
-
-<h2>
-Driver Assigned 🚖
+<h2 style="
+    margin-top:0;
+    margin-bottom:24px;
+    color:#2d6cdf;
+">
+Booking Received
 </h2>
 
-
 <p>
-Hello ${booking.customerName},
+Hello <strong>${booking.customerName}</strong>,
 </p>
 
-
 <p>
-Your NovaRide driver has been assigned.
+Thank you for choosing NovaRide. We have successfully received your booking request and it is currently being reviewed. You will receive another email once your booking has been confirmed.
 </p>
 
-
-<h3>
-Driver Details
-</h3>
-
-
-<p>
-<strong>Name:</strong>
-${booking.driver.user.fullName}
-</p>
-
-
-<p>
-<strong>Phone:</strong>
-${booking.driver.phone}
-</p>
-
-
-<h3>
-Vehicle Details
-</h3>
-
-
-<p>
-<strong>Vehicle:</strong>
-${booking.vehicle.make}
-${booking.vehicle.model}
-</p>
-
-
-<p>
-<strong>Plate:</strong>
-${booking.vehicle.plateNumber}
-</p>
-
-
-<h3>
-Trip Details
-</h3>
-
-
-<p>
-<strong>Pickup:</strong>
-${booking.pickupAddress}
-</p>
-
-
-<p>
-<strong>Destination:</strong>
-${booking.destinationAddress}
-</p>
-
-
-<p>
-<strong>Reference:</strong>
-${booking.bookingReference}
-</p>
-
-
-<br/>
-
-<p>
-Thank you for choosing NovaRide.
-</p>
-
-
-</body>
-
-</html>
-
-`;
-
-}
-
-export function paymentSuccessfulTemplate(
-  booking:any,
-  payment:any
-){
-
-return `
-
-<!DOCTYPE html>
-<html>
-
-<body>
-
-<h2>
-Payment Successful ✅
-</h2>
-
-
-<p>
-Hello ${booking.customerName},
-</p>
-
-
-<p>
-Your NovaRide payment has been successfully completed.
-</p>
-
-
-<h3>
-Payment Details
-</h3>
-
-
-<p>
-<strong>Booking Reference:</strong>
-${booking.bookingReference}
-</p>
-
-
-<p>
-<strong>Amount:</strong>
-${payment.amount} ${payment.currency}
-</p>
-
-
-<p>
-<strong>Payment Method:</strong>
-${payment.provider}
-</p>
-
-
-<p>
-<strong>Status:</strong>
-PAID
-</p>
-
-
-<br/>
-
-<p>
-Thank you for choosing NovaRide.
-</p>
-
-
-</body>
-
-</html>
-
-`;
-
-}
-
-export function paymentRefundedTemplate(
-  booking:any,
-  payment:any
-){
-
-return `
-
-<!DOCTYPE html>
-<html>
-
-<body>
-
-<h2>
-Payment Refunded ↩️
-</h2>
-
-
-<p>
-Hello ${booking.customerName},
-</p>
-
-
-<p>
-Your NovaRide payment refund has been successfully processed.
-</p>
-
-
-<h3>
-Refund Details
-</h3>
-
-
-<p>
-<strong>Booking Reference:</strong>
-${booking.bookingReference}
-</p>
-
-
-<p>
-<strong>Refund Amount:</strong>
-${payment.amount} ${payment.currency}
-</p>
-
-
-<p>
-<strong>Payment Method:</strong>
-${payment.provider}
-</p>
-
-
-<p>
-<strong>Status:</strong>
-REFUNDED
-</p>
-
-
-<br/>
-
-
-<p>
-Thank you for choosing NovaRide.
-</p>
-
-
-</body>
-
-</html>
-
-`;
-
-}
-
-
-
-export function bookingCancelledTemplate(
-  booking:any
-){
-
-return `
-
-<!DOCTYPE html>
-<html>
-
-<body>
-
-<h2>
-Booking Cancelled ❌
-</h2>
-
-
-<p>
-Hello ${booking.customerName},
-</p>
-
-
-<p>
-Your NovaRide booking has been cancelled successfully.
-</p>
-
-
-<h3>
+<hr style="
+    border:none;
+    border-top:1px solid #e5e5e5;
+    margin:28px 0;
+">
+
+<h3 style="margin-bottom:18px;">
 Booking Details
 </h3>
 
+<table style="
+    width:100%;
+    border-collapse:collapse;
+">
 
-<p>
-<strong>Booking Reference:</strong>
-${booking.bookingReference}
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Reference</strong></td>
+<td style="padding:10px 0;">${booking.bookingReference}</td>
+</tr>
+
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Pickup</strong></td>
+<td style="padding:10px 0;">${booking.pickupAddress}</td>
+</tr>
+
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Destination</strong></td>
+<td style="padding:10px 0;">${booking.destinationAddress}</td>
+</tr>
+
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Pickup Time</strong></td>
+<td style="padding:10px 0;">${booking.pickupDateTime}</td>
+</tr>
+
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Status</strong></td>
+<td style="padding:10px 0;">
+<span style="
+    color:#b8860b;
+    font-weight:600;
+">
+Pending
+</span>
+</td>
+</tr>
+
+</table>
+
+<hr style="
+    border:none;
+    border-top:1px solid #e5e5e5;
+    margin:28px 0;
+">
+
+<p style="margin-bottom:0;">
+We'll notify you as soon as your booking is confirmed. If you need to make any changes or have questions, please contact the NovaRide support team.
 </p>
 
-
-<p>
-<strong>Pickup:</strong>
-${booking.pickupAddress}
+<p style="margin-top:28px;">
+Kind regards,<br>
+<strong>NovaRide Team</strong>
 </p>
 
+</div>
+
+</body>
+</html>
+`;
+}
+
+
+
+export function bookingApprovedTemplate(booking: any) {
+  return `
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<title>Booking Approved</title>
+</head>
+
+<body style="
+    margin:0;
+    padding:40px 20px;
+    background:#f5f5f5;
+    font-family:Arial, Helvetica, sans-serif;
+    color:#333;
+">
+
+<div style="
+    max-width:600px;
+    margin:0 auto;
+    background:#ffffff;
+    border:1px solid #e5e5e5;
+    border-radius:8px;
+    padding:40px;
+">
+
+<h2 style="
+    margin-top:0;
+    margin-bottom:24px;
+    color:#2e7d32;
+">
+Booking Approved
+</h2>
 
 <p>
-<strong>Destination:</strong>
-${booking.destinationAddress}
+Hello <strong>${booking.customerName}</strong>,
 </p>
-
 
 <p>
-<strong>Pickup Time:</strong>
-${booking.pickupDateTime}
+Great news! Your NovaRide booking has been approved. Our team is now preparing your ride, and you'll receive further updates if there are any changes.
 </p>
 
+<hr style="
+    border:none;
+    border-top:1px solid #e5e5e5;
+    margin:28px 0;
+">
+
+<h3 style="margin-bottom:18px;">
+Ride Information
+</h3>
+
+<table style="
+    width:100%;
+    border-collapse:collapse;
+">
+
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Reference</strong></td>
+<td style="padding:10px 0;">${booking.bookingReference}</td>
+</tr>
+
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Pickup</strong></td>
+<td style="padding:10px 0;">${booking.pickupAddress}</td>
+</tr>
+
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Destination</strong></td>
+<td style="padding:10px 0;">${booking.destinationAddress}</td>
+</tr>
+
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Pickup Time</strong></td>
+<td style="padding:10px 0;">${booking.pickupDateTime}</td>
+</tr>
+
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Status</strong></td>
+<td style="padding:10px 0;">
+<span style="
+    color:#2e7d32;
+    font-weight:600;
+">
+Approved
+</span>
+</td>
+</tr>
+
+</table>
+
+<hr style="
+    border:none;
+    border-top:1px solid #e5e5e5;
+    margin:28px 0;
+">
+
+<p style="margin-bottom:0;">
+Please be ready at your pickup location a few minutes before your scheduled pickup time. We look forward to serving you.
+</p>
+
+<p style="margin-top:28px;">
+Kind regards,<br>
+<strong>NovaRide Team</strong>
+</p>
+
+</div>
+
+</body>
+</html>
+`;
+}
+
+export function driverAssignedTemplate(booking: any) {
+  return `
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<title>Driver Assigned</title>
+</head>
+
+<body style="
+    margin:0;
+    padding:40px 20px;
+    background:#f5f5f5;
+    font-family:Arial, Helvetica, sans-serif;
+    color:#333;
+">
+
+<div style="
+    max-width:600px;
+    margin:0 auto;
+    background:#ffffff;
+    border:1px solid #e5e5e5;
+    border-radius:8px;
+    padding:40px;
+">
+
+<h2 style="
+    margin-top:0;
+    margin-bottom:24px;
+    color:#2d6cdf;
+">
+Driver Assigned
+</h2>
 
 <p>
-<strong>Status:</strong>
-CANCELLED
+Hello <strong>${booking.customerName}</strong>,
 </p>
-
-
-<br/>
-
 
 <p>
-If you have any questions, please contact NovaRide support.
+Good news! A driver has been assigned to your NovaRide booking. Below are your driver's details along with your trip information.
 </p>
 
+<hr style="
+    border:none;
+    border-top:1px solid #e5e5e5;
+    margin:28px 0;
+">
+
+<h3 style="margin-bottom:18px;">
+Driver Details
+</h3>
+
+<table style="
+    width:100%;
+    border-collapse:collapse;
+">
+
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Name</strong></td>
+<td style="padding:10px 0;">${booking.driver.user.fullName}</td>
+</tr>
+
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Phone</strong></td>
+<td style="padding:10px 0;">${booking.driver.phone}</td>
+</tr>
+
+</table>
+
+<hr style="
+    border:none;
+    border-top:1px solid #e5e5e5;
+    margin:28px 0;
+">
+
+<h3 style="margin-bottom:18px;">
+Vehicle Details
+</h3>
+
+<table style="
+    width:100%;
+    border-collapse:collapse;
+">
+
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Vehicle</strong></td>
+<td style="padding:10px 0;">
+${booking.vehicle.make} ${booking.vehicle.model}
+</td>
+</tr>
+
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Plate Number</strong></td>
+<td style="padding:10px 0;">${booking.vehicle.plateNumber}</td>
+</tr>
+
+</table>
+
+<hr style="
+    border:none;
+    border-top:1px solid #e5e5e5;
+    margin:28px 0;
+">
+
+<h3 style="margin-bottom:18px;">
+Trip Details
+</h3>
+
+<table style="
+    width:100%;
+    border-collapse:collapse;
+">
+
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Reference</strong></td>
+<td style="padding:10px 0;">${booking.bookingReference}</td>
+</tr>
+
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Pickup</strong></td>
+<td style="padding:10px 0;">${booking.pickupAddress}</td>
+</tr>
+
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Destination</strong></td>
+<td style="padding:10px 0;">${booking.destinationAddress}</td>
+</tr>
+
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Pickup Time</strong></td>
+<td style="padding:10px 0;">${booking.pickupDateTime}</td>
+</tr>
+
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Status</strong></td>
+<td style="padding:10px 0;">
+<span style="
+    color:#2d6cdf;
+    font-weight:600;
+">
+Driver Assigned
+</span>
+</td>
+</tr>
+
+</table>
+
+<hr style="
+    border:none;
+    border-top:1px solid #e5e5e5;
+    margin:28px 0;
+">
+
+<p style="margin-bottom:0;">
+Please be ready at your pickup location a few minutes before the scheduled pickup time. If you have any questions, feel free to contact the NovaRide support team.
+</p>
+
+<p style="margin-top:28px;">
+Kind regards,<br>
+<strong>NovaRide Team</strong>
+</p>
+
+</div>
+
+</body>
+</html>
+`;
+}
+
+export function paymentSuccessfulTemplate(
+  booking: any,
+  payment: any
+) {
+  return `
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<title>Payment Successful</title>
+</head>
+
+<body style="
+    margin:0;
+    padding:40px 20px;
+    background:#f5f5f5;
+    font-family:Arial, Helvetica, sans-serif;
+    color:#333;
+">
+
+<div style="
+    max-width:600px;
+    margin:0 auto;
+    background:#ffffff;
+    border:1px solid #e5e5e5;
+    border-radius:8px;
+    padding:40px;
+">
+
+<h2 style="
+    margin-top:0;
+    margin-bottom:24px;
+    color:#2e7d32;
+">
+Payment Successful
+</h2>
 
 <p>
-Thank you for choosing NovaRide.
+Hello <strong>${booking.customerName}</strong>,
 </p>
 
+<p>
+We've successfully received your payment for your NovaRide booking. Your transaction has been completed successfully.
+</p>
+
+<hr style="
+    border:none;
+    border-top:1px solid #e5e5e5;
+    margin:28px 0;
+">
+
+<h3 style="margin-bottom:18px;">
+Payment Details
+</h3>
+
+<table style="
+    width:100%;
+    border-collapse:collapse;
+">
+
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Booking Reference</strong></td>
+<td style="padding:10px 0;">${booking.bookingReference}</td>
+</tr>
+
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Amount Paid</strong></td>
+<td style="padding:10px 0;">
+${payment.amount} ${payment.currency}
+</td>
+</tr>
+
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Payment Method</strong></td>
+<td style="padding:10px 0;">${payment.provider}</td>
+</tr>
+
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Status</strong></td>
+<td style="padding:10px 0;">
+<span style="
+    color:#2e7d32;
+    font-weight:600;
+">
+Paid
+</span>
+</td>
+</tr>
+
+</table>
+
+<hr style="
+    border:none;
+    border-top:1px solid #e5e5e5;
+    margin:28px 0;
+">
+
+<p style="margin-bottom:0;">
+Please keep this email for your records. If you have any questions regarding your payment, our support team will be happy to assist you.
+</p>
+
+<p style="margin-top:28px;">
+Kind regards,<br>
+<strong>NovaRide Team</strong>
+</p>
+
+</div>
+
+</body>
+</html>
+`;
+}
+
+export function paymentRefundedTemplate(
+  booking: any,
+  payment: any
+) {
+  return `
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<title>Payment Refunded</title>
+</head>
+
+<body style="
+    margin:0;
+    padding:40px 20px;
+    background:#f5f5f5;
+    font-family:Arial, Helvetica, sans-serif;
+    color:#333;
+">
+
+<div style="
+    max-width:600px;
+    margin:0 auto;
+    background:#ffffff;
+    border:1px solid #e5e5e5;
+    border-radius:8px;
+    padding:40px;
+">
+
+<h2 style="
+    margin-top:0;
+    margin-bottom:24px;
+    color:#1565c0;
+">
+Payment Refunded
+</h2>
+
+<p>
+Hello <strong>${booking.customerName}</strong>,
+</p>
+
+<p>
+Your payment refund has been successfully processed. The refunded amount has been issued to your original payment method.
+</p>
+
+<p>
+Depending on your payment provider or financial institution, it may take a few business days before the refund appears in your account.
+</p>
+
+<hr style="
+    border:none;
+    border-top:1px solid #e5e5e5;
+    margin:28px 0;
+">
+
+<h3 style="margin-bottom:18px;">
+Refund Details
+</h3>
+
+<table style="
+    width:100%;
+    border-collapse:collapse;
+">
+
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Booking Reference</strong></td>
+<td style="padding:10px 0;">${booking.bookingReference}</td>
+</tr>
+
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Refund Amount</strong></td>
+<td style="padding:10px 0;">
+${payment.amount} ${payment.currency}
+</td>
+</tr>
+
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Payment Method</strong></td>
+<td style="padding:10px 0;">${payment.provider}</td>
+</tr>
+
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Status</strong></td>
+<td style="padding:10px 0;">
+<span style="
+    color:#1565c0;
+    font-weight:600;
+">
+Refunded
+</span>
+</td>
+</tr>
+
+</table>
+
+<hr style="
+    border:none;
+    border-top:1px solid #e5e5e5;
+    margin:28px 0;
+">
+
+<p style="margin-bottom:0;">
+If you have any questions regarding your refund or need further assistance, please contact the NovaRide support team.
+</p>
+
+<p style="margin-top:28px;">
+Kind regards,<br>
+<strong>NovaRide Team</strong>
+</p>
+
+</div>
 
 </body>
 
 </html>
-
 `;
-
 }
 
-export function driverAssignedCustomerTemplate(
-  booking:any
-){
 
-return `
 
+export function bookingCancelledTemplate(booking: any) {
+  return `
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
-<body>
+<head>
+<meta charset="UTF-8">
+<title>Booking Cancelled</title>
+</head>
 
-<h2>
-Driver Assigned 🚕
+<body style="
+    margin:0;
+    padding:40px 20px;
+    background:#f5f5f5;
+    font-family:Arial, Helvetica, sans-serif;
+    color:#333;
+">
+
+<div style="
+    max-width:600px;
+    margin:0 auto;
+    background:#ffffff;
+    border:1px solid #e5e5e5;
+    border-radius:8px;
+    padding:40px;
+">
+
+<h2 style="
+    margin-top:0;
+    margin-bottom:24px;
+    color:#d32f2f;
+">
+Booking Cancelled
 </h2>
 
-
 <p>
-Hello ${booking.customerName},
+Hello <strong>${booking.customerName}</strong>,
 </p>
 
-
 <p>
-Your NovaRide driver has been assigned successfully.
+Your NovaRide booking has been cancelled. Below are the details of the cancelled booking.
 </p>
 
+<hr style="
+    border:none;
+    border-top:1px solid #e5e5e5;
+    margin:28px 0;
+">
 
-<h3>
+<h3 style="margin-bottom:18px;">
+Booking Details
+</h3>
+
+<table style="
+    width:100%;
+    border-collapse:collapse;
+">
+
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Reference</strong></td>
+<td style="padding:10px 0;">${booking.bookingReference}</td>
+</tr>
+
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Pickup</strong></td>
+<td style="padding:10px 0;">${booking.pickupAddress}</td>
+</tr>
+
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Destination</strong></td>
+<td style="padding:10px 0;">${booking.destinationAddress}</td>
+</tr>
+
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Pickup Time</strong></td>
+<td style="padding:10px 0;">${booking.pickupDateTime}</td>
+</tr>
+
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Status</strong></td>
+<td style="padding:10px 0;">
+<span style="
+    color:#d32f2f;
+    font-weight:600;
+">
+Cancelled
+</span>
+</td>
+</tr>
+
+</table>
+
+<hr style="
+    border:none;
+    border-top:1px solid #e5e5e5;
+    margin:28px 0;
+">
+
+<p style="margin-bottom:0;">
+If you have any questions or believe this cancellation was made in error,
+please contact the NovaRide support team.
+</p>
+
+<p style="margin-top:28px;">
+Kind regards,<br>
+<strong>NovaRide Team</strong>
+</p>
+
+</div>
+
+</body>
+</html>
+`;
+}
+
+export function driverAssignedCustomerTemplate(booking: any) {
+  return `
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<title>Driver Assigned</title>
+</head>
+
+<body style="
+    margin:0;
+    padding:40px 20px;
+    background:#f5f5f5;
+    font-family:Arial, Helvetica, sans-serif;
+    color:#333;
+">
+
+<div style="
+    max-width:600px;
+    margin:0 auto;
+    background:#ffffff;
+    border:1px solid #e5e5e5;
+    border-radius:8px;
+    padding:40px;
+">
+
+<h2 style="
+    margin-top:0;
+    margin-bottom:24px;
+    color:#2d6cdf;
+">
+Driver Assigned
+</h2>
+
+<p>
+Hello <strong>${booking.customerName}</strong>,
+</p>
+
+<p>
+Great news! A driver has been assigned to your NovaRide booking. Please review your trip details below.
+</p>
+
+<hr style="
+    border:none;
+    border-top:1px solid #e5e5e5;
+    margin:28px 0;
+">
+
+<h3 style="margin-bottom:18px;">
 Trip Details
 </h3>
 
+<table style="
+    width:100%;
+    border-collapse:collapse;
+">
 
-<p>
-<strong>Booking Reference:</strong>
-${booking.bookingReference}
-</p>
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Booking Reference</strong></td>
+<td style="padding:10px 0;">${booking.bookingReference}</td>
+</tr>
 
-
-<p>
-<strong>Driver:</strong>
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Driver</strong></td>
+<td style="padding:10px 0;">
 ${booking.driver?.user?.fullName || "Assigned Driver"}
-</p>
+</td>
+</tr>
 
-
-<p>
-<strong>Vehicle:</strong>
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Vehicle</strong></td>
+<td style="padding:10px 0;">
 ${
   booking.vehicle
     ? [booking.vehicle.make, booking.vehicle.model]
         .filter(Boolean)
         .join(" ")
-    : ""
+    : "Not available"
 }
-</p>
+</td>
+</tr>
 
-<p>
-<strong>Plate Number:</strong>
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Plate Number</strong></td>
+<td style="padding:10px 0;">
 ${booking.vehicle?.plateNumber || "Not available"}
-</p>
+</td>
+</tr>
 
-
-<p>
-<strong>Pickup:</strong>
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Pickup</strong></td>
+<td style="padding:10px 0;">
 ${booking.pickupAddress}
-</p>
+</td>
+</tr>
 
-
-<p>
-<strong>Destination:</strong>
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Destination</strong></td>
+<td style="padding:10px 0;">
 ${booking.destinationAddress}
-</p>
+</td>
+</tr>
 
-
-<p>
-<strong>Pickup Time:</strong>
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Pickup Time</strong></td>
+<td style="padding:10px 0;">
 ${new Date(booking.pickupDateTime).toLocaleString("en-CA", {
   dateStyle: "full",
   timeStyle: "short",
   timeZone: "America/Halifax"
 })}
+</td>
+</tr>
+
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Status</strong></td>
+<td style="padding:10px 0;">
+<span style="
+    color:#2d6cdf;
+    font-weight:600;
+">
+Driver Assigned
+</span>
+</td>
+</tr>
+
+</table>
+
+<hr style="
+    border:none;
+    border-top:1px solid #e5e5e5;
+    margin:28px 0;
+">
+
+<p style="margin-bottom:0;">
+Please be ready at your pickup location a few minutes before your scheduled pickup time. If you need to make changes to your booking or have any questions, please contact the NovaRide support team.
 </p>
 
-
-<p>
-<strong>Status:</strong>
-DRIVER ASSIGNED
+<p style="margin-top:28px;">
+Kind regards,<br>
+<strong>NovaRide Team</strong>
 </p>
 
-<p>
-Your driver will arrive at the scheduled pickup location on time. If you need to make any changes to your booking, please contact NovaRide support as soon as possible.
-</p>
-
-<br/>
-
-<p>
-Thank you for choosing NovaRide.
-</p>
-
+</div>
 
 </body>
-
 </html>
-
 `;
-
 }
 
 
 
 
-export function driverAssignedDriverTemplate(
-  booking:any
-){
+export function driverAssignedDriverTemplate(booking: any) {
 
 const completeUrl =
   `${process.env.FRONTEND_URL}/complete-trip/${booking.completeToken}`;
 
-
 return `
-
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
-<body>
+<head>
+<meta charset="UTF-8">
+<title>New Trip Assigned</title>
+</head>
 
-<h2>
-New Trip Assigned 🚕
+<body style="
+    margin:0;
+    padding:40px 20px;
+    background:#f5f5f5;
+    font-family:Arial, Helvetica, sans-serif;
+    color:#333;
+">
+
+<div style="
+    max-width:600px;
+    margin:0 auto;
+    background:#ffffff;
+    border:1px solid #e5e5e5;
+    border-radius:8px;
+    padding:40px;
+">
+
+<h2 style="
+    margin-top:0;
+    margin-bottom:24px;
+    color:#2d6cdf;
+">
+New Trip Assigned
 </h2>
 
-
 <p>
-Hello ${booking.driver?.user?.fullName || "Driver"},
+Hello <strong>${booking.driver?.user?.fullName || "Driver"}</strong>,
 </p>
 
-
 <p>
-You have been assigned a new NovaRide trip.
+A new NovaRide trip has been assigned to you. Please review the trip details below and be ready to pick up the customer at the scheduled time.
 </p>
 
+<hr style="
+    border:none;
+    border-top:1px solid #e5e5e5;
+    margin:28px 0;
+">
 
-
-<h3>
+<h3 style="margin-bottom:18px;">
 Trip Details
 </h3>
 
+<table style="
+    width:100%;
+    border-collapse:collapse;
+">
 
-<p>
-<strong>Booking Reference:</strong>
-${booking.bookingReference}
-</p>
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Booking Reference</strong></td>
+<td style="padding:10px 0;">${booking.bookingReference}</td>
+</tr>
 
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Customer</strong></td>
+<td style="padding:10px 0;">${booking.customerName}</td>
+</tr>
 
-<p>
-<strong>Customer:</strong>
-${booking.customerName}
-</p>
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Customer Phone</strong></td>
+<td style="padding:10px 0;">${booking.customerPhone}</td>
+</tr>
 
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Pickup</strong></td>
+<td style="padding:10px 0;">${booking.pickupAddress}</td>
+</tr>
 
-<p>
-<strong>Customer Phone:</strong>
-${booking.customerPhone}
-</p>
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Destination</strong></td>
+<td style="padding:10px 0;">${booking.destinationAddress}</td>
+</tr>
 
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Pickup Time</strong></td>
+<td style="padding:10px 0;">${booking.pickupDateTime}</td>
+</tr>
 
-<p>
-<strong>Pickup:</strong>
-${booking.pickupAddress}
-</p>
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Payment Option</strong></td>
+<td style="padding:10px 0;">${booking.paymentOption}</td>
+</tr>
 
+</table>
 
-<p>
-<strong>Destination:</strong>
-${booking.destinationAddress}
-</p>
+<hr style="
+    border:none;
+    border-top:1px solid #e5e5e5;
+    margin:28px 0;
+">
 
-
-<p>
-<strong>Pickup Time:</strong>
-${booking.pickupDateTime}
-</p>
-
-
-
-
-<h3>
+<h3 style="margin-bottom:18px;">
 Vehicle Details
 </h3>
 
+<table style="
+    width:100%;
+    border-collapse:collapse;
+">
 
-<p>
-<strong>
-Vehicle:
-</strong>
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Vehicle</strong></td>
+<td style="padding:10px 0;">
+${booking.vehicle?.make || ""} ${booking.vehicle?.model || ""}
+</td>
+</tr>
 
-${booking.vehicle?.make || ""}
-${booking.vehicle?.model || ""}
-
-</p>
-
-
-<p>
-<strong>
-Plate:
-</strong>
-
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Plate Number</strong></td>
+<td style="padding:10px 0;">
 ${booking.vehicle?.plateNumber || ""}
+</td>
+</tr>
 
-</p>
+</table>
 
-
-
-
-<h3>
-Payment Information
-</h3>
-
-
-<p>
-<strong>
-Payment Option:
-</strong>
-
-${booking.paymentOption}
-
-</p>
-
-
-
-<br/>
-
+<hr style="
+    border:none;
+    border-top:1px solid #e5e5e5;
+    margin:28px 0;
+">
 
 <p>
-After completing the trip, please click the button below:
+After completing the trip, please confirm completion using the button below.
 </p>
 
-
-
+<p style="margin:28px 0;">
 <a
-
 href="${completeUrl}"
-
 style="
-background:#000;
-color:#fff;
-padding:12px 24px;
-border-radius:8px;
-text-decoration:none;
 display:inline-block;
-font-weight:bold;
+background:#2d6cdf;
+color:#ffffff;
+text-decoration:none;
+padding:12px 24px;
+border-radius:6px;
+font-weight:600;
 "
-
 >
-
 Complete Trip
-
 </a>
-
-
-
-<br/><br/>
-
-
-<p>
-Thank you.
 </p>
 
-
-<p>
-NovaRide Team 🚖
+<p style="margin-bottom:0;">
+If the button above does not work, copy and paste the following link into your browser:
 </p>
 
+<p style="
+word-break:break-all;
+color:#2d6cdf;
+font-size:14px;
+">
+${completeUrl}
+</p>
+
+<p style="margin-top:32px;">
+Drive safely,<br>
+<strong>NovaRide Team</strong>
+</p>
+
+</div>
 
 </body>
-
 </html>
-
 `;
 
 }
 
-export function driverArrivedTemplate(
-  booking: any
-){
+export function driverArrivedTemplate(booking: any) {
 
 return `
-
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
-<body>
+<head>
+<meta charset="UTF-8">
+<title>Driver Has Arrived</title>
+</head>
 
-<h2>
-Your Driver Has Arrived 🚕
+<body style="
+    margin:0;
+    padding:40px 20px;
+    background:#f5f5f5;
+    font-family:Arial, Helvetica, sans-serif;
+    color:#333;
+">
+
+<div style="
+    max-width:600px;
+    margin:0 auto;
+    background:#ffffff;
+    border:1px solid #e5e5e5;
+    border-radius:8px;
+    padding:40px;
+">
+
+<h2 style="
+    margin-top:0;
+    margin-bottom:24px;
+    color:#2d6cdf;
+">
+Your Driver Has Arrived
 </h2>
 
-
 <p>
-Hello ${booking.customerName},
+Hello <strong>${booking.customerName}</strong>,
 </p>
 
-
 <p>
-Your NovaRide driver has arrived at the pickup location.
-Please meet your driver at the pickup point.
+Your NovaRide driver has arrived at the pickup location and is waiting for you. Please proceed to the pickup point and meet your driver.
 </p>
 
+<hr style="
+    border:none;
+    border-top:1px solid #e5e5e5;
+    margin:28px 0;
+">
 
-<h3>
+<h3 style="margin-bottom:18px;">
 Driver Details
 </h3>
 
+<table style="
+    width:100%;
+    border-collapse:collapse;
+">
 
-<p>
-<strong>Driver:</strong>
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Driver</strong></td>
+<td style="padding:10px 0;">
 ${booking.driver?.user?.fullName || "Assigned Driver"}
-</p>
+</td>
+</tr>
 
-
-<p>
-<strong>Vehicle:</strong>
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Vehicle</strong></td>
+<td style="padding:10px 0;">
 ${
   booking.vehicle
     ? [booking.vehicle.make, booking.vehicle.model]
@@ -766,65 +1160,97 @@ ${
         .join(" ")
     : "Not Assigned"
 }
-</p>
+</td>
+</tr>
 
-
-<p>
-<strong>Plate Number:</strong>
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Plate Number</strong></td>
+<td style="padding:10px 0;">
 ${booking.vehicle?.plateNumber || "N/A"}
-</p>
+</td>
+</tr>
 
+</table>
 
-<h3>
+<hr style="
+    border:none;
+    border-top:1px solid #e5e5e5;
+    margin:28px 0;
+">
+
+<h3 style="margin-bottom:18px;">
 Trip Details
 </h3>
 
+<table style="
+    width:100%;
+    border-collapse:collapse;
+">
 
-<p>
-<strong>Booking Reference:</strong>
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Booking Reference</strong></td>
+<td style="padding:10px 0;">
 ${booking.bookingReference}
-</p>
+</td>
+</tr>
 
-
-<p>
-<strong>Pickup:</strong>
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Pickup</strong></td>
+<td style="padding:10px 0;">
 ${booking.pickupAddress}
-</p>
+</td>
+</tr>
 
-
-<p>
-<strong>Destination:</strong>
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Destination</strong></td>
+<td style="padding:10px 0;">
 ${booking.destinationAddress}
-</p>
+</td>
+</tr>
 
-
-<p>
-<strong>Pickup Time:</strong>
-${new Date(
-  booking.pickupDateTime
-).toLocaleString("en-CA", {
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Pickup Time</strong></td>
+<td style="padding:10px 0;">
+${new Date(booking.pickupDateTime).toLocaleString("en-CA", {
   dateStyle: "full",
   timeStyle: "short",
   timeZone: "America/Halifax"
 })}
+</td>
+</tr>
+
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Status</strong></td>
+<td style="padding:10px 0;">
+<span style="
+    color:#2d6cdf;
+    font-weight:600;
+">
+Driver Arrived
+</span>
+</td>
+</tr>
+
+</table>
+
+<hr style="
+    border:none;
+    border-top:1px solid #e5e5e5;
+    margin:28px 0;
+">
+
+<p style="margin-bottom:0;">
+Please meet your driver as soon as possible to avoid unnecessary delays. If you cannot locate your driver, please contact the NovaRide support team.
 </p>
 
-
-<p>
-<strong>Status:</strong>
-DRIVER ARRIVED
+<p style="margin-top:28px;">
+Have a safe and enjoyable trip!<br>
+<strong>NovaRide Team</strong>
 </p>
 
-
-<br/>
-
-<p>
-We hope you enjoy your trip with NovaRide.
-</p>
-
+</div>
 
 </body>
-
 </html>
 
 `;
@@ -832,122 +1258,173 @@ We hope you enjoy your trip with NovaRide.
 }
 
 
-export function driverEnRouteTemplate(
-  booking: any
-){
+export function driverEnRouteTemplate(booking: any) {
 
 return `
-
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
-<body>
+<head>
+<meta charset="UTF-8">
+<title>Driver En Route</title>
+</head>
 
-<h2>
-Your NovaRide Driver Is On The Way 🚕
+<body style="
+    margin:0;
+    padding:40px 20px;
+    background:#f5f5f5;
+    font-family:Arial, Helvetica, sans-serif;
+    color:#333;
+">
+
+<div style="
+    max-width:600px;
+    margin:0 auto;
+    background:#ffffff;
+    border:1px solid #e5e5e5;
+    border-radius:8px;
+    padding:40px;
+">
+
+<h2 style="
+    margin-top:0;
+    margin-bottom:24px;
+    color:#2d6cdf;
+">
+Your Driver Is On the Way
 </h2>
 
-
 <p>
-Hello ${booking.customerName},
+Hello <strong>${booking.customerName}</strong>,
 </p>
 
-
 <p>
-Your NovaRide driver has started heading to your pickup location.
+Your NovaRide driver is on the way to your pickup location. Please be ready a few minutes before the scheduled pickup time.
 </p>
 
+<hr style="
+    border:none;
+    border-top:1px solid #e5e5e5;
+    margin:28px 0;
+">
 
-<h3>
+<h3 style="margin-bottom:18px;">
 Driver Details
 </h3>
 
+<table style="
+    width:100%;
+    border-collapse:collapse;
+">
 
-<p>
-<strong>Driver:</strong>
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Driver</strong></td>
+<td style="padding:10px 0;">
 ${booking.driver?.user?.fullName || "Assigned Driver"}
-</p>
+</td>
+</tr>
 
-
-<p>
-<strong>Vehicle:</strong>
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Vehicle</strong></td>
+<td style="padding:10px 0;">
 ${
   booking.vehicle
-    ? [
-        booking.vehicle.make,
-        booking.vehicle.model
-      ]
-      .filter(Boolean)
-      .join(" ")
+    ? [booking.vehicle.make, booking.vehicle.model]
+        .filter(Boolean)
+        .join(" ")
     : "Not Assigned"
 }
-</p>
+</td>
+</tr>
 
-
-<p>
-<strong>Plate Number:</strong>
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Plate Number</strong></td>
+<td style="padding:10px 0;">
 ${booking.vehicle?.plateNumber || "N/A"}
-</p>
+</td>
+</tr>
 
+</table>
 
-<h3>
+<hr style="
+    border:none;
+    border-top:1px solid #e5e5e5;
+    margin:28px 0;
+">
+
+<h3 style="margin-bottom:18px;">
 Trip Details
 </h3>
 
+<table style="
+    width:100%;
+    border-collapse:collapse;
+">
 
-<p>
-<strong>Booking Reference:</strong>
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Booking Reference</strong></td>
+<td style="padding:10px 0;">
 ${booking.bookingReference}
-</p>
+</td>
+</tr>
 
-
-<p>
-<strong>Pickup:</strong>
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Pickup</strong></td>
+<td style="padding:10px 0;">
 ${booking.pickupAddress}
-</p>
+</td>
+</tr>
 
-
-<p>
-<strong>Destination:</strong>
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Destination</strong></td>
+<td style="padding:10px 0;">
 ${booking.destinationAddress}
+</td>
+</tr>
+
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Pickup Time</strong></td>
+<td style="padding:10px 0;">
+${new Date(booking.pickupDateTime).toLocaleString("en-CA", {
+  dateStyle: "full",
+  timeStyle: "short",
+  timeZone: "America/Halifax"
+})}
+</td>
+</tr>
+
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Status</strong></td>
+<td style="padding:10px 0;">
+<span style="
+    color:#2d6cdf;
+    font-weight:600;
+">
+Driver En Route
+</span>
+</td>
+</tr>
+
+</table>
+
+<hr style="
+    border:none;
+    border-top:1px solid #e5e5e5;
+    margin:28px 0;
+">
+
+<p style="margin-bottom:0;">
+Your driver is on the way. Please ensure you're ready at the pickup location to help your trip begin on time. If you have any questions, feel free to contact the NovaRide support team.
 </p>
 
-
-<p>
-<strong>Pickup Time:</strong>
-${
-  new Date(
-    booking.pickupDateTime
-  ).toLocaleString("en-CA", {
-    dateStyle:"full",
-    timeStyle:"short",
-    timeZone:"America/Halifax"
-  })
-}
+<p style="margin-top:28px;">
+See you soon,<br>
+<strong>NovaRide Team</strong>
 </p>
 
-
-<p>
-<strong>Status:</strong>
-DRIVER EN ROUTE
-</p>
-
-
-<br/>
-
-
-<p>
-Your driver is on the way. Please be ready at your pickup location.
-</p>
-
-
-<p>
-Thank you for choosing NovaRide.
-</p>
-
+</div>
 
 </body>
-
 </html>
 
 `;
@@ -955,362 +1432,498 @@ Thank you for choosing NovaRide.
 }
 
 
-export function passengerPickedUpTemplate(
-  booking:any
-){
+export function passengerPickedUpTemplate(booking: any) {
 
 return `
-
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
-<body>
+<head>
+<meta charset="UTF-8">
+<title>Your Trip Has Started</title>
+</head>
 
-<h2>
-Your NovaRide Trip Has Started 🚕
+<body style="
+    margin:0;
+    padding:40px 20px;
+    background:#f5f5f5;
+    font-family:Arial, Helvetica, sans-serif;
+    color:#333;
+">
+
+<div style="
+    max-width:600px;
+    margin:0 auto;
+    background:#ffffff;
+    border:1px solid #e5e5e5;
+    border-radius:8px;
+    padding:40px;
+">
+
+<h2 style="
+    margin-top:0;
+    margin-bottom:24px;
+    color:#2d6cdf;
+">
+Your Trip Has Started
 </h2>
 
-
 <p>
-Hello ${booking.customerName},
+Hello <strong>${booking.customerName}</strong>,
 </p>
 
-
 <p>
-Your driver has picked you up successfully.
-Your trip is now in progress.
+Your driver has successfully picked you up and your NovaRide trip is now in progress. We hope you have a safe and comfortable journey.
 </p>
 
+<hr style="
+    border:none;
+    border-top:1px solid #e5e5e5;
+    margin:28px 0;
+">
 
-<h3>
+<h3 style="margin-bottom:18px;">
 Trip Details
 </h3>
 
+<table style="
+    width:100%;
+    border-collapse:collapse;
+">
 
-<p>
-<strong>Booking Reference:</strong>
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Booking Reference</strong></td>
+<td style="padding:10px 0;">
 ${booking.bookingReference}
-</p>
+</td>
+</tr>
 
-
-<p>
-<strong>Driver:</strong>
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Driver</strong></td>
+<td style="padding:10px 0;">
 ${booking.driver?.user?.fullName || "Assigned Driver"}
-</p>
+</td>
+</tr>
 
-
-<p>
-<strong>Vehicle:</strong>
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Vehicle</strong></td>
+<td style="padding:10px 0;">
 ${
   booking.vehicle
-    ? [
-        booking.vehicle.make,
-        booking.vehicle.model
-      ]
-      .filter(Boolean)
-      .join(" ")
+    ? [booking.vehicle.make, booking.vehicle.model]
+        .filter(Boolean)
+        .join(" ")
     : "Not Assigned"
 }
-</p>
+</td>
+</tr>
 
-
-<p>
-<strong>Plate Number:</strong>
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Plate Number</strong></td>
+<td style="padding:10px 0;">
 ${booking.vehicle?.plateNumber || "N/A"}
-</p>
+</td>
+</tr>
 
-
-<p>
-<strong>Pickup:</strong>
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Pickup</strong></td>
+<td style="padding:10px 0;">
 ${booking.pickupAddress}
-</p>
+</td>
+</tr>
 
-
-<p>
-<strong>Destination:</strong>
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Destination</strong></td>
+<td style="padding:10px 0;">
 ${booking.destinationAddress}
+</td>
+</tr>
+
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Picked Up At</strong></td>
+<td style="padding:10px 0;">
+${new Date(booking.pickedUpAt).toLocaleString("en-CA", {
+  dateStyle: "full",
+  timeStyle: "short",
+  timeZone: "America/Halifax"
+})}
+</td>
+</tr>
+
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Status</strong></td>
+<td style="padding:10px 0;">
+<span style="
+    color:#2d6cdf;
+    font-weight:600;
+">
+Trip In Progress
+</span>
+</td>
+</tr>
+
+</table>
+
+<hr style="
+    border:none;
+    border-top:1px solid #e5e5e5;
+    margin:28px 0;
+">
+
+<p style="margin-bottom:0;">
+Sit back, relax, and enjoy your ride. If you need any assistance during your trip, please don't hesitate to contact the NovaRide support team.
 </p>
 
-
-<p>
-<strong>Picked Up At:</strong>
-${
-  new Date(
-    booking.pickedUpAt
-  ).toLocaleString("en-CA", {
-
-    dateStyle:"full",
-
-    timeStyle:"short",
-
-    timeZone:"America/Halifax"
-
-  })
-}
+<p style="margin-top:28px;">
+Have a pleasant journey,<br>
+<strong>NovaRide Team</strong>
 </p>
 
-
-<p>
-<strong>Status:</strong>
-PASSENGER PICKED UP
-</p>
-
-
-<br/>
-
-
-<p>
-Thank you for choosing NovaRide. Enjoy your ride!
-</p>
-
+</div>
 
 </body>
-
 </html>
 
 `;
 
 }
 
-export function bookingCompletedTemplate(
-  booking:any
-){
+export function bookingCompletedTemplate(booking: any) {
 
 return `
-
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
-<body>
+<head>
+<meta charset="UTF-8">
+<title>Trip Completed</title>
+</head>
 
-<h2>
-Your NovaRide Trip Is Complete ✅
+<body style="
+    margin:0;
+    padding:40px 20px;
+    background:#f5f5f5;
+    font-family:Arial, Helvetica, sans-serif;
+    color:#333;
+">
+
+<div style="
+    max-width:600px;
+    margin:0 auto;
+    background:#ffffff;
+    border:1px solid #e5e5e5;
+    border-radius:8px;
+    padding:40px;
+">
+
+<h2 style="
+    margin-top:0;
+    margin-bottom:24px;
+    color:#2e7d32;
+">
+Trip Completed
 </h2>
 
-
 <p>
-Hello ${booking.customerName},
+Hello <strong>${booking.customerName}</strong>,
 </p>
 
-
 <p>
-Thank you for riding with NovaRide.
-Your trip has been completed successfully.
+Thank you for choosing NovaRide. Your trip has been completed successfully. We appreciate the opportunity to serve you and hope you had a safe and comfortable journey.
 </p>
 
+<hr style="
+    border:none;
+    border-top:1px solid #e5e5e5;
+    margin:28px 0;
+">
 
-<h3>
+<h3 style="margin-bottom:18px;">
 Trip Summary
 </h3>
 
+<table style="
+    width:100%;
+    border-collapse:collapse;
+">
 
-<p>
-<strong>Booking Reference:</strong>
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Booking Reference</strong></td>
+<td style="padding:10px 0;">
 ${booking.bookingReference}
-</p>
+</td>
+</tr>
 
-
-<p>
-<strong>Driver:</strong>
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Driver</strong></td>
+<td style="padding:10px 0;">
 ${booking.driver?.user?.fullName || "Assigned Driver"}
-</p>
+</td>
+</tr>
 
-
-<p>
-<strong>Vehicle:</strong>
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Vehicle</strong></td>
+<td style="padding:10px 0;">
 ${
   booking.vehicle
-    ? [
-        booking.vehicle.make,
-        booking.vehicle.model
-      ]
-      .filter(Boolean)
-      .join(" ")
+    ? [booking.vehicle.make, booking.vehicle.model]
+        .filter(Boolean)
+        .join(" ")
     : "N/A"
 }
-</p>
+</td>
+</tr>
 
-
-<p>
-<strong>Plate Number:</strong>
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Plate Number</strong></td>
+<td style="padding:10px 0;">
 ${booking.vehicle?.plateNumber || "N/A"}
-</p>
+</td>
+</tr>
 
-
-<p>
-<strong>Pickup:</strong>
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Pickup</strong></td>
+<td style="padding:10px 0;">
 ${booking.pickupAddress}
-</p>
+</td>
+</tr>
 
-
-<p>
-<strong>Destination:</strong>
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Destination</strong></td>
+<td style="padding:10px 0;">
 ${booking.destinationAddress}
-</p>
+</td>
+</tr>
 
-
-<strong>Completed At:</strong>
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Completed At</strong></td>
+<td style="padding:10px 0;">
 ${
   booking.completedAt
-    ? new Date(
-        booking.completedAt
-      ).toLocaleString("en-CA", {
-
-        dateStyle:"full",
-
-        timeStyle:"short",
-
-        timeZone:"America/Halifax"
-
+    ? new Date(booking.completedAt).toLocaleString("en-CA", {
+        dateStyle: "full",
+        timeStyle: "short",
+        timeZone: "America/Halifax"
       })
     : "N/A"
 }
+</td>
+</tr>
 
-
-<p>
-<strong>Fare:</strong>
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Fare</strong></td>
+<td style="padding:10px 0;">
 ${booking.estimatedFare} CAD
+</td>
+</tr>
+
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Status</strong></td>
+<td style="padding:10px 0;">
+<span style="
+    color:#2e7d32;
+    font-weight:600;
+">
+Completed
+</span>
+</td>
+</tr>
+
+</table>
+
+<hr style="
+    border:none;
+    border-top:1px solid #e5e5e5;
+    margin:28px 0;
+">
+
+<p style="margin-bottom:0;">
+We hope you enjoyed your ride. Thank you for choosing NovaRide, and we look forward to serving you again on your next journey.
 </p>
 
-
-<p>
-<strong>Status:</strong>
-COMPLETED
+<p style="margin-top:28px;">
+Kind regards,<br>
+<strong>NovaRide Team</strong>
 </p>
 
-
-<br/>
-
-
-<p>
-We hope you enjoyed your ride.
-We look forward to serving you again.
-</p>
-
-
-<p>
-Thank you for choosing NovaRide.
-</p>
-
+</div>
 
 </body>
-
 </html>
 
 `;
 
 }
 
-export function adminNewBookingTemplate(
-  booking: any
-){
-
-return `
-
+export function adminNewBookingTemplate(booking: any) {
+  return `
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
-<body style="font-family:Arial,sans-serif;">
+<head>
+<meta charset="UTF-8">
+<title>New Booking Received</title>
+</head>
 
-<h2>
-🚖 New Booking Received
+<body style="
+    margin:0;
+    padding:40px 20px;
+    background:#f5f5f5;
+    font-family:Arial, Helvetica, sans-serif;
+    color:#333;
+">
+
+<div style="
+    max-width:700px;
+    margin:0 auto;
+    background:#ffffff;
+    border:1px solid #e5e5e5;
+    border-radius:8px;
+    padding:40px;
+">
+
+<h2 style="
+    margin-top:0;
+    margin-bottom:24px;
+    color:#2d6cdf;
+">
+New Booking Received
 </h2>
 
 <p>
-A new booking has been submitted and is waiting for approval.
+A new NovaRide booking has been submitted and is awaiting approval. Please review the details below and assign a driver when ready.
 </p>
 
-<hr/>
+<hr style="
+    border:none;
+    border-top:1px solid #e5e5e5;
+    margin:28px 0;
+">
 
-<h3>Customer</h3>
+<h3 style="margin-bottom:18px;">
+Customer Information
+</h3>
 
-<p>
-<strong>Name:</strong>
-${booking.customerName}
-</p>
+<table style="
+    width:100%;
+    border-collapse:collapse;
+">
 
-<p>
-<strong>Email:</strong>
-${booking.customerEmail}
-</p>
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Name</strong></td>
+<td style="padding:10px 0;">${booking.customerName}</td>
+</tr>
 
-<p>
-<strong>Phone:</strong>
-${booking.customerPhone}
-</p>
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Email</strong></td>
+<td style="padding:10px 0;">${booking.customerEmail}</td>
+</tr>
 
-<hr/>
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Phone</strong></td>
+<td style="padding:10px 0;">${booking.customerPhone}</td>
+</tr>
 
-<h3>Trip</h3>
+</table>
 
-<p>
-<strong>Booking Reference:</strong>
-${booking.bookingReference}
-</p>
+<hr style="
+    border:none;
+    border-top:1px solid #e5e5e5;
+    margin:28px 0;
+">
 
-<p>
-<strong>Pickup:</strong>
-${booking.pickupAddress}
-</p>
+<h3 style="margin-bottom:18px;">
+Trip Details
+</h3>
 
-<p>
-<strong>Destination:</strong>
-${booking.destinationAddress}
-</p>
+<table style="
+    width:100%;
+    border-collapse:collapse;
+">
 
-<p>
-<strong>Pickup Time:</strong>
-${new Date(
-booking.pickupDateTime
-).toLocaleString("en-CA",{
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Booking Reference</strong></td>
+<td style="padding:10px 0;">${booking.bookingReference}</td>
+</tr>
 
-dateStyle:"full",
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Pickup</strong></td>
+<td style="padding:10px 0;">${booking.pickupAddress}</td>
+</tr>
 
-timeStyle:"short",
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Destination</strong></td>
+<td style="padding:10px 0;">${booking.destinationAddress}</td>
+</tr>
 
-timeZone:"America/Halifax"
-
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Pickup Time</strong></td>
+<td style="padding:10px 0;">
+${new Date(booking.pickupDateTime).toLocaleString("en-CA", {
+  dateStyle: "full",
+  timeStyle: "short",
+  timeZone: "America/Halifax"
 })}
+</td>
+</tr>
+
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Passengers</strong></td>
+<td style="padding:10px 0;">${booking.passengers}</td>
+</tr>
+
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Luggage</strong></td>
+<td style="padding:10px 0;">${booking.luggage ?? 0}</td>
+</tr>
+
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Flight Number</strong></td>
+<td style="padding:10px 0;">${booking.flightNumber || "N/A"}</td>
+</tr>
+
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Payment Option</strong></td>
+<td style="padding:10px 0;">${booking.paymentOption}</td>
+</tr>
+
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Estimated Fare</strong></td>
+<td style="padding:10px 0;">${booking.estimatedFare} CAD</td>
+</tr>
+
+<tr>
+<td style="padding:10px 0; color:#666;"><strong>Status</strong></td>
+<td style="padding:10px 0;">
+<span style="
+    color:#b8860b;
+    font-weight:600;
+">
+Pending Approval
+</span>
+</td>
+</tr>
+
+</table>
+
+<hr style="
+    border:none;
+    border-top:1px solid #e5e5e5;
+    margin:28px 0;
+">
+
+<p style="margin-bottom:0;">
+Please sign in to the <strong>NovaRide Dispatcher Dashboard</strong> to review, approve, and assign a driver for this booking.
 </p>
 
-<p>
-<strong>Passengers:</strong>
-${booking.passengers}
+<p style="margin-top:28px;">
+Regards,<br>
+<strong>NovaRide System</strong>
 </p>
 
-<p>
-<strong>Luggage:</strong>
-${booking.luggage ?? 0}
-</p>
-
-<p>
-<strong>Flight Number:</strong>
-${booking.flightNumber || "N/A"}
-</p>
-
-<p>
-<strong>Payment:</strong>
-${booking.paymentOption}
-</p>
-
-<p>
-<strong>Estimated Fare:</strong>
-$${booking.estimatedFare} CAD
-</p>
-
-<hr/>
-
-<p>
-
-Please log in to the NovaRide Dispatcher Dashboard
-to approve and assign this booking.
-
-</p>
+</div>
 
 </body>
-
 </html>
-
 `;
-
 }

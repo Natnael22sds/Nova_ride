@@ -643,6 +643,60 @@ export async function refundPaymentService(
 
 }
 
+
+export async function getRefundedPaymentsService(){
+
+return prisma.payment.findMany({
+
+where:{
+ status:"REFUNDED"
+},
+
+
+include:{
+
+
+booking:{
+
+
+include:{
+
+
+driver:{
+
+include:{
+ user:true
+}
+
+},
+
+
+vehicle:true
+
+
+}
+
+
+}
+
+
+},
+
+
+orderBy:{
+
+
+refundedAt:"desc"
+
+
+}
+
+
+});
+
+
+}
+
 export async function markCashPaymentPaidService(
   bookingId:string
 ){

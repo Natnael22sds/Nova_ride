@@ -476,6 +476,11 @@ export interface BookingInput {
 
 
   notes?: string;
+  preferredVehicleType?:
+  | "SEDAN"
+  | "SUV"
+  | "HIGHLANDER"
+  | "VAN";
 
 
   paymentOption: PaymentOption;
@@ -491,17 +496,19 @@ export async function createBookingService(
     generateBookingReference();
 
 
+
   const routeFare =
     await prisma.routeFare.findUnique({
 
-      where: {
-        id: data.routeFareId
+      where:{
+        id:data.routeFareId
       }
 
     });
 
 
-  if (!routeFare) {
+
+  if(!routeFare){
 
     throw new Error(
       "Selected route is not available. Please contact NovaRide dispatcher."
@@ -510,13 +517,16 @@ export async function createBookingService(
   }
 
 
-  if (!routeFare.active) {
+
+  if(!routeFare.active){
 
     throw new Error(
       "This route is currently unavailable."
     );
 
   }
+
+
 
 
   const booking =
@@ -537,6 +547,7 @@ export async function createBookingService(
         data.customerPhone,
 
 
+
       pickupAddress:
         routeFare.pickupAddress,
 
@@ -545,8 +556,10 @@ export async function createBookingService(
         routeFare.destinationAddress,
 
 
+
       pickupDateTime:
         new Date(data.pickupDateTime),
+
 
 
       passengers:
@@ -557,32 +570,48 @@ export async function createBookingService(
         data.luggage,
 
 
+
       flightNumber:
         data.flightNumber,
+
 
 
       notes:
         data.notes,
 
 
+
       paymentOption:
         data.paymentOption,
 
 
-      routeFareId:
-        routeFare.id,
+
+      preferredVehicleType:
+        data.preferredVehicleType,
+
+
+
+      routeFare:{
+        connect:{
+          id:routeFare.id
+        }
+      },
+
 
 
       baseFare:
         routeFare.fare,
 
 
+
       estimatedFare:
         routeFare.fare,
 
 
+
       paymentStatus:
         "PENDING",
+
 
 
       bookingStatus:
@@ -593,15 +622,14 @@ export async function createBookingService(
 
 
 
-  // Customer confirmation email
 
-  try {
+  try{
 
     await sendBookingCreatedNotification(
       booking
     );
 
-  } catch (error) {
+  }catch(error){
 
     console.error(
       "Customer booking email failed:",
@@ -613,15 +641,14 @@ export async function createBookingService(
 
 
 
-  // Dispatcher/Admin notification email
 
-  try {
+  try{
 
     await sendAdminNewBookingNotification(
       booking
     );
 
-  } catch (error) {
+  }catch(error){
 
     console.error(
       "Admin notification email failed:",

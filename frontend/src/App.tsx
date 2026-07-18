@@ -11,22 +11,31 @@ import PaymentSuccess from "./pages/PaymentSuccess";
 import PaymentCancel from "./pages/PaymentCancel";
 import DispatcherDashboard from "./pages/DispatcherDashboard";
 import Login from "./pages/Login";
+import Home from "./pages/Home";
 import CompleteTrip from "./pages/CompleteTrip";
+import {
+ NotificationProvider
+} from "./context/NotificationContext";
 
 
 export default function App() {
 
 
   return (
+  <NotificationProvider>
 
     <BrowserRouter>
 
-
       <Routes>
+
+         <Route
+          path="/"
+          element={<Home />}
+        />
 
 
         <Route
-          path="/"
+          path="/Booking"
           element={<Booking />}
         />
 
@@ -70,6 +79,8 @@ export default function App() {
 
 
     </BrowserRouter>
+  </NotificationProvider>
+
 
   );
 

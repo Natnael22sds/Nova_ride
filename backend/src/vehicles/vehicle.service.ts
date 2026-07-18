@@ -1,34 +1,104 @@
-import * as repository from "./vehicle.repository";
 import {
-  getAvailableVehicles
+
+  createVehicle,
+
+  getVehicles,
+
+  getAvailableVehicles,
+
+  getVehicleById,
+
+  updateVehicle,
+
+  updateVehicleStatus
+
 } from "./vehicle.repository";
 
+import {
+  VehicleStatus,
+  VehicleType
+} from "@prisma/client";
 
-export async function getAvailableVehiclesService(){
 
- return getAvailableVehicles();
 
-}
 
-export function createVehicleService(data: any) {
-  return repository.createVehicle(data);
-}
 
-export function getVehiclesService() {
-  return repository.getVehicles();
-}
+export function createVehicleService(
+  data:any
+){
 
-export function getVehicleService(id: string) {
-  return repository.getVehicleById(id);
-}
-
-export function assignDriverService(
-  vehicleId: string,
-  driverId: string
-) {
-  return repository.assignDriver(
-    vehicleId,
-    driverId
+  return createVehicle(
+    data
   );
+
 }
 
+
+
+
+
+export function getVehiclesService(){
+
+  return getVehicles();
+
+}
+
+
+
+
+
+export function getVehicleByIdService(
+  id:string
+){
+
+  return getVehicleById(
+    id
+  );
+
+}
+
+
+
+
+
+export function updateVehicleService(
+  id:string,
+  data:any
+){
+
+  return updateVehicle(
+    id,
+    data
+  );
+
+}
+
+
+
+
+
+export function updateVehicleStatusService(
+  id:string,
+  status:VehicleStatus
+){
+
+  return updateVehicleStatus(
+    id,
+    status
+  );
+
+}
+
+
+
+
+
+export function getAvailableVehiclesService(
+  type?: string
+){
+
+  return getAvailableVehicles(
+    type as VehicleType | undefined
+  );
+
+}

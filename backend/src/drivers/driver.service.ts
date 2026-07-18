@@ -4,10 +4,10 @@ import {
   createDriver,
   getDrivers,
   getDriverById,
+  updateDriver,
   updateDriverStatus,
   getAvailableDrivers
 } from "./driver.repository";
-
 
 interface CreateDriverInput {
 
@@ -23,15 +23,23 @@ interface CreateDriverInput {
 
 }
 
+interface UpdateDriverInput {
 
+  fullName?: string;
+
+  email?: string;
+
+  phone?: string;
+
+  licenseNumber?: string;
+
+}
 
 export async function getAvailableDriversService(){
 
   return getAvailableDrivers();
 
 }
-
-
 
 export async function createDriverService(
   data: CreateDriverInput
@@ -41,17 +49,13 @@ export async function createDriverService(
 
 }
 
-
-
 export function getDriversService(){
 
   return getDrivers();
 
 }
 
-
-
-export function getDriverService(
+export function getDriverByIdService(
   id: string
 ){
 
@@ -59,7 +63,17 @@ export function getDriverService(
 
 }
 
+export function updateDriverService(
+  id: string,
+  data: UpdateDriverInput
+){
 
+  return updateDriver(
+    id,
+    data
+  );
+
+}
 
 export function updateDriverStatusService(
   id: string,

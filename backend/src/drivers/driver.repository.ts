@@ -2,7 +2,6 @@ import prisma from "../prisma/client";
 import { DriverStatus } from "@prisma/client";
 import bcrypt from "bcrypt";
 
-
 export async function createDriver(data: {
   fullName: string;
   email: string;
@@ -13,108 +12,98 @@ export async function createDriver(data: {
 
   return prisma.$transaction(async (tx) => {
 
-
-    // Check existing user
     const existingUser =
       await tx.user.findUnique({
-        where:{
-          email:data.email
+        where: {
+          email: data.email
         }
       });
 
-
-    if(existingUser){
-      throw new Error(
-        "Email already exists"
-      );
+    if (existingUser) {
+      throw new Error("Email already exists");
     }
 
-
-
-    // Hash password
     const passwordHash =
       await bcrypt.hash(
         data.password,
         10
       );
 
-
-
-    // Create User account
     const user =
       await tx.user.create({
 
-        data:{
-          fullName:data.fullName,
+        data: {
 
-          email:data.email,
+          fullName: data.fullName,
+
+          email: data.email,
 
           passwordHash,
 
-          role:"DRIVER"
+          role: "DRIVER"
 
         }
 
       });
 
+    return tx.driver.create({
 
+      data: {
 
-    // Create Driver profile
-    const driver =
-      await tx.driver.create({
+        userId: user.id,
 
-        data:{
+        phone: data.phone,
 
-          userId:user.id,
+        licenseNumber: data.licenseNumber
 
-          phone:data.phone,
+      },
 
-          licenseNumber:data.licenseNumber
+      include: {
 
-        },
+        user: true,
 
-        include:{
-          user:true
-        }
+        vehicle: true
 
-      });
+      }
 
-
-
-    return driver;
+    });
 
   });
 
 }
 
 export async function getDrivers() {
+
   return prisma.driver.findMany({
+
     orderBy: {
       createdAt: "desc",
     },
-  });
-}
 
-export async function getDriverById(id: string) {
-  return prisma.driver.findUnique({
-    where: {
-      id,
-    },
-  });
-}
+    include: {
 
-export async function updateDriverStatus(
-  id: string,
-  status: DriverStatus
-) {
-  return prisma.driver.update({
-    where: {
-      id,
-    },
-    data: {
-      status,
-    },
+      user: {
+
+        select: {
+
+          id:true,
+
+          fullName:true,
+
+          email:true,
+
+          role:true
+
+        }
+
+      },
+
+      vehicle:true
+
+    }
+
   });
+
 }
 
 export async function getAvailableDrivers() {
@@ -122,11 +111,171 @@ export async function getAvailableDrivers() {
   return prisma.driver.findMany({
 
     where: {
+
       status: "AVAILABLE"
+
+    },
+
+    include: {
+
+      user: true,
+
+      vehicle: true
+
     },
 
     orderBy: {
+
       createdAt: "desc"
+
+    }
+
+  });
+
+}
+
+export async function getDriverById(id:string){
+
+ return prisma.driver.findUnique({
+
+  where:{
+    id
+  },
+
+  include:{
+
+    user:{
+      select:{
+        id:true,
+        fullName:true,
+        email:true,
+        role:true
+      }
+    },
+
+    vehicle:true,
+
+    bookings:true
+
+  }
+
+ });
+
+}
+
+export async function updateDriver(
+
+  id: string,
+
+  data: {
+
+    fullName?: string;
+
+    email?: string;
+
+    phone?: string;
+
+    licenseNumber?: string;
+
+  }
+
+) {
+
+  return prisma.$transaction(async (tx) => {
+
+    const driver =
+      await tx.driver.findUnique({
+
+        where: {
+          id
+        },
+
+        include: {
+          user: true
+        }
+
+      });
+
+    if (!driver) {
+
+      throw new Error(
+        "Driver not found"
+      );
+
+    }
+
+    await tx.user.update({
+
+      where: {
+        id: driver.userId
+      },
+
+      data: {
+
+        fullName: data.fullName,
+
+        email: data.email
+
+      }
+
+    });
+
+    return tx.driver.update({
+
+      where: {
+        id
+      },
+
+      data: {
+
+        phone: data.phone,
+
+        licenseNumber: data.licenseNumber
+
+      },
+
+      include: {
+
+        user: true,
+
+        vehicle: true
+
+      }
+
+    });
+
+  });
+
+}
+
+export async function updateDriverStatus(
+
+  id: string,
+
+  status: DriverStatus
+
+) {
+
+  return prisma.driver.update({
+
+    where: {
+
+      id
+
+    },
+
+    data: {
+
+      status
+
+    },
+
+    include: {
+
+      user: true,
+
+      vehicle: true
+
     }
 
   });

@@ -1,71 +1,168 @@
-import {
-Link
-} from "react-router-dom";
+import { Link } from "react-router-dom";
+import { useState, useEffect } from "react";
 
-export default function Navbar(){
+export default function Navbar() {
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-return (
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 10);
+    };
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
-<nav className="
-w-full
-px-8
-py-5
-flex
-justify-between
-items-center
-bg-white
-shadow-sm
-">
+  return (
+    <>
+      <nav
+        className={`fixed top-0 left-0 right-0 z-50 w-full px-4 sm:px-6 lg:px-8 py-4 transition-all duration-300 ${
+          isScrolled
+            ? "bg-white/90 backdrop-blur-lg shadow-lg border-b border-gray-100/50"
+            : "bg-white/80 backdrop-blur-sm shadow-sm"
+        }`}
+      >
+        <div className="max-w-7xl mx-auto flex justify-between items-center">
+          {/* Logo */}
+          <Link
+            to="/"
+            className="flex items-center gap-2 group"
+          >
+            <div className="relative">
+              <span className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900 bg-clip-text text-transparent group-hover:from-blue-600 group-hover:via-indigo-600 group-hover:to-purple-600 transition-all duration-300">
+                NovaRide
+              </span>
+              <span className="inline-block animate-float-slight ml-1">
+                🚕
+              </span>
+              <div className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-blue-600 to-indigo-600 group-hover:w-full transition-all duration-300"></div>
+            </div>
+          </Link>
 
+          {/* Desktop Navigation */}
+          <div className="hidden md:flex items-center gap-1 lg:gap-2">
+            <NavLink to="/">Home</NavLink>
+            <NavLink to="/services">Services</NavLink>
+            <NavLink to="/vehicles">Vehicles</NavLink>
+            <NavLink to="/contact">Contact</NavLink>
+            
+            <Link
+              to="/Booking"
+              className="ml-4 relative group bg-gradient-to-r from-blue-600 via-blue-700 to-indigo-700 text-white px-6 py-2.5 rounded-xl text-sm font-semibold shadow-md shadow-blue-600/20 hover:shadow-xl hover:shadow-blue-600/30 transition-all duration-300 hover:scale-105 active:scale-95"
+            >
+              <span className="relative z-10 flex items-center gap-2">
+                Book Now
+                <svg className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                </svg>
+              </span>
+              <div className="absolute inset-0 rounded-xl bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500 opacity-0 group-hover:opacity-100 transition-opacity duration-300 blur-xl -z-10"></div>
+            </Link>
+          </div>
 
-<h1 className="
-text-2xl
-font-bold
-">
-NovaRide 🚕
-</h1>
+          {/* Mobile Menu Button */}
+          <button
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            className="md:hidden relative w-10 h-10 flex items-center justify-center rounded-lg hover:bg-gray-100 transition-colors duration-200 focus:outline-none"
+            aria-label="Toggle menu"
+          >
+            <div className="w-6 h-5 flex flex-col justify-between">
+              <span
+                className={`w-full h-0.5 bg-gray-800 rounded-full transition-all duration-300 ${
+                  isMobileMenuOpen ? "rotate-45 translate-y-2" : ""
+                }`}
+              />
+              <span
+                className={`w-full h-0.5 bg-gray-800 rounded-full transition-all duration-300 ${
+                  isMobileMenuOpen ? "opacity-0" : ""
+                }`}
+              />
+              <span
+                className={`w-full h-0.5 bg-gray-800 rounded-full transition-all duration-300 ${
+                  isMobileMenuOpen ? "-rotate-45 -translate-y-2" : ""
+                }`}
+              />
+            </div>
+          </button>
+        </div>
 
+        {/* Mobile Navigation */}
+        <div
+          className={`md:hidden overflow-hidden transition-all duration-500 ease-in-out ${
+            isMobileMenuOpen ? "max-h-[400px] opacity-100" : "max-h-0 opacity-0"
+          }`}
+        >
+          <div className="pt-4 pb-2 space-y-1 border-t border-gray-100 mt-4">
+            <MobileNavLink to="/" onClick={() => setIsMobileMenuOpen(false)}>
+              Home
+            </MobileNavLink>
+            <MobileNavLink to="/services" onClick={() => setIsMobileMenuOpen(false)}>
+              Services
+            </MobileNavLink>
+            <MobileNavLink to="/vehicles" onClick={() => setIsMobileMenuOpen(false)}>
+              Vehicles
+            </MobileNavLink>
+            <MobileNavLink to="/contact" onClick={() => setIsMobileMenuOpen(false)}>
+              Contact
+            </MobileNavLink>
+            <Link
+              to="/Booking"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="block mt-4 w-full text-center bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-6 py-3 rounded-xl text-sm font-semibold shadow-lg shadow-blue-600/20 hover:shadow-xl hover:shadow-blue-600/30 transition-all duration-300"
+            >
+              Book Now
+            </Link>
+          </div>
+        </div>
+      </nav>
 
-<div className="
-space-x-8
-">
+      {/* Spacer to prevent content from hiding behind fixed navbar */}
+      <div className="h-[72px]"></div>
 
-<a>
-Home
-</a>
+      <style>{`
+        @keyframes float-slight {
+          0%, 100% { transform: translateY(0px); }
+          50% { transform: translateY(-3px); }
+        }
+        
+        .animate-float-slight {
+          animation: float-slight 2s ease-in-out infinite;
+        }
+      `}</style>
+    </>
+  );
+}
 
-<a>
-Services
-</a>
+// Desktop Navigation Link Component
+function NavLink({ to, children }: { to: string; children: React.ReactNode }) {
+  return (
+    <Link
+      to={to}
+      className="relative px-4 py-2 text-sm font-medium text-gray-700 hover:text-gray-900 transition-colors duration-200 group"
+    >
+      {children}
+      <span className="absolute bottom-0 left-1/2 w-0 h-0.5 bg-gradient-to-r from-blue-600 to-indigo-600 group-hover:w-full group-hover:left-0 transition-all duration-300"></span>
+    </Link>
+  );
+}
 
-<a>
-Vehicles
-</a>
-
-<a>
-Contact
-</a>
-
-
-<Link
-  to="/booking"
-  className="
-  bg-black
-  text-white
-  px-5
-  py-2
-  rounded-lg
-  "
->
-  Book Now
-</Link>
-
-
-</div>
-
-
-</nav>
-
-);
-
+// Mobile Navigation Link Component
+function MobileNavLink({ 
+  to, 
+  children, 
+  onClick 
+}: { 
+  to: string; 
+  children: React.ReactNode;
+  onClick: () => void;
+}) {
+  return (
+    <Link
+      to={to}
+      onClick={onClick}
+      className="block px-4 py-3 text-base font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-50 rounded-lg transition-all duration-200"
+    >
+      {children}
+    </Link>
+  );
 }

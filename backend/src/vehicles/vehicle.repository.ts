@@ -1,57 +1,203 @@
 import prisma from "../prisma/client";
 
-export function createVehicle(data: any) {
+import {
+  VehicleStatus,
+  VehicleType
+} from "@prisma/client";
+
+
+
+export async function createVehicle(
+  data:any
+){
+
   return prisma.vehicle.create({
+
     data
+
   });
+
 }
 
-export function getVehicles() {
+
+
+
+
+export async function getVehicles(){
+
   return prisma.vehicle.findMany({
-    include: {
-      driver: true
+
+    orderBy:{
+
+      createdAt:"desc"
+
     },
-    orderBy: {
-      createdAt: "desc"
+
+
+    include:{
+
+      driver:{
+
+        include:{
+
+          user:{
+
+            select:{
+
+              fullName:true,
+
+              email:true
+
+            }
+
+          }
+
+        }
+
+      }
+
     }
+
   });
+
 }
 
-export function getVehicleById(id: string) {
+
+
+
+
+export async function getAvailableVehicles(
+  vehicleType?: VehicleType
+){
+
+  return prisma.vehicle.findMany({
+
+    where:{
+
+      status:"AVAILABLE",
+
+
+      ...(vehicleType && {
+
+        vehicleType
+
+      })
+
+    },
+
+
+    include:{
+
+      driver:{
+
+        include:{
+
+          user:{
+
+            select:{
+
+              fullName:true,
+
+              email:true
+
+            }
+
+          }
+
+        }
+
+      }
+
+    }
+
+  });
+
+}
+
+
+
+
+
+export async function getVehicleById(
+  id:string
+){
+
   return prisma.vehicle.findUnique({
-    where: {
+
+    where:{
+
       id
+
     },
-    include: {
-      driver: true
+
+
+    include:{
+
+      driver:{
+
+        include:{
+
+          user:true
+
+        }
+
+      },
+
+
+      bookings:true
+
     }
+
   });
+
 }
 
-export function assignDriver(
-  vehicleId: string,
-  driverId: string
-) {
+
+
+
+
+export async function updateVehicle(
+  id:string,
+  data:any
+){
+
   return prisma.vehicle.update({
-    where: {
-      id: vehicleId
+
+    where:{
+
+      id
+
     },
-    data: {
-      driverId
-    }
+
+
+    data
+
   });
+
 }
 
-export async function getAvailableVehicles() {
 
-  return prisma.vehicle.findMany({
 
-    where: {
-      status: "AVAILABLE"
+
+
+export async function updateVehicleStatus(
+  id:string,
+  status:VehicleStatus
+){
+
+  return prisma.vehicle.update({
+
+    where:{
+
+      id
+
     },
 
-    orderBy: {
-      createdAt: "desc"
+
+    data:{
+
+      status
+
     }
 
   });

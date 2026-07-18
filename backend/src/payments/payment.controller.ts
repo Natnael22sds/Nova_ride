@@ -14,6 +14,7 @@ import {
   getPaymentsService,
   markCashPaymentPaidService,
   refundPaymentService,
+  getRefundedPaymentsService
 } from "./payment.service";
 import {
   successResponse,
@@ -64,6 +65,39 @@ export async function refundPaymentController(
     );
 
   }
+
+}
+
+export async function getRefundedPaymentsController(
+  req: Request,
+  res: Response
+){
+
+try{
+
+
+const payments =
+await getRefundedPaymentsService();
+
+
+
+return successResponse(
+ res,
+ payments
+);
+
+
+}catch(error:any){
+
+
+return errorResponse(
+ res,
+ error.message
+);
+
+
+}
+
 
 }
 

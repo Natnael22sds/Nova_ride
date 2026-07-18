@@ -1,71 +1,135 @@
 export interface DispatcherBooking {
 
-  id: string;
+  id:string;
 
-  bookingReference: string;
-
-  customerName: string;
-
-  customerEmail: string;
-
-  customerPhone: string;
+  bookingReference:string;
 
 
-  pickupAddress: string;
+  // Customer information
 
-  destinationAddress: string;
+  customerName:string;
+
+  customerEmail:string;
+
+  customerPhone:string;
 
 
-  estimatedFare: number;
+
+  // Trip information
+
+  pickupAddress:string;
+
+  destinationAddress:string;
+
+  pickupDateTime:string;
 
 
-  bookingStatus: string;
+  passengers:number;
 
-  paymentStatus: string;
+  luggage?:number;
 
+
+  flightNumber?:string;
+
+  notes?:string;
+
+
+  isAirportPickup:boolean;
+
+
+
+  // Vehicle preference
+
+  preferredVehicleType:
+    "SEDAN"
+    | "SUV"
+    | "HIGHLANDER"
+    | "VAN";
+
+
+
+  // Fare
+
+  estimatedFare:number;
+
+
+
+  // Payment
 
   paymentOption:
-    | "PAY_IN_CAR"
+    "PAY_IN_CAR"
     | "CARD"
     | "PAYPAL";
 
 
+  paymentStatus:string;
 
-  payment?: {
 
-    id: string;
+  payment?:{
 
-    provider: string;
-
-    status: string;
-
-    amount: number;
-
-    transactionId?: string | null;
-
-    refundTransactionId?: string | null;
+    status:string;
 
   };
 
 
 
-  driver?: {
+  // Booking lifecycle
+
+  bookingStatus:
+    | "PENDING"
+    | "APPROVED"
+    | "DRIVER_ASSIGNED"
+    | "DRIVER_EN_ROUTE"
+    | "DRIVER_ARRIVED"
+    | "PASSENGER_PICKED_UP"
+    | "COMPLETED"
+    | "CANCELLED";
+
+
+
+
+  // Assignment
+
+  driverId?:string | null;
+
+  vehicleId?:string | null;
+
+
+
+  driver?:{
 
     id:string;
 
-    name:string;
+    user?:{
+
+      fullName:string;
+
+      email:string;
+
+    };
 
   };
 
 
-  vehicle?: {
+
+  vehicle?:{
 
     id:string;
+
+    make:string;
+
+    model:string;
 
     plateNumber:string;
 
-    type:string;
+    vehicleType:string;
 
   };
+
+
+
+  createdAt:string;
+
+  updatedAt:string;
 
 }

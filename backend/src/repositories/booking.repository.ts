@@ -1,6 +1,7 @@
 import prisma from "../prisma/client";
 import { canTransition } from "../utils/bookingStatus";
 import crypto from "crypto";
+import { Prisma } from "@prisma/client";
 
 interface GetBookingsOptions {
   page: number;
@@ -242,10 +243,30 @@ export async function getBookingById(
 
 
 
-export async function createBooking(data: any) {
+export async function createBooking(
+  data: Prisma.BookingCreateInput
+) {
 
   return prisma.booking.create({
-    data
+
+    data,
+
+    include: {
+
+      routeFare: true,
+
+      payment: true,
+
+      driver: {
+        include:{
+          user:true
+        }
+      },
+
+      vehicle:true
+
+    }
+
   });
 
 }

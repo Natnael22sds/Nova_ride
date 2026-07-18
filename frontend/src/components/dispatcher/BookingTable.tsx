@@ -380,7 +380,7 @@ if (title === "Approved Bookings") {
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
-                {bookings.map((booking, index) => (
+                {bookings.map((booking) => (
                   <tr
                     key={booking.id}
                     className="hover:bg-gray-50/50 transition-colors duration-150 group"

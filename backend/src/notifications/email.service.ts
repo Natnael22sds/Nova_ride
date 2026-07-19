@@ -1,4 +1,4 @@
-import transporter from "./mailer";
+import { Resend } from "resend";
 
 
 interface SendEmailOptions {
@@ -13,14 +13,21 @@ interface SendEmailOptions {
 
 
 
+const resend = new Resend(
+  process.env.RESEND_API_KEY
+);
+
+
+
 export async function sendEmail(
   options: SendEmailOptions
 ) {
 
-  const email = await transporter.sendMail({
+
+  const email = await resend.emails.send({
 
     from:
-      process.env.SMTP_FROM,
+      process.env.EMAIL_FROM!,
 
     to:
       options.to,

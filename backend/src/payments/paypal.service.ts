@@ -164,11 +164,11 @@ export async function createPayPalOrderService(
       shipping_preference:
         "NO_SHIPPING",
 
-      return_url:
-        "http://localhost:5173/payment-success",
+return_url:
+  `${process.env.FRONTEND_URL}/payment-success`,
 
-      cancel_url:
-        "http://localhost:5173/payment-cancel"
+cancel_url:
+  `${process.env.FRONTEND_URL}/payment-cancel`
 
     }
 

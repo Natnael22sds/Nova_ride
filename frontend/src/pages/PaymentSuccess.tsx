@@ -173,7 +173,7 @@ export default function PaymentSuccess() {
         <div className="space-y-2.5 mt-6">
           {isSuccess && (
             <button
-              onClick={() => navigate("/bookings")}
+              onClick={() => navigate("/")}
               className="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2.5 px-4 rounded-lg transition-colors duration-200"
             >
               View My Bookings

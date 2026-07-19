@@ -206,7 +206,7 @@ export async function sendBookingApprovedNotification(
               <a
                 href="${paymentLink}"
                 style="
-                  background:#000;
+                  background:#f8fafc;
                   color:#fff;
                   padding:12px 20px;
                   border-radius:8px;

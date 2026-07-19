@@ -539,7 +539,7 @@ setSelectedRoute(route)
 
       <div className="md:col-span-2">
         <label className="block text-sm font-medium text-gray-700 mb-1.5">
-          Flight Number
+          Flight Number(optional)
         </label>
         <input
           className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all duration-200"
@@ -550,7 +550,7 @@ setSelectedRoute(route)
 
       <div className="md:col-span-2">
         <label className="block text-sm font-medium text-gray-700 mb-1.5">
-          Notes
+          Notes(optional)
         </label>
         <textarea
           className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all duration-200 min-h-[100px] resize-y"

@@ -154,11 +154,11 @@ export async function createStripeCheckoutSessionService(
 
       mode: "payment",
 
-      success_url:
-        "http://localhost:5173/payment-success",
+  success_url:
+    `${process.env.FRONTEND_URL}/payment-success`,
 
-      cancel_url:
-        "http://localhost:5173/payment-cancel",
+  cancel_url:
+    `${process.env.FRONTEND_URL}/payment-cancel`,
 
       metadata: {
 

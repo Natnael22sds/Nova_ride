@@ -5,7 +5,7 @@ export default function CustomBookingCard() {
 
   function contactUs() {
     window.location.href =
-      "mailto:bRoberakaba000@gmail.com?subject=Custom Booking Request&body=Hello NovaRide,%0A%0AI couldn't find my route on your website and would like to request a custom booking.%0A%0APickup Location:%0ADestination:%0APreferred Date:%0ANumber of Passengers:%0AAdditional Details:%0A";
+      "mailto:Roberakaba000@gmail.com?subject=Custom Booking Request&body=Hello NovaRide,%0A%0AI couldn't find my route on your website and would like to request a custom booking.%0A%0APickup Location:%0ADestination:%0APreferred Date:%0ANumber of Passengers:%0AAdditional Details:%0A";
   }
 
   return (

@@ -68,8 +68,8 @@ export async function getPendingBookingsService(){
 }
 
 export async function cancelBookingService(
-  bookingId:string
-){
+  bookingId: string
+) {
 
   const booking =
     await cancelBooking(
@@ -77,23 +77,16 @@ export async function cancelBookingService(
     );
 
 
-
-  try {
-
-    await sendBookingCancelledNotification(
-      booking
-    );
-
-
-  } catch(error){
+  void sendBookingCancelledNotification(
+    booking
+  ).catch((error) => {
 
     console.error(
       "Booking cancellation email failed:",
       error
     );
 
-  }
-
+  });
 
 
   return booking;
@@ -313,109 +306,96 @@ export async function approveBookingService(
   approvedById: string
 ) {
 
-  const booking =
-    await prisma.booking.findUnique({
+  const booking = await prisma.booking.findUnique({
+    where: {
+      id: bookingId
+    }
+  });
 
-      where: {
-        id: bookingId
-      }
-
-    });
 
   if (!booking) {
-
-    throw new Error(
-      "Booking not found"
-    );
-
+    throw new Error("Booking not found");
   }
 
-  if (
-    booking.bookingStatus === "APPROVED"
-  ) {
 
-    throw new Error(
-      "Booking is already approved"
-    );
-
+  if (booking.bookingStatus === "APPROVED") {
+    throw new Error("Booking is already approved");
   }
 
-  const approvedBooking =
-    await approveBooking(
-      bookingId,
-      approvedById
-    );
+
+  const approvedBooking = await approveBooking(
+    bookingId,
+    approvedById
+  );
+
 
   let paymentLink: string | null = null;
 
-  if (
-    approvedBooking.paymentOption === "CARD"
-  ) {
 
-    try {
+  if (approvedBooking.paymentOption === "CARD") {
 
-      const payment =
-        await createStripeCheckoutSessionService(
-          approvedBooking.id
+    createStripeCheckoutSessionService(
+      approvedBooking.id
+    )
+      .then((payment) => {
+
+        paymentLink = payment.paymentUrl;
+
+        void sendBookingApprovedNotification(
+          approvedBooking,
+          paymentLink
         );
 
-      paymentLink =
-        payment.paymentUrl;
+      })
+      .catch((error)=>{
 
-    } catch (error) {
-
-      console.error(
-        "Stripe checkout creation failed:",
-        error
-      );
-
-    }
-
-  }
-
-  else if (
-    approvedBooking.paymentOption === "PAYPAL"
-  ) {
-
-    try {
-
-      const order =
-        await createPayPalOrderService(
-          approvedBooking.id
+        console.error(
+          "Stripe checkout creation failed:",
+          error
         );
 
-      paymentLink =
-        order.links?.find(
-          (link: any) =>
-            link.rel === "approve"
-        )?.href ?? null;
+      });
 
-    } catch (error) {
 
-      console.error(
-        "PayPal order creation failed:",
-        error
-      );
+  } else if (approvedBooking.paymentOption === "PAYPAL") {
 
-    }
 
-  }
+    createPayPalOrderService(
+      approvedBooking.id
+    )
+      .then((order)=>{
 
-  try {
+        paymentLink =
+          order.links?.find(
+            (link:any)=>link.rel==="approve"
+          )?.href ?? null;
 
-    await sendBookingApprovedNotification(
+
+        void sendBookingApprovedNotification(
+          approvedBooking,
+          paymentLink
+        );
+
+      })
+      .catch((error)=>{
+
+        console.error(
+          "PayPal order creation failed:",
+          error
+        );
+
+      });
+
+
+  } else {
+
+    void sendBookingApprovedNotification(
       approvedBooking,
-      paymentLink
-    );
-
-  } catch (error) {
-
-    console.error(
-      "Approval email failed:",
-      error
+      null
     );
 
   }
+
 
   return approvedBooking;
 

@@ -155,7 +155,7 @@ export async function createStripeCheckoutSessionService(
       mode: "payment",
 
   success_url:
-    `${process.env.FRONTEND_URL}/payment-success`,
+    `${process.env.FRONTEND_URL}/PaymentSuccessStripe`,
 
   cancel_url:
     `${process.env.FRONTEND_URL}/payment-cancel`,

@@ -249,21 +249,24 @@ export async function sendBookingApprovedNotification(
       ${
         paymentLink
           ? `
-            <p>
-              <a
-                href="${paymentLink}"
-                style="
-                  background:#0070BA;
-                  color:#fff;
-                  padding:12px 20px;
-                  border-radius:8px;
-                  text-decoration:none;
-                  display:inline-block;
-                "
-              >
-                Pay with PayPal
-              </a>
-            </p>
+         <p>
+  <a
+    href="${paymentLink}"
+    style="
+      background:linear-gradient(135deg, #009cde 0%, #003087 100%);
+      color:#ffffff;
+      padding:12px 20px;
+      border-radius:8px;
+      text-decoration:none;
+      display:inline-block;
+      font-weight:600;
+      font-family:Arial, sans-serif;
+      box-shadow:0 4px 10px rgba(0, 48, 135, 0.25);
+    "
+  >
+    🅿️ Pay with PayPal
+  </a>
+</p>
           `
           : `
             <p>

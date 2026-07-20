@@ -8,6 +8,8 @@ import {
 import Booking from "./pages/Booking";
 import BookingSuccess from "./pages/BookingSuccess";
 import PaymentSuccess from "./pages/PaymentSuccess";
+import PaymentSuccessStripe from "./pages/PaymentSuccessStripe";
+
 import PaymentCancel from "./pages/PaymentCancel";
 import DispatcherDashboard from "./pages/DispatcherDashboard";
 import Login from "./pages/Login";
@@ -55,6 +57,11 @@ export default function App() {
         <Route
           path="/payment-success"
           element={<PaymentSuccess />}
+        />
+
+        <Route
+          path="/PaymentSuccessStripe"
+          element={<PaymentSuccessStripe />}
         />
 
 

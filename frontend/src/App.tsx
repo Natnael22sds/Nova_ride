@@ -14,6 +14,7 @@ import PaymentCancel from "./pages/PaymentCancel";
 import DispatcherDashboard from "./pages/DispatcherDashboard";
 import Login from "./pages/Login";
 import Home from "./pages/Home";
+import About from "./pages/About";
 import HowItWorks from "./pages/Home";
 import CompleteTrip from "./pages/CompleteTrip";
 import {
@@ -36,6 +37,10 @@ export default function App() {
           element={<Home />}
         />
 
+         <Route
+          path="/About"
+          element={<About />}
+        />
         <Route
           path="/HowItWorks"
           element={<HowItWorks />}

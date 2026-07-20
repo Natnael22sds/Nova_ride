@@ -243,10 +243,10 @@ export default function About() {
               </Link>
               <span className="text-sm text-gray-400">or</span>
               <a
-                href="mailto:support@novaride.ca"
+                href="mailto:Roberakaba000@gmail.com"
                 className="text-blue-600 hover:text-blue-700 font-medium transition-colors"
               >
-                support@novaride.ca
+                Roberakaba000@gmail.com
               </a>
             </div>
           </div>

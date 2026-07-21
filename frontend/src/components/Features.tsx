@@ -170,7 +170,7 @@ export default function Features() {
             <div className="text-sm text-gray-600 mt-1">Happy Riders</div>
           </div>
           <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-6 text-center border border-gray-100/50 shadow-sm hover:shadow-lg transition-all duration-300 hover:-translate-y-1">
-            <div className="text-3xl font-bold text-purple-600">4.9★</div>
+            <div className="text-3xl font-bold text-purple-600">5★</div>
             <div className="text-sm text-gray-600 mt-1">Average Rating</div>
           </div>
           <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-6 text-center border border-gray-100/50 shadow-sm hover:shadow-lg transition-all duration-300 hover:-translate-y-1">

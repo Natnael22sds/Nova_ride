@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { useState, useEffect } from "react";
+import sedanImg from "../../assets/Sedan.png"; // Import the sedan image
 
 export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -16,7 +17,7 @@ export default function Navbar() {
   return (
     <>
       <nav
-        className={`fixed top-0 left-0 right-0 z-50 w-full px-4 sm:px-6 lg:px-8 py-4 transition-all duration-300 ${
+        className={`fixed top-0 left-0 right-0 z-50 w-full px-3 sm:px-6 lg:px-8 py-3 sm:py-4 transition-all duration-300 ${
           isScrolled
             ? "bg-white/90 backdrop-blur-lg shadow-lg border-b border-gray-100/50"
             : "bg-white/80 backdrop-blur-sm shadow-sm"
@@ -28,12 +29,15 @@ export default function Navbar() {
             to="/"
             className="flex items-center gap-2 group"
           >
-            <div className="relative">
-              <span className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900 bg-clip-text text-transparent group-hover:from-blue-600 group-hover:via-indigo-600 group-hover:to-purple-600 transition-all duration-300">
+            <div className="relative flex items-center gap-2">
+              {/* Sedan Image */}
+              <img
+                src={sedanImg}
+                alt="NovaRide"
+                className="w-8 h-8 sm:w-9 sm:h-9 object-contain group-hover:scale-105 transition-transform duration-300"
+              />
+              <span className="text-xl sm:text-2xl lg:text-3xl font-bold bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900 bg-clip-text text-transparent group-hover:from-blue-600 group-hover:via-indigo-600 group-hover:to-purple-600 transition-all duration-300">
                 NovaRide
-              </span>
-              <span className="inline-block animate-float-slight ml-1">
-                🚕
               </span>
               <div className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-blue-600 to-indigo-600 group-hover:w-full transition-all duration-300"></div>
             </div>
@@ -48,11 +52,11 @@ export default function Navbar() {
             
             <Link
               to="/Booking"
-              className="ml-4 relative group bg-gradient-to-r from-blue-600 via-blue-700 to-indigo-700 text-white px-6 py-2.5 rounded-xl text-sm font-semibold shadow-md shadow-blue-600/20 hover:shadow-xl hover:shadow-blue-600/30 transition-all duration-300 hover:scale-105 active:scale-95"
+              className="ml-4 relative group bg-gradient-to-r from-blue-600 via-blue-700 to-indigo-700 text-white px-5 sm:px-6 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-semibold shadow-md shadow-blue-600/20 hover:shadow-xl hover:shadow-blue-600/30 transition-all duration-300 hover:scale-105 active:scale-95"
             >
-              <span className="relative z-10 flex items-center gap-2">
+              <span className="relative z-10 flex items-center gap-1.5 sm:gap-2">
                 Book Now
-                <svg className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 group-hover:translate-x-1 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
                 </svg>
               </span>
@@ -63,13 +67,13 @@ export default function Navbar() {
           {/* Mobile Menu Button */}
           <button
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="md:hidden relative w-10 h-10 flex items-center justify-center rounded-lg hover:bg-gray-100 transition-colors duration-200 focus:outline-none"
+            className="md:hidden relative w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-lg hover:bg-gray-100 transition-colors duration-200 focus:outline-none"
             aria-label="Toggle menu"
           >
-            <div className="w-6 h-5 flex flex-col justify-between">
+            <div className="w-5 h-4 sm:w-6 sm:h-5 flex flex-col justify-between">
               <span
                 className={`w-full h-0.5 bg-gray-800 rounded-full transition-all duration-300 ${
-                  isMobileMenuOpen ? "rotate-45 translate-y-2" : ""
+                  isMobileMenuOpen ? "rotate-45 translate-y-1.5 sm:translate-y-2" : ""
                 }`}
               />
               <span
@@ -79,7 +83,7 @@ export default function Navbar() {
               />
               <span
                 className={`w-full h-0.5 bg-gray-800 rounded-full transition-all duration-300 ${
-                  isMobileMenuOpen ? "-rotate-45 -translate-y-2" : ""
+                  isMobileMenuOpen ? "-rotate-45 -translate-y-1.5 sm:-translate-y-2" : ""
                 }`}
               />
             </div>
@@ -92,38 +96,35 @@ export default function Navbar() {
             isMobileMenuOpen ? "max-h-[400px] opacity-100" : "max-h-0 opacity-0"
           }`}
         >
-          <div className="pt-4 pb-2 space-y-1 border-t border-gray-100 mt-4">
-           <MobileNavLink
-  target="home"
-  onClick={() => setIsMobileMenuOpen(false)}
->
-  Home
-</MobileNavLink>
-
-<MobileNavLink
-  target="services"
-  onClick={() => setIsMobileMenuOpen(false)}
->
-  Services
-</MobileNavLink>
-
-<MobileNavLink
-  target="vehicles"
-  onClick={() => setIsMobileMenuOpen(false)}
->
-  Vehicles
-</MobileNavLink>
-
-<MobileNavLink
-  target="contact"
-  onClick={() => setIsMobileMenuOpen(false)}
->
-  Contact
-</MobileNavLink>
+          <div className="pt-3 pb-2 space-y-1 border-t border-gray-100 mt-3">
+            <MobileNavLink
+              target="home"
+              onClick={() => setIsMobileMenuOpen(false)}
+            >
+              Home
+            </MobileNavLink>
+            <MobileNavLink
+              target="services"
+              onClick={() => setIsMobileMenuOpen(false)}
+            >
+              Services
+            </MobileNavLink>
+            <MobileNavLink
+              target="vehicles"
+              onClick={() => setIsMobileMenuOpen(false)}
+            >
+              Vehicles
+            </MobileNavLink>
+            <MobileNavLink
+              target="contact"
+              onClick={() => setIsMobileMenuOpen(false)}
+            >
+              Contact
+            </MobileNavLink>
             <Link
               to="/Booking"
               onClick={() => setIsMobileMenuOpen(false)}
-              className="block mt-4 w-full text-center bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-6 py-3 rounded-xl text-sm font-semibold shadow-lg shadow-blue-600/20 hover:shadow-xl hover:shadow-blue-600/30 transition-all duration-300"
+              className="block mt-3 w-full text-center bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-6 py-2.5 sm:py-3 rounded-xl text-sm font-semibold shadow-lg shadow-blue-600/20 hover:shadow-xl hover:shadow-blue-600/30 transition-all duration-300"
             >
               Book Now
             </Link>
@@ -132,7 +133,7 @@ export default function Navbar() {
       </nav>
 
       {/* Spacer to prevent content from hiding behind fixed navbar */}
-      <div className="h-[72px]"></div>
+      <div className="h-[60px] sm:h-[72px]"></div>
 
       <style>{`
         @keyframes float-slight {
@@ -166,7 +167,7 @@ function NavLink({
   return (
     <button
       onClick={scrollToSection}
-      className="relative px-4 py-2 text-sm font-medium text-gray-700 hover:text-gray-900 transition-colors duration-200 group"
+      className="relative px-3 sm:px-4 py-2 text-sm font-medium text-gray-700 hover:text-gray-900 transition-colors duration-200 group"
     >
       {children}
       <span className="absolute bottom-0 left-1/2 w-0 h-0.5 bg-gradient-to-r from-blue-600 to-indigo-600 group-hover:w-full group-hover:left-0 transition-all duration-300"></span>
@@ -198,7 +199,7 @@ function MobileNavLink({
   return (
     <button
       onClick={handleClick}
-      className="block w-full text-left px-4 py-3 text-base font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-50 rounded-lg transition-all duration-200"
+      className="block w-full text-left px-4 py-2.5 sm:py-3 text-sm sm:text-base font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-50 rounded-lg transition-all duration-200"
     >
       {children}
     </button>

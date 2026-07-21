@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { useState, useEffect } from "react";
+import sedanImg from "../../assets/Sedan.png"; // Import the sedan image
 
 export default function Footer() {
   const [currentYear, setCurrentYear] = useState(2026);
@@ -24,10 +25,14 @@ export default function Footer() {
           <div className="lg:col-span-1">
             <Link to="/" className="inline-block group">
               <div className="flex items-center gap-2">
+                <img
+                  src={sedanImg}
+                  alt="NovaRide"
+                  className="w-8 h-8 sm:w-9 sm:h-9 object-contain group-hover:scale-105 transition-transform duration-300"
+                />
                 <span className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent">
                   NovaRide
                 </span>
-                <span className="inline-block animate-float-slight">🚕</span>
               </div>
               <div className="w-0 h-0.5 bg-gradient-to-r from-blue-400 to-purple-400 group-hover:w-full transition-all duration-300 mt-1"></div>
             </Link>
@@ -92,7 +97,7 @@ export default function Footer() {
               <li>
                 <span className="text-gray-400 hover:text-white transition-colors duration-200 cursor-pointer flex items-center gap-2 group">
                   <span className="w-1 h-1 rounded-full bg-blue-400 group-hover:scale-150 transition-transform duration-200"></span>
-                  City Transportation
+                  City Tour
                 </span>
               </li>
               <li>

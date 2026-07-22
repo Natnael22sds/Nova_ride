@@ -96,7 +96,7 @@ export default function Hero() {
             isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
           }`}
         >
-          Comfortable, reliable airport transfers, city rides, and
+          Comfortable, reliable airport transfers and
           <span className="font-medium text-gray-800">
             {" "}private tour services
           </span>

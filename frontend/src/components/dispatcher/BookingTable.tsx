@@ -363,7 +363,7 @@ if (title === "Approved Bookings") {
                     Fare
                   </th>
                   <th className="px-3 sm:px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">
-                    Vehicle
+                    Passengers
                   </th>
                   <th className="px-3 sm:px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">
                     Status
@@ -412,7 +412,8 @@ if (title === "Approved Bookings") {
                     </td>
                     <td className="px-3 sm:px-4 py-3">
                       <span className="text-xs text-gray-700 whitespace-nowrap">
-                        {booking.preferredVehicleType || "N/A"}
+                        👤 {booking.passengers || 1}
+                        {booking.passengers === 1 ? " Passenger" : " Passengers"}
                       </span>
                     </td>
                     <td className="px-3 sm:px-4 py-3">

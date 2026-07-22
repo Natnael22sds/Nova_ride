@@ -99,10 +99,6 @@ export default function About() {
                       <span className="text-orange-500 font-bold">•</span>
                       <p><span className="font-semibold">Free Cancellation:</span> Cancel your booking up to 1 hour before pickup at no charge.</p>
                     </div>
-                    <div className="flex items-start gap-2">
-                      <span className="text-orange-500 font-bold">•</span>
-                      <p><span className="font-semibold">Driver Dispatch:</span> Once a driver has been dispatched to your location, cancellation fees may apply.</p>
-                    </div>
                   </div>
                 </div>
               </div>

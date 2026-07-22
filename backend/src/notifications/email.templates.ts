@@ -416,6 +416,179 @@ Kind regards,<br>
 `;
 }
 
+
+export function airportBookingApprovedTemplate(
+  booking: any
+) {
+  return `
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<title>Airport Booking Confirmed</title>
+</head>
+
+<body style="
+    margin:0;
+    padding:40px 20px;
+    background:#f5f5f5;
+    font-family:Arial, Helvetica, sans-serif;
+    color:#333;
+">
+
+<div style="
+    max-width:600px;
+    margin:0 auto;
+    background:#ffffff;
+    border:1px solid #e5e5e5;
+    border-radius:8px;
+    padding:40px;
+">
+
+<h2 style="
+    margin-top:0;
+    margin-bottom:24px;
+    color:#1a73e8;
+">
+Airport Booking Confirmed
+</h2>
+
+<p>
+Hello <strong>${booking.customerName}</strong>,
+</p>
+
+<p>
+Your NovaRide airport transfer booking has been approved and confirmed. We look forward to providing you with a safe, comfortable, and reliable airport transportation experience.
+</p>
+
+<hr style="
+    border:none;
+    border-top:1px solid #e5e5e5;
+    margin:28px 0;
+">
+
+<h3 style="margin-bottom:18px;">
+Booking Details
+</h3>
+
+<table style="
+    width:100%;
+    border-collapse:collapse;
+">
+
+<tr>
+<td style="padding:10px 0; color:#666;">
+<strong>Booking Reference</strong>
+</td>
+<td style="padding:10px 0;">
+${booking.bookingReference}
+</td>
+</tr>
+
+<tr>
+<td style="padding:10px 0; color:#666;">
+<strong>Pickup Location</strong>
+</td>
+<td style="padding:10px 0;">
+${booking.pickupLocation}
+</td>
+</tr>
+
+<tr>
+<td style="padding:10px 0; color:#666;">
+<strong>Drop-off Location</strong>
+</td>
+<td style="padding:10px 0;">
+${booking.dropoffLocation}
+</td>
+</tr>
+
+<tr>
+<td style="padding:10px 0; color:#666;">
+<strong>Pickup Date</strong>
+</td>
+<td style="padding:10px 0;">
+${booking.pickupDate}
+</td>
+</tr>
+
+<tr>
+<td style="padding:10px 0; color:#666;">
+<strong>Pickup Time</strong>
+</td>
+<td style="padding:10px 0;">
+${booking.pickupTime}
+</td>
+</tr>
+
+<tr>
+<td style="padding:10px 0; color:#666;">
+<strong>Vehicle</strong>
+</td>
+<td style="padding:10px 0;">
+${booking.vehicleType}
+</td>
+</tr>
+
+</table>
+
+<hr style="
+    border:none;
+    border-top:1px solid #e5e5e5;
+    margin:28px 0;
+">
+
+
+<h3 style="
+    margin-bottom:18px;
+">
+✈️ Airport Pickup Instructions
+</h3>
+
+<p>
+After you arrive at <strong>Halifax Stanfield International Airport</strong>, please go to the <strong>Ground Transportation Desk</strong>.
+</p>
+
+<p>
+The desk is located at the <strong>far right corner of the airport terminal</strong>.
+</p>
+
+<p>
+Please tell the staff your name. They will contact us, and your driver will meet you at the <strong>pre-arranged pickup area</strong>.
+</p>
+
+
+<hr style="
+    border:none;
+    border-top:1px solid #e5e5e5;
+    margin:28px 0;
+">
+
+
+<p>
+If you have any questions or need assistance before your pickup, please contact our support team.
+</p>
+
+
+<p style="margin-top:28px;">
+Thank you for choosing NovaRide.
+</p>
+
+<p style="margin-top:28px;">
+Kind regards,<br>
+<strong>NovaRide Team</strong>
+</p>
+
+</div>
+
+</body>
+</html>
+`;
+}
+
+
+
 export function paymentSuccessfulTemplate(
   booking: any,
   payment: any

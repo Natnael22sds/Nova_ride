@@ -27,7 +27,8 @@ import {
   sendDriverArrivedNotification,
   sendDriverEnRouteNotification,
   sendPassengerPickedUpNotification,
-  sendAdminNewBookingNotification
+  sendAdminNewBookingNotification,
+  sendAirportBookingApprovedNotification
 } from "../notifications/notification.service";
 import {
   findBookingById
@@ -303,7 +304,7 @@ export async function getBookingService(
 
 export async function approveBookingService(
   bookingId: string,
-  approvedById: string
+  approvedById: string 
 ) {
 
   const booking = await prisma.booking.findUnique({
@@ -332,69 +333,82 @@ export async function approveBookingService(
   let paymentLink: string | null = null;
 
 
-  if (approvedBooking.paymentOption === "CARD") {
+  const isAirportPickup =
+    approvedBooking.pickupAddress
+      ?.toLowerCase()
+      .includes("airport") ||
+    approvedBooking.pickupAddress
+      ?.toLowerCase()
+      .includes("halifax stanfield");
 
-    createStripeCheckoutSessionService(
-      approvedBooking.id
-    )
-      .then((payment) => {
 
-        paymentLink = payment.paymentUrl;
 
-        void sendBookingApprovedNotification(
-          approvedBooking,
-          paymentLink
+  try {
+
+
+    if (approvedBooking.paymentOption === "CARD") {
+
+
+      const payment =
+        await createStripeCheckoutSessionService(
+          approvedBooking.id
         );
 
-      })
-      .catch((error)=>{
 
-        console.error(
-          "Stripe checkout creation failed:",
-          error
+      paymentLink =
+        payment.paymentUrl;
+
+
+    } else if (approvedBooking.paymentOption === "PAYPAL") {
+
+
+      const order =
+        await createPayPalOrderService(
+          approvedBooking.id
         );
 
-      });
+
+      paymentLink =
+        order.links?.find(
+          (link:any) =>
+            link.rel === "approve"
+        )?.href ?? null;
+
+    }
 
 
-  } else if (approvedBooking.paymentOption === "PAYPAL") {
+
+    if (isAirportPickup) {
 
 
-    createPayPalOrderService(
-      approvedBooking.id
-    )
-      .then((order)=>{
-
-        paymentLink =
-          order.links?.find(
-            (link:any)=>link.rel==="approve"
-          )?.href ?? null;
+      await sendAirportBookingApprovedNotification(
+        approvedBooking,
+        paymentLink
+      );
 
 
-        void sendBookingApprovedNotification(
-          approvedBooking,
-          paymentLink
-        );
-
-      })
-      .catch((error)=>{
-
-        console.error(
-          "PayPal order creation failed:",
-          error
-        );
-
-      });
+    } else {
 
 
-  } else {
+      await sendBookingApprovedNotification(
+        approvedBooking,
+        paymentLink
+      );
 
-    void sendBookingApprovedNotification(
-      approvedBooking,
-      null
+    }
+
+
+  } catch(error) {
+
+
+    console.error(
+      "Booking approval notification failed:",
+      error
     );
 
+
   }
+
 
 
   return approvedBooking;

@@ -24,9 +24,7 @@ export async function sendAirportBookingApprovedNotification(
 
   let paymentMessage = "";
 
-
   if (booking.paymentOption === "CARD") {
-
 
     paymentMessage = `
 
@@ -73,9 +71,7 @@ export async function sendAirportBookingApprovedNotification(
 
   }
 
-
   else if (booking.paymentOption === "PAYPAL") {
-
 
     paymentMessage = `
 
@@ -123,9 +119,7 @@ export async function sendAirportBookingApprovedNotification(
 
   }
 
-
   else {
-
 
     paymentMessage = `
 
@@ -140,29 +134,29 @@ export async function sendAirportBookingApprovedNotification(
 
   }
 
-
-
   const html = `
 
   <h2>
     ✈️ NovaRide Airport Booking Approved
   </h2>
 
-
   <p>
     Hello ${booking.customerName},
   </p>
 
-
   <p>
-    Your airport booking has been approved.
+    Your airport booking has been approved. Please review the information below.
   </p>
 
+  <hr style="
+    border:none;
+    border-top:1px solid #e5e5e5;
+    margin:28px 0;
+  ">
 
   <h3>
-    Booking Details
+    📋 Booking Details
   </h3>
-
 
   <p>
     <strong>
@@ -170,7 +164,6 @@ export async function sendAirportBookingApprovedNotification(
     </strong>
     ${booking.bookingReference}
   </p>
-
 
   <p>
     <strong>
@@ -184,14 +177,12 @@ export async function sendAirportBookingApprovedNotification(
     ${booking.destinationAddress}
   </p>
 
-
   <p>
     <strong>
       Pickup Time:
     </strong>
     ${booking.pickupDateTime}
   </p>
-
 
   <p>
     <strong>
@@ -200,9 +191,77 @@ export async function sendAirportBookingApprovedNotification(
     $${booking.estimatedFare} CAD
   </p>
 
+  <hr style="
+    border:none;
+    border-top:1px solid #e5e5e5;
+    margin:28px 0;
+  ">
 
-  ${paymentMessage}
+  <div style="
+    background:#f8fbff;
+    border:1px solid #dbeafe;
+    border-left:5px solid #2563eb;
+    border-radius:8px;
+    padding:18px;
+  ">
 
+    <h3 style="margin-top:0;">
+      ✈️ Important Airport Pickup Instructions
+    </h3>
+
+    <p>
+      After arriving at
+      <strong>
+        Halifax Stanfield International Airport
+      </strong>,
+      please follow these steps:
+    </p>
+
+    <ol style="
+      margin:0;
+      padding-left:22px;
+      line-height:1.8;
+    ">
+      <li>
+        Go to the
+        <strong>
+          Ground Transportation Desk.
+        </strong>
+      </li>
+
+      <li>
+        The desk is located at the
+        <strong>
+          far right corner of the airport terminal.
+        </strong>
+      </li>
+
+      <li>
+        Tell the staff
+        <strong>
+          your name.
+        </strong>
+      </li>
+
+      <li>
+        They will contact NovaRide for you.
+      </li>
+
+      <li>
+        Our driver will meet you at the
+        <strong>
+          designated pickup area.
+        </strong>
+      </li>
+    </ol>
+
+    <p style="margin-bottom:0;">
+      <strong>
+        Please read these instructions before leaving the terminal.
+      </strong>
+    </p>
+
+  </div>
 
   <hr style="
     border:none;
@@ -210,42 +269,17 @@ export async function sendAirportBookingApprovedNotification(
     margin:28px 0;
   ">
 
-
   <h3>
-    ✈️ Airport Pickup Instructions
+    💳 Payment Information
   </h3>
 
+  ${paymentMessage}
 
-  <p>
-    After you arrive at
-    <strong>
-      Halifax Stanfield International Airport
-    </strong>,
-    please go to the
-    <strong>
-      Ground Transportation Desk
-    </strong>.
-  </p>
-
-
-  <p>
-    The desk is located at the
-    <strong>
-      far right corner of the airport terminal
-    </strong>.
-  </p>
-
-
-  <p>
-    Tell them your name. They will contact us, and we will meet you at the
-    <strong>
-      pre-arranged pickup area
-    </strong>.
-  </p>
-
-
-  <br/>
-
+  <hr style="
+    border:none;
+    border-top:1px solid #e5e5e5;
+    margin:28px 0;
+  ">
 
   <p>
     Thank you for choosing NovaRide.
@@ -253,17 +287,13 @@ export async function sendAirportBookingApprovedNotification(
 
   `;
 
-
-
   await sendEmail({
 
     to:
       booking.customerEmail,
 
-
     subject:
       "NovaRide Airport Booking Approved ✈️",
-
 
     html
 

@@ -57,13 +57,16 @@ export default function Booking() {
   }, []);
 
   // Get unique pickup addresses
-  const pickupOptions = [...new Set(routes.map(r => r.pickupAddress))];
+  const pickupOptions = [...new Set(routes.map(r => r.pickupAddress))].sort();
   
   // Get destinations based on selected pickup
-  const destinationOptions = routes
-    .filter(r => r.pickupAddress === pickupAddress)
-    .map(r => r.destinationAddress);
-
+const destinationOptions = [
+  ...new Set(
+    routes
+      .filter(r => r.pickupAddress === pickupAddress)
+      .map(r => r.destinationAddress)
+  )
+];
   // Filter pickup options based on search
   const filteredPickupOptions = pickupOptions.filter(address =>
     address.toLowerCase().includes(pickupSearch.toLowerCase())
@@ -81,6 +84,7 @@ export default function Booking() {
     setShowCustomRoute(false);
     setSelectedRoute(null);
     setDestinationSearch("");
+    setShowDestinationSuggestions(false);
   };
 
   const handleDestinationSelect = (address: string) => {
@@ -157,6 +161,9 @@ export default function Booking() {
                     setPickupAddress("");
                     setSelectedRoute(null);
                     setShowPickupSuggestions(true);
+                    setShowCustomRoute(false);
+                    setDestinationSearch("");
+                    setShowDestinationSuggestions(false);
                   }}
                   onFocus={() => setShowPickupSuggestions(true)}
                   placeholder="Search pickup location"

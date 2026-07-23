@@ -1,27 +1,12 @@
-import {
-  useForm
-} from "react-hook-form";
+import { useForm } from "react-hook-form";
 import CustomBookingCard from "../components/CustomBookingCard";
-import {
-  z
-} from "zod";
-import {
-  zodResolver
-} from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
 import api from "../api/axios";
-import {
-  useEffect,
-  useState
-} from "react";
-import {
-  getRouteFares
-} from "../api/routeFare";
-import type {
-  RouteFare
-} from "../types/routeFare";
-import {
-  useNavigate
-} from "react-router-dom";
+import { useEffect, useState } from "react";
+import { getRouteFares } from "../api/routeFare";
+import type { RouteFare } from "../types/routeFare";
+import { useNavigate } from "react-router-dom";
 
 const bookingSchema = z.object({
   customerName: z.string().min(2),
@@ -32,17 +17,8 @@ const bookingSchema = z.object({
   luggage: z.coerce.number().optional(),
   flightNumber: z.string().optional(),
   notes: z.string().optional(),
-  preferredVehicleType: z.enum([
-    "SEDAN",
-    "SUV",
-    "HIGHLANDER",
-    "VAN"
-  ]),
-  paymentOption: z.enum([
-    "PAY_IN_CAR",
-    "CARD",
-    "PAYPAL"
-  ])
+  preferredVehicleType: z.enum(["SEDAN", "SUV", "HIGHLANDER", "VAN"]),
+  paymentOption: z.enum(["PAY_IN_CAR", "CARD", "PAYPAL"])
 });
 
 type BookingForm = z.input<typeof bookingSchema>;
@@ -50,11 +26,7 @@ type BookingData = z.output<typeof bookingSchema>;
 
 export default function Booking() {
   const navigate = useNavigate();
-  const {
-    register,
-    handleSubmit,
-
-  } = useForm<BookingForm, any, BookingData>({
+  const { register, handleSubmit } = useForm<BookingForm, any, BookingData>({
     resolver: zodResolver(bookingSchema),
     defaultValues: {
       paymentOption: "PAY_IN_CAR",
@@ -67,7 +39,11 @@ export default function Booking() {
   const [pickupAddress, setPickupAddress] = useState<string>("");
   const [destinationAddress, setDestinationAddress] = useState<string>("");
   const [showCustomRoute, setShowCustomRoute] = useState<boolean>(false);
-  const [isLoading, setIsLoading] = useState<boolean>(false); // ← ADD THIS
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [pickupSearch, setPickupSearch] = useState<string>("");
+  const [destinationSearch, setDestinationSearch] = useState<string>("");
+  const [showPickupSuggestions, setShowPickupSuggestions] = useState<boolean>(false);
+  const [showDestinationSuggestions, setShowDestinationSuggestions] = useState<boolean>(false);
 
   useEffect(() => {
     async function loadRoutes() {
@@ -89,34 +65,38 @@ export default function Booking() {
     .filter(r => r.pickupAddress === pickupAddress)
     .map(r => r.destinationAddress);
 
-  // Handle pickup change
-  const handlePickupChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const value = e.target.value;
-    
-    if (value === "custom-route") {
-      setShowCustomRoute(true);
-      setPickupAddress("");
-      setDestinationAddress("");
-      setSelectedRoute(null);
-      return;
-    }
-    
+  // Filter pickup options based on search
+  const filteredPickupOptions = pickupOptions.filter(address =>
+    address.toLowerCase().includes(pickupSearch.toLowerCase())
+  );
+
+  // Filter destination options based on search
+  const filteredDestinationOptions = destinationOptions.filter(address =>
+    address.toLowerCase().includes(destinationSearch.toLowerCase())
+  );
+
+  const handlePickupSelect = (address: string) => {
+    setPickupAddress(address);
+    setPickupSearch(address);
+    setShowPickupSuggestions(false);
     setShowCustomRoute(false);
-    setPickupAddress(value);
-    setDestinationAddress("");
     setSelectedRoute(null);
+    setDestinationAddress("");
+    setDestinationSearch("");
   };
 
-  // Handle destination change
-  const handleDestinationChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const value = e.target.value;
-    setDestinationAddress(value);
-    
-    // Find matching route
+  const handleDestinationSelect = (address: string) => {
+    setDestinationAddress(address);
+    setDestinationSearch(address);
+    setShowDestinationSuggestions(false);
+
     const route = routes.find(
-      r => r.pickupAddress === pickupAddress && r.destinationAddress === value
+      (r) => r.pickupAddress === pickupAddress && r.destinationAddress === address
     );
-    setSelectedRoute(route || null);
+
+    if (route) {
+      setSelectedRoute(route);
+    }
   };
 
   const submit = async (data: BookingData) => {
@@ -125,7 +105,7 @@ export default function Booking() {
       return;
     }
 
-    setIsLoading(true); // ← START LOADING
+    setIsLoading(true);
 
     try {
       const response = await api.post("/bookings", {
@@ -137,7 +117,7 @@ export default function Booking() {
       console.error(error.response?.data || error);
       alert(error.response?.data?.message || "Booking failed");
     } finally {
-      setIsLoading(false); // ← STOP LOADING
+      setIsLoading(false);
     }
   };
 
@@ -167,46 +147,103 @@ export default function Booking() {
           </h2>
 
           <div className="grid md:grid-cols-2 gap-4">
-            {/* Pickup Dropdown */}
+            {/* Pickup Location */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1.5">
                 Pickup Location <span className="text-red-500">*</span>
               </label>
-              <select
-                value={pickupAddress}
-                onChange={handlePickupChange}
-                className="w-full px-4 py-3 rounded-lg border-2 border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all duration-200 bg-white"
-              >
-                <option value="">Select pickup location</option>
-                {pickupOptions.map((address) => (
-                  <option key={address} value={address}>
-                    📍 {address}
-                  </option>
-                ))}
-                <option value="custom-route" className="text-blue-600 font-medium border-t-2 border-gray-200 bg-blue-50">
-                  ✉️ Request Custom Route
-                </option>
-              </select>
+              <div className="relative">
+                <input
+                  value={pickupSearch}
+                  onChange={(e) => {
+                    setPickupSearch(e.target.value);
+                    setPickupAddress("");
+                    setSelectedRoute(null);
+                    setShowPickupSuggestions(true);
+                  }}
+                  onFocus={() => setShowPickupSuggestions(true)}
+                  placeholder="Search pickup location"
+                  className="w-full px-4 py-3 rounded-lg border-2 border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 bg-white"
+                />
+
+                {showPickupSuggestions && (
+                  <div className="absolute z-20 w-full mt-1 bg-white border rounded-lg shadow-lg max-h-60 overflow-y-auto">
+                    {filteredPickupOptions.length > 0 ? (
+                      filteredPickupOptions.map((address) => (
+                        <button
+                          type="button"
+                          key={address}
+                          onClick={() => handlePickupSelect(address)}
+                          className="w-full text-left px-4 py-3 hover:bg-blue-50 transition-colors"
+                        >
+                          📍 {address}
+                        </button>
+                      ))
+                    ) : (
+                      <div className="px-4 py-3 text-gray-500">No locations found</div>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPickupAddress("");
+                        setPickupSearch("");
+                        setShowCustomRoute(true);
+                        setShowPickupSuggestions(false);
+                        setShowDestinationSuggestions(false);
+                      }}
+                      className="w-full text-left px-4 py-3 text-blue-600 bg-blue-50 border-t hover:bg-blue-100 transition-colors"
+                    >
+                      ✉️ Request Custom Route
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
 
-            {/* Destination Dropdown */}
+            {/* Destination Location */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1.5">
                 Destination <span className="text-red-500">*</span>
               </label>
-              <select
-                value={destinationAddress}
-                onChange={handleDestinationChange}
-                disabled={!pickupAddress || showCustomRoute}
-                className="w-full px-4 py-3 rounded-lg border-2 border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all duration-200 bg-white disabled:bg-gray-100 disabled:cursor-not-allowed"
-              >
-                <option value="">Select destination</option>
-                {destinationOptions.map((address) => (
-                  <option key={address} value={address}>
-                    📍 {address}
-                  </option>
-                ))}
-              </select>
+              <div className="relative">
+                <input
+                  value={destinationSearch}
+                  disabled={!pickupAddress || showCustomRoute}
+                  onChange={(e) => {
+                    setDestinationSearch(e.target.value);
+                    setDestinationAddress("");
+                    setSelectedRoute(null);
+                    setShowDestinationSuggestions(true);
+                  }}
+                  onFocus={() => setShowDestinationSuggestions(true)}
+                  placeholder={
+                    pickupAddress
+                      ? "Search destination"
+                      : "Select pickup first"
+                  }
+                  className="w-full px-4 py-3 rounded-lg border-2 border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 bg-white disabled:bg-gray-100"
+                />
+
+                {showDestinationSuggestions && pickupAddress && (
+                  <div className="absolute z-20 w-full mt-1 bg-white border rounded-lg shadow-lg max-h-60 overflow-y-auto">
+                    {filteredDestinationOptions.length > 0 ? (
+                      filteredDestinationOptions.map((address) => (
+                        <button
+                          type="button"
+                          key={address}
+                          onClick={() => handleDestinationSelect(address)}
+                          className="w-full text-left px-4 py-3 hover:bg-blue-50 transition-colors"
+                        >
+                          📍 {address}
+                        </button>
+                      ))
+                    ) : (
+                      <div className="px-4 py-3 text-gray-500">No destinations found</div>
+                    )}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
 
@@ -234,7 +271,7 @@ export default function Booking() {
             </div>
           )}
 
-          {/* Custom Route Card - Shows when custom route is selected from dropdown */}
+          {/* Custom Route Card */}
           {showCustomRoute && (
             <div className="mt-4 animate-fade-in">
               <CustomBookingCard />
@@ -242,11 +279,9 @@ export default function Booking() {
           )}
         </div>
 
-        {/* Form - only show if NOT custom route */}
+        {/* Booking Form */}
         {!showCustomRoute && (
           <form onSubmit={handleSubmit(submit)} className="space-y-6">
-
-
             {/* Personal Information */}
             <div className="p-4 sm:p-6 bg-gradient-to-br from-gray-50 to-blue-50/30 rounded-xl border border-gray-100">
               <h3 className="text-base sm:text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
@@ -306,6 +341,7 @@ export default function Booking() {
                   </label>
                   <input
                     type="number"
+                    min="1"
                     className="w-full px-4 py-3 rounded-lg border-2 border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all duration-200"
                     placeholder="Number of passengers"
                     {...register("passengers")}
@@ -314,10 +350,11 @@ export default function Booking() {
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1.5">
-                    Luggage quantity
+                    Luggage
                   </label>
                   <input
                     type="number"
+                    min="0"
                     className="w-full px-4 py-3 rounded-lg border-2 border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all duration-200"
                     placeholder="Number of luggage"
                     {...register("luggage")}
@@ -345,6 +382,21 @@ export default function Booking() {
                     {...register("notes")}
                   />
                 </div>
+
+                <div className="md:col-span-2">
+                  <label className="block text-sm font-medium text-gray-700 mb-1.5">
+                    Preferred Vehicle Type
+                  </label>
+                  <select
+                    className="w-full px-4 py-3 rounded-lg border-2 border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all duration-200"
+                    {...register("preferredVehicleType")}
+                  >
+                    <option value="SEDAN">Sedan</option>
+                    <option value="SUV">SUV</option>
+                    <option value="HIGHLANDER">Highlander</option>
+                    <option value="VAN">Van</option>
+                  </select>
+                </div>
               </div>
             </div>
 
@@ -356,21 +408,16 @@ export default function Booking() {
               </h3>
               
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <label
-                  className={`
-                    relative group border-2 rounded-xl p-4 cursor-pointer
-                    transition-all duration-300 hover:shadow-lg hover:scale-[1.02]
-                    flex items-center gap-3
-                    border-gray-200 hover:border-gray-300 bg-white
-                  `}
-                >
+                <label className="relative group border-2 rounded-xl p-4 cursor-pointer transition-all duration-300 hover:shadow-lg hover:scale-[1.02] flex items-center gap-3 border-gray-200 hover:border-gray-300 bg-white">
                   <input
                     type="radio"
                     value="PAY_IN_CAR"
                     {...register("paymentOption")}
-                    className="absolute opacity-0"
+                    className="absolute opacity-0 peer"
                   />
-                  <div className="w-5 h-5 rounded-full border-2 border-gray-300 group-hover:border-gray-400 flex items-center justify-center flex-shrink-0 transition-all duration-300"></div>
+                  <div className="w-5 h-5 rounded-full border-2 border-gray-300 peer-checked:border-blue-500 peer-checked:bg-blue-500 flex items-center justify-center flex-shrink-0 transition-all duration-300">
+                    <div className="w-2 h-2 rounded-full bg-white opacity-0 peer-checked:opacity-100 transition-opacity"></div>
+                  </div>
                   <div>
                     <div className="text-xl">💵</div>
                     <div className="text-sm font-medium text-gray-700">Pay in Car</div>
@@ -378,21 +425,16 @@ export default function Booking() {
                   </div>
                 </label>
 
-                <label
-                  className={`
-                    relative group border-2 rounded-xl p-4 cursor-pointer
-                    transition-all duration-300 hover:shadow-lg hover:scale-[1.02]
-                    flex items-center gap-3
-                    border-gray-200 hover:border-gray-300 bg-white
-                  `}
-                >
+                <label className="relative group border-2 rounded-xl p-4 cursor-pointer transition-all duration-300 hover:shadow-lg hover:scale-[1.02] flex items-center gap-3 border-gray-200 hover:border-gray-300 bg-white">
                   <input
                     type="radio"
                     value="CARD"
                     {...register("paymentOption")}
-                    className="absolute opacity-0"
+                    className="absolute opacity-0 peer"
                   />
-                  <div className="w-5 h-5 rounded-full border-2 border-gray-300 group-hover:border-gray-400 flex items-center justify-center flex-shrink-0 transition-all duration-300"></div>
+                  <div className="w-5 h-5 rounded-full border-2 border-gray-300 peer-checked:border-blue-500 peer-checked:bg-blue-500 flex items-center justify-center flex-shrink-0 transition-all duration-300">
+                    <div className="w-2 h-2 rounded-full bg-white opacity-0 peer-checked:opacity-100 transition-opacity"></div>
+                  </div>
                   <div>
                     <div className="text-xl">💳</div>
                     <div className="text-sm font-medium text-gray-700">Card Payment</div>
@@ -400,21 +442,16 @@ export default function Booking() {
                   </div>
                 </label>
 
-                <label
-                  className={`
-                    relative group border-2 rounded-xl p-4 cursor-pointer
-                    transition-all duration-300 hover:shadow-lg hover:scale-[1.02]
-                    flex items-center gap-3
-                    border-gray-200 hover:border-gray-300 bg-white
-                  `}
-                >
+                <label className="relative group border-2 rounded-xl p-4 cursor-pointer transition-all duration-300 hover:shadow-lg hover:scale-[1.02] flex items-center gap-3 border-gray-200 hover:border-gray-300 bg-white">
                   <input
                     type="radio"
                     value="PAYPAL"
                     {...register("paymentOption")}
-                    className="absolute opacity-0"
+                    className="absolute opacity-0 peer"
                   />
-                  <div className="w-5 h-5 rounded-full border-2 border-gray-300 group-hover:border-gray-400 flex items-center justify-center flex-shrink-0 transition-all duration-300"></div>
+                  <div className="w-5 h-5 rounded-full border-2 border-gray-300 peer-checked:border-blue-500 peer-checked:bg-blue-500 flex items-center justify-center flex-shrink-0 transition-all duration-300">
+                    <div className="w-2 h-2 rounded-full bg-white opacity-0 peer-checked:opacity-100 transition-opacity"></div>
+                  </div>
                   <div>
                     <div className="text-xl">🅿️</div>
                     <div className="text-sm font-medium text-gray-700">PayPal</div>
@@ -424,52 +461,15 @@ export default function Booking() {
               </div>
             </div>
 
-            <style>{`
-              input[type="radio"]:checked + div {
-                border-color: #3b82f6;
-                background-color: #3b82f6;
-              }
-              
-              input[type="radio"]:checked + div::after {
-                content: '';
-                position: absolute;
-                top: 50%;
-                left: 50%;
-                transform: translate(-50%, -50%);
-                width: 8px;
-                height: 8px;
-                background-color: white;
-                border-radius: 50%;
-              }
-              
-              @keyframes fade-in {
-                from {
-                  opacity: 0;
-                  transform: translateY(-10px);
-                }
-                to {
-                  opacity: 1;
-                  transform: translateY(0);
-                }
-              }
-              
-              .animate-fade-in {
-                animation: fade-in 0.3s ease-out;
-              }
-            `}</style>
-
-            {/* Submit Button - Updated with loading state */}
+            {/* Submit Button */}
             <button
               type="submit"
               disabled={!selectedRoute || isLoading}
-              className={`
-                w-full px-8 py-4 rounded-xl text-white font-semibold text-lg
-                transition-all duration-300
-                ${selectedRoute && !isLoading
+              className={`w-full px-8 py-4 rounded-xl text-white font-semibold text-lg transition-all duration-300 ${
+                selectedRoute && !isLoading
                   ? "bg-gradient-to-r from-blue-600 to-indigo-600 hover:shadow-xl hover:shadow-blue-500/25 hover:scale-[1.02] active:scale-95" 
                   : "bg-gray-300 cursor-not-allowed"
-                }
-              `}
+              }`}
             >
               {isLoading ? (
                 <span className="flex items-center justify-center gap-2">
@@ -486,6 +486,16 @@ export default function Booking() {
           </form>
         )}
       </div>
+
+      <style>{`
+        @keyframes fade-in {
+          from { opacity: 0; transform: translateY(-10px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+          animation: fade-in 0.3s ease-out;
+        }
+      `}</style>
     </div>
   );
 }

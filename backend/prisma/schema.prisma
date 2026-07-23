@@ -265,4 +265,7 @@ model RouteFare {
   createdAt DateTime @default(now())
 
   updatedAt DateTime @updatedAt
+
+
+  @@unique([pickupAddress, destinationAddress])
 }

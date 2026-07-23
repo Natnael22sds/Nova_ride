@@ -1,5 +1,6 @@
 import bcrypt from "bcrypt";
 import prisma from "../src/prisma/client";
+import { AIRPORT, airportFares } from "./airportFares";
 
 
 async function main() {
@@ -184,6 +185,86 @@ async function main() {
   console.log(
     "Vehicle:",
     vehicle.plateNumber
+  );
+
+
+
+  // ==========================
+  // ROUTE FARES
+  // ==========================
+
+  for (const route of airportFares) {
+
+
+    // Airport -> Destination
+
+    await prisma.routeFare.upsert({
+
+      where: {
+        pickupAddress_destinationAddress: {
+          pickupAddress: AIRPORT,
+          destinationAddress: route.destination,
+        },
+      },
+
+      update: {
+
+        fare: route.fare,
+
+        active: true,
+
+      },
+
+      create: {
+
+        pickupAddress: AIRPORT,
+
+        destinationAddress: route.destination,
+
+        fare: route.fare,
+
+      },
+
+    });
+
+
+
+    // Destination -> Airport
+
+    await prisma.routeFare.upsert({
+
+      where: {
+        pickupAddress_destinationAddress: {
+          pickupAddress: route.destination,
+          destinationAddress: AIRPORT,
+        },
+      },
+
+      update: {
+
+        fare: route.fare,
+
+        active: true,
+
+      },
+
+      create: {
+
+        pickupAddress: route.destination,
+
+        destinationAddress: AIRPORT,
+
+        fare: route.fare,
+
+      },
+
+    });
+
+  }
+
+
+  console.log(
+    `Route fares seeded: ${airportFares.length * 2}`
   );
 
 

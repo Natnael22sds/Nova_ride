@@ -37,7 +37,6 @@ export default function Booking() {
   const [routes, setRoutes] = useState<RouteFare[]>([]);
   const [selectedRoute, setSelectedRoute] = useState<RouteFare | null>(null);
   const [pickupAddress, setPickupAddress] = useState<string>("");
-  const [destinationAddress, setDestinationAddress] = useState<string>("");
   const [showCustomRoute, setShowCustomRoute] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [pickupSearch, setPickupSearch] = useState<string>("");
@@ -81,12 +80,10 @@ export default function Booking() {
     setShowPickupSuggestions(false);
     setShowCustomRoute(false);
     setSelectedRoute(null);
-    setDestinationAddress("");
     setDestinationSearch("");
   };
 
   const handleDestinationSelect = (address: string) => {
-    setDestinationAddress(address);
     setDestinationSearch(address);
     setShowDestinationSuggestions(false);
 
@@ -185,13 +182,15 @@ export default function Booking() {
 
                     <button
                       type="button"
-                      onClick={() => {
-                        setPickupAddress("");
-                        setPickupSearch("");
-                        setShowCustomRoute(true);
-                        setShowPickupSuggestions(false);
-                        setShowDestinationSuggestions(false);
-                      }}
+                    onClick={() => {
+                      setPickupAddress("");
+                      setPickupSearch("");
+                      setSelectedRoute(null);
+                      setDestinationSearch("");
+                      setShowCustomRoute(true);
+                      setShowPickupSuggestions(false);
+                      setShowDestinationSuggestions(false);
+                    }}
                       className="w-full text-left px-4 py-3 text-blue-600 bg-blue-50 border-t hover:bg-blue-100 transition-colors"
                     >
                       ✉️ Request Custom Route
@@ -212,7 +211,6 @@ export default function Booking() {
                   disabled={!pickupAddress || showCustomRoute}
                   onChange={(e) => {
                     setDestinationSearch(e.target.value);
-                    setDestinationAddress("");
                     setSelectedRoute(null);
                     setShowDestinationSuggestions(true);
                   }}

@@ -64,21 +64,21 @@ export default function Hero() {
         </div>
 
         {/* Main Heading */}
-        <h1
-          className={`text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-bold leading-tight tracking-tight transition-all duration-700 delay-100 ${
-            isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
-          }`}
-        >
-          <span className="bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900 bg-clip-text text-transparent">
-            Reliable Airport Taxi
-          </span>
-          <br />
-          <span className="relative inline-block">
-            <span className="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 bg-clip-text text-transparent">
-              & Limo Service in Halifax
-            </span>
-          </span>
-        </h1>
+  <h1
+  className={`text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-bold leading-tight tracking-tight transition-all duration-700 delay-100 ${
+    isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
+  }`}
+>
+  <span className="bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900 bg-clip-text text-transparent">
+    Nova Ride Premium Taxi
+  </span>
+
+  <br />
+
+  <span className="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 bg-clip-text text-transparent">
+    and Limo Service in Halifax
+  </span>
+</h1>
 
         {/* Cars below heading - Visible on mobile */}
         <div className="flex justify-center items-center gap-6 sm:hidden mt-2">

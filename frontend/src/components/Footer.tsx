@@ -38,7 +38,10 @@ export default function Footer() {
             </Link>
             
             <p className="mt-4 text-sm text-gray-400 leading-relaxed max-w-xs">
-              Reliable taxi transportation across Nova Scotia. Book your ride with confidence.
+              <span className="font-medium text-gray-300">
+                Nova Ride Premium Taxi and Limo Service
+              </span>{" "}
+              provides reliable airport transfers, taxi, limousine, and long-distance transportation throughout Halifax and Nova Scotia. Book your ride with confidence 24/7.
             </p>
 
             {/* Social Links */}
@@ -133,7 +136,7 @@ export default function Footer() {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
                 </svg>
-                <span>Nova Scotia, Canada</span>
+                <span>Halifax, Nova Scotia, Canada</span>
               </li>
               <li className="flex items-start gap-3 text-gray-400 hover:text-white transition-colors duration-200">
                 <svg className="w-5 h-5 mt-0.5 flex-shrink-0 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -157,6 +160,13 @@ export default function Footer() {
           </div>
         </div>
 
+        <p className="sr-only">
+          Nova Ride Premium Taxi and Limo Service provides airport transportation,
+          taxi services, limousine services, corporate travel, and long-distance
+          transportation throughout Halifax, Dartmouth, Bedford, and Nova Scotia,
+          including Halifax Stanfield International Airport.
+        </p>
+
         {/* Divider */}
         <div className="relative my-8 sm:my-10">
           <div className="absolute inset-0 flex items-center">
@@ -172,7 +182,7 @@ export default function Footer() {
         {/* Bottom Section */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="text-sm text-gray-500">
-            © {currentYear} NovaRide. All rights reserved.
+            © {currentYear} Nova Ride Premium Taxi and Limo Service. All rights reserved.
           </p>
           
           <div className="flex items-center gap-6 text-xs">

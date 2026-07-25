@@ -23,6 +23,25 @@ export async function getDispatcherDashboard() {
 
     });
 
+    const approvedBookings =
+    await prisma.booking.findMany({
+
+      where: {
+        bookingStatus: "APPROVED"
+      },
+
+      include: {
+
+        payment: true
+
+      },
+
+      orderBy: {
+        createdAt: "desc"
+      }
+
+    });
+
 
 
 
@@ -290,6 +309,8 @@ export async function getDispatcherDashboard() {
 
 
     pendingBookings,
+    
+    approvedBookings,
 
 
     waitingPaymentBookings,

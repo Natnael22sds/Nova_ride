@@ -40,6 +40,8 @@ import {
 
 import{createPayPalOrderService}from "../payments/paypal.service";
 
+
+
 export async function getBookingByIdService(
   id:string
 ){
@@ -334,24 +336,33 @@ export async function approveBookingService(
   const approvedBooking =
     await prisma.booking.update({
 
-      where:{
+      where: {
         id: bookingId
       },
 
+      data: {
 
-      data:{
-
-        bookingStatus:"APPROVED",
+        bookingStatus: "APPROVED",
 
         approvedFare,
 
         approvedById,
 
-        approvedAt:new Date()
+        approvedAt: new Date()
 
       }
 
     });
+
+
+
+  const isAirportPickup =
+    approvedBooking.pickupAddress
+      ?.toLowerCase()
+      .includes("airport") ||
+    approvedBooking.pickupAddress
+      ?.toLowerCase()
+      .includes("halifax stanfield");
 
 
 
@@ -377,7 +388,6 @@ export async function approveBookingService(
     }
 
 
-
     else if (
       approvedBooking.paymentOption === "PAYPAL"
     ) {
@@ -391,22 +401,38 @@ export async function approveBookingService(
 
       paymentLink =
         order.links?.find(
-          (link:any)=>
+          (link: any) =>
             link.rel === "approve"
         )?.href ?? null;
+
 
     }
 
 
 
-    await sendBookingApprovedNotification(
-      approvedBooking,
-      paymentLink
-    );
+    if (isAirportPickup) {
+
+
+      await sendAirportBookingApprovedNotification(
+        approvedBooking,
+        paymentLink
+      );
+
+
+    } else {
+
+
+      await sendBookingApprovedNotification(
+        approvedBooking,
+        paymentLink
+      );
+
+
+    }
 
 
 
-  } catch(error) {
+  } catch (error) {
 
 
     console.error(

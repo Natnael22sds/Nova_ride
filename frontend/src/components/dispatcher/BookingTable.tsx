@@ -435,7 +435,7 @@ if (title === "Approved Bookings") {
                     </td>
                     <td className="px-3 sm:px-4 py-3">
                       <span className="text-sm font-semibold text-green-600 whitespace-nowrap">
-                        $${booking.approvedFare}
+                        ${booking.approvedFare}
                       </span>
                     </td>
                     <td className="px-3 sm:px-4 py-3">

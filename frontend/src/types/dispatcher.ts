@@ -53,6 +53,9 @@ export interface DispatcherBooking {
   estimatedFare:number;
   approvedFare: number;
 
+  //time
+  
+
 
 
   // Payment

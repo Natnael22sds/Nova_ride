@@ -31,21 +31,25 @@ export const createBookingSchema = z.object({
 
   pickupLatitude:
     z.number()
+    .nullable()
     .optional(),
 
 
   pickupLongitude:
     z.number()
+    .nullable()
     .optional(),
 
 
   destinationLatitude:
     z.number()
+    .nullable()
     .optional(),
 
 
   destinationLongitude:
     z.number()
+    .nullable()
     .optional(),
 
 
@@ -74,8 +78,6 @@ export const createBookingSchema = z.object({
 
 
 
-  // Customer preferred vehicle type
-
   preferredVehicleType:
     z.enum([
       "SEDAN",
@@ -92,6 +94,5 @@ export const createBookingSchema = z.object({
     "CARD",
     "PAYPAL"
   ])
-
 
 });

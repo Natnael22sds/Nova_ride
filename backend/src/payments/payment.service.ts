@@ -34,6 +34,8 @@ export async function createStripeCheckoutSessionService(
 
     });
 
+
+
   if (!booking) {
 
     throw new Error(
@@ -41,6 +43,8 @@ export async function createStripeCheckoutSessionService(
     );
 
   }
+
+
 
   if (
     booking.bookingStatus !== "APPROVED"
@@ -52,6 +56,8 @@ export async function createStripeCheckoutSessionService(
 
   }
 
+
+
   if (
     booking.paymentOption !== "CARD"
   ) {
@@ -61,6 +67,8 @@ export async function createStripeCheckoutSessionService(
     );
 
   }
+
+
 
   if (
     booking.paymentStatus === "PAID"
@@ -72,15 +80,20 @@ export async function createStripeCheckoutSessionService(
 
   }
 
+
+
+  // Dispatcher approved fare check
   if (
-    booking.estimatedFare === null
+    booking.approvedFare === null
   ) {
 
     throw new Error(
-      "Booking fare has not been set."
+      "Booking fare has not been approved yet."
     );
 
   }
+
+
 
   const existingPayment =
     await prisma.payment.findUnique({
@@ -90,6 +103,8 @@ export async function createStripeCheckoutSessionService(
       }
 
     });
+
+
 
   if (!existingPayment) {
 
@@ -102,7 +117,7 @@ export async function createStripeCheckoutSessionService(
         provider: "STRIPE",
 
         amount:
-          booking.estimatedFare,
+          booking.approvedFare,
 
         currency: "CAD",
 
@@ -114,12 +129,17 @@ export async function createStripeCheckoutSessionService(
 
   }
 
+
+
+
   const session =
     await stripe.checkout.sessions.create({
 
       payment_method_types: [
         "card"
       ],
+
+
 
       line_items: [
 
@@ -128,6 +148,8 @@ export async function createStripeCheckoutSessionService(
           price_data: {
 
             currency: "cad",
+
+
 
             product_data: {
 
@@ -139,12 +161,16 @@ export async function createStripeCheckoutSessionService(
 
             },
 
+
+
             unit_amount:
               Math.round(
-                booking.estimatedFare * 100
+                booking.approvedFare * 100
               )
 
           },
+
+
 
           quantity: 1
 
@@ -152,13 +178,21 @@ export async function createStripeCheckoutSessionService(
 
       ],
 
+
+
       mode: "payment",
 
-  success_url:
-    `${process.env.FRONTEND_URL}/PaymentSuccessStripe`,
 
-  cancel_url:
-    `${process.env.FRONTEND_URL}/payment-cancel`,
+
+      success_url:
+        `${process.env.FRONTEND_URL}/PaymentSuccessStripe`,
+
+
+
+      cancel_url:
+        `${process.env.FRONTEND_URL}/payment-cancel`,
+
+
 
       metadata: {
 
@@ -171,6 +205,8 @@ export async function createStripeCheckoutSessionService(
       }
 
     });
+
+
 
   return {
 

@@ -304,7 +304,8 @@ export async function getBookingService(
 
 export async function approveBookingService(
   bookingId: string,
-  approvedById: string 
+  approvedById: string,
+  approvedFare: number
 ) {
 
   const booking = await prisma.booking.findUnique({
@@ -324,22 +325,37 @@ export async function approveBookingService(
   }
 
 
-  const approvedBooking = await approveBooking(
-    bookingId,
-    approvedById
-  );
+  if (approvedFare <= 0) {
+    throw new Error("Approved fare must be greater than zero");
+  }
+
+
+
+  const approvedBooking =
+    await prisma.booking.update({
+
+      where:{
+        id: bookingId
+      },
+
+
+      data:{
+
+        bookingStatus:"APPROVED",
+
+        approvedFare,
+
+        approvedById,
+
+        approvedAt:new Date()
+
+      }
+
+    });
+
 
 
   let paymentLink: string | null = null;
-
-
-  const isAirportPickup =
-    approvedBooking.pickupAddress
-      ?.toLowerCase()
-      .includes("airport") ||
-    approvedBooking.pickupAddress
-      ?.toLowerCase()
-      .includes("halifax stanfield");
 
 
 
@@ -355,11 +371,16 @@ export async function approveBookingService(
         );
 
 
-      paymentLink =
-        payment.paymentUrl;
+      paymentLink = payment.paymentUrl;
 
 
-    } else if (approvedBooking.paymentOption === "PAYPAL") {
+    }
+
+
+
+    else if (
+      approvedBooking.paymentOption === "PAYPAL"
+    ) {
 
 
       const order =
@@ -370,7 +391,7 @@ export async function approveBookingService(
 
       paymentLink =
         order.links?.find(
-          (link:any) =>
+          (link:any)=>
             link.rel === "approve"
         )?.href ?? null;
 
@@ -378,24 +399,11 @@ export async function approveBookingService(
 
 
 
-    if (isAirportPickup) {
+    await sendBookingApprovedNotification(
+      approvedBooking,
+      paymentLink
+    );
 
-
-      await sendAirportBookingApprovedNotification(
-        approvedBooking,
-        paymentLink
-      );
-
-
-    } else {
-
-
-      await sendBookingApprovedNotification(
-        approvedBooking,
-        paymentLink
-      );
-
-    }
 
 
   } catch(error) {
@@ -435,7 +443,18 @@ export interface BookingInput {
   customerPhone: string;
 
 
-  routeFareId: string;
+  pickupAddress: string;
+
+  destinationAddress: string;
+
+
+  pickupLatitude?: number;
+
+  pickupLongitude?: number;
+
+  destinationLatitude?: number;
+
+  destinationLongitude?: number;
 
 
   pickupDateTime: string;
@@ -451,6 +470,8 @@ export interface BookingInput {
 
 
   notes?: string;
+
+
   preferredVehicleType?:
   | "SEDAN"
   | "SUV"
@@ -471,94 +492,79 @@ export async function createBookingService(
     generateBookingReference();
 
 
-
-  const routeFare =
-    await prisma.routeFare.findUnique({
-
-      where:{
-        id:data.routeFareId
-      }
-
-    });
-
-
-
-  if(!routeFare){
-
-    throw new Error(
-      "Selected route is not available. Please contact NovaRide dispatcher."
-    );
-
-  }
-
-
-
-  if(!routeFare.active){
-
-    throw new Error(
-      "This route is currently unavailable."
-    );
-
-  }
-
-
-
-
   const booking =
     await createBookingRepository({
 
       bookingReference,
 
+
       customerName:
         data.customerName,
+
 
       customerEmail:
         data.customerEmail,
 
+
       customerPhone:
         data.customerPhone,
 
+
       pickupAddress:
-        routeFare.pickupAddress,
+        data.pickupAddress,
+
 
       destinationAddress:
-        routeFare.destinationAddress,
+        data.destinationAddress,
+
+
+      pickupLatitude:
+        data.pickupLatitude,
+
+
+      pickupLongitude:
+        data.pickupLongitude,
+
+
+      destinationLatitude:
+        data.destinationLatitude,
+
+
+      destinationLongitude:
+        data.destinationLongitude,
+
 
       pickupDateTime:
         new Date(data.pickupDateTime),
 
+
       passengers:
         data.passengers,
+
 
       luggage:
         data.luggage,
 
+
       flightNumber:
         data.flightNumber,
+
 
       notes:
         data.notes,
 
+
       paymentOption:
         data.paymentOption,
+
 
       preferredVehicleType:
         data.preferredVehicleType,
 
-      routeFare:{
-        connect:{
-          id:routeFare.id
-        }
-      },
-
-      baseFare:
-        routeFare.fare,
-
-      estimatedFare:
-        routeFare.fare,
 
       paymentStatus:
         "PENDING",
+
 
       bookingStatus:
         "PENDING"
@@ -566,8 +572,6 @@ export async function createBookingService(
     });
 
 
-
-  // Send emails in the background (non-blocking)
 
   void sendBookingCreatedNotification(
     booking
@@ -592,7 +596,6 @@ export async function createBookingService(
     );
 
   });
-
 
 
   return booking;

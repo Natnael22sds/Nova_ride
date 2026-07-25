@@ -3,12 +3,16 @@ import api from "./axios";
 
 
 export async function approveBooking(
-  bookingId: string
+  bookingId: string,
+  approvedFare: number
 ) {
 
   const response =
     await api.patch(
-      `/bookings/${bookingId}/approve`
+      `/bookings/${bookingId}/approve`,
+      {
+        approvedFare
+      }
     );
 
   return response.data;

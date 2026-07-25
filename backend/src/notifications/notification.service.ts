@@ -35,7 +35,7 @@ export async function sendAirportBookingApprovedNotification(
       <p>
         Amount:
         <strong>
-          $${booking.estimatedFare} CAD
+          $${booking.approvedFare} CAD
         </strong>
       </p>
 
@@ -82,7 +82,7 @@ export async function sendAirportBookingApprovedNotification(
       <p>
         Amount:
         <strong>
-          $${booking.estimatedFare} CAD
+          $${booking.approvedFare} CAD
         </strong>
       </p>
 
@@ -188,7 +188,7 @@ export async function sendAirportBookingApprovedNotification(
     <strong>
       Fare:
     </strong>
-    $${booking.estimatedFare} CAD
+    $${booking.approvedFare} CAD
   </p>
 
   <hr style="
@@ -222,6 +222,7 @@ export async function sendAirportBookingApprovedNotification(
       padding-left:22px;
       line-height:1.8;
     ">
+
       <li>
         Go to the
         <strong>
@@ -253,6 +254,7 @@ export async function sendAirportBookingApprovedNotification(
           designated pickup area.
         </strong>
       </li>
+
     </ol>
 
     <p style="margin-bottom:0;">
@@ -286,6 +288,7 @@ export async function sendAirportBookingApprovedNotification(
   </p>
 
   `;
+
 
   await sendEmail({
 
@@ -469,6 +472,7 @@ export async function sendBookingApprovedNotification(
 
   let paymentMessage = "";
 
+
   if (booking.paymentOption === "CARD") {
 
     paymentMessage = `
@@ -480,7 +484,7 @@ export async function sendBookingApprovedNotification(
       <p>
         Amount:
         <strong>
-          $${booking.estimatedFare} CAD
+          $${booking.approvedFare} CAD
         </strong>
       </p>
 
@@ -488,22 +492,22 @@ export async function sendBookingApprovedNotification(
         paymentLink
           ? `
             <p>
-  <a
-    href="${paymentLink}"
-    style="
-      background:linear-gradient(135deg, #009cde 0%, #003087 100%);
-      color:#ffffff;
-      padding:12px 20px;
-      border-radius:8px;
-      text-decoration:none;
-      display:inline-block;
-      font-weight:600;
-      box-shadow:0 4px 10px rgba(0, 48, 135, 0.25);
-    "
-  >
-    💳 Pay with Card
-  </a>
-</p>
+              <a
+                href="${paymentLink}"
+                style="
+                  background:linear-gradient(135deg, #009cde 0%, #003087 100%);
+                  color:#ffffff;
+                  padding:12px 20px;
+                  border-radius:8px;
+                  text-decoration:none;
+                  display:inline-block;
+                  font-weight:600;
+                  box-shadow:0 4px 10px rgba(0, 48, 135, 0.25);
+                "
+              >
+                💳 Pay with Card
+              </a>
+            </p>
           `
           : `
             <p>
@@ -516,6 +520,7 @@ export async function sendBookingApprovedNotification(
 
   }
 
+
   else if (booking.paymentOption === "PAYPAL") {
 
     paymentMessage = `
@@ -527,31 +532,31 @@ export async function sendBookingApprovedNotification(
       <p>
         Amount:
         <strong>
-          $${booking.estimatedFare} CAD
+          $${booking.approvedFare} CAD
         </strong>
       </p>
 
       ${
         paymentLink
           ? `
-         <p>
-  <a
-    href="${paymentLink}"
-    style="
-      background:linear-gradient(135deg, #009cde 0%, #003087 100%);
-      color:#ffffff;
-      padding:12px 20px;
-      border-radius:8px;
-      text-decoration:none;
-      display:inline-block;
-      font-weight:600;
-      font-family:Arial, sans-serif;
-      box-shadow:0 4px 10px rgba(0, 48, 135, 0.25);
-    "
-  >
-    🅿️ Pay with PayPal
-  </a>
-</p>
+            <p>
+              <a
+                href="${paymentLink}"
+                style="
+                  background:linear-gradient(135deg, #009cde 0%, #003087 100%);
+                  color:#ffffff;
+                  padding:12px 20px;
+                  border-radius:8px;
+                  text-decoration:none;
+                  display:inline-block;
+                  font-weight:600;
+                  font-family:Arial, sans-serif;
+                  box-shadow:0 4px 10px rgba(0, 48, 135, 0.25);
+                "
+              >
+                🅿️ Pay with PayPal
+              </a>
+            </p>
           `
           : `
             <p>
@@ -563,6 +568,7 @@ export async function sendBookingApprovedNotification(
     `;
 
   }
+
 
   else {
 
@@ -579,6 +585,8 @@ export async function sendBookingApprovedNotification(
 
   }
 
+
+
   const html = `
 
   <h2>
@@ -593,9 +601,11 @@ export async function sendBookingApprovedNotification(
     Your booking has been approved.
   </p>
 
+
   <h3>
     Booking Details
   </h3>
+
 
   <p>
     <strong>
@@ -603,6 +613,7 @@ export async function sendBookingApprovedNotification(
     </strong>
     ${booking.bookingReference}
   </p>
+
 
   <p>
     <strong>
@@ -616,6 +627,7 @@ export async function sendBookingApprovedNotification(
     ${booking.destinationAddress}
   </p>
 
+
   <p>
     <strong>
       Pickup Time:
@@ -623,22 +635,28 @@ export async function sendBookingApprovedNotification(
     ${booking.pickupDateTime}
   </p>
 
+
   <p>
     <strong>
-      Fare:
+      Approved Fare:
     </strong>
-    $${booking.estimatedFare} CAD
+    $${booking.approvedFare} CAD
   </p>
+
 
   ${paymentMessage}
 
+
   <br/>
+
 
   <p>
     Thank you for choosing NovaRide.
   </p>
 
   `;
+
+
 
   await sendEmail({
 

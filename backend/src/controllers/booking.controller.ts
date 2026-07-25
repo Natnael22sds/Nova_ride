@@ -287,11 +287,24 @@ export async function approveBookingController(
   try {
 
 
-    if(!req.user){
+    if (!req.user) {
 
       return errorResponse(
         res,
         "Unauthorized"
+      );
+
+    }
+
+
+    const { approvedFare } = req.body;
+
+
+    if (approvedFare === undefined || approvedFare === null) {
+
+      return errorResponse(
+        res,
+        "Approved fare is required"
       );
 
     }
@@ -303,7 +316,9 @@ export async function approveBookingController(
 
         String(req.params.id),
 
-        req.user.userId
+        req.user.userId,
+
+        Number(approvedFare)
 
       );
 
@@ -317,7 +332,7 @@ export async function approveBookingController(
 
 
 
-  } catch (error:any) {
+  } catch (error: any) {
 
 
     return errorResponse(

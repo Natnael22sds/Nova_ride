@@ -27,11 +27,11 @@ export async function getDispatcherDashboard() {
 
 
 
-  const approvedBookings =
+  const waitingPaymentBookings =
     await prisma.booking.findMany({
 
       where: {
-        bookingStatus: "APPROVED"
+        bookingStatus: "WAITING_PAYMENT"
       },
 
       include: {
@@ -92,6 +92,7 @@ export async function getDispatcherDashboard() {
 
 
 
+
   const availableDrivers =
     await prisma.driver.findMany({
 
@@ -119,6 +120,7 @@ export async function getDispatcherDashboard() {
 
 
 
+
   const availableVehicles =
     await prisma.vehicle.findMany({
 
@@ -132,6 +134,7 @@ export async function getDispatcherDashboard() {
       }
 
     });
+
 
 
 
@@ -153,6 +156,7 @@ export async function getDispatcherDashboard() {
 
 
 
+
   const availableDriversCount =
     await prisma.driver.count({
 
@@ -161,6 +165,7 @@ export async function getDispatcherDashboard() {
       }
 
     });
+
 
 
 
@@ -183,6 +188,7 @@ export async function getDispatcherDashboard() {
 
 
 
+
   const availableVehiclesCount =
     await prisma.vehicle.count({
 
@@ -198,6 +204,7 @@ export async function getDispatcherDashboard() {
 
 
 
+
   const pendingBookingsCount =
     await prisma.booking.count({
 
@@ -206,6 +213,23 @@ export async function getDispatcherDashboard() {
       }
 
     });
+
+
+
+
+
+
+
+
+  const waitingPaymentBookingsCount =
+    await prisma.booking.count({
+
+      where: {
+        bookingStatus: "WAITING_PAYMENT"
+      }
+
+    });
+
 
 
 
@@ -229,6 +253,7 @@ export async function getDispatcherDashboard() {
 
 
 
+
   return {
 
 
@@ -237,6 +262,10 @@ export async function getDispatcherDashboard() {
 
       pendingBookings:
         pendingBookingsCount,
+
+
+      waitingPaymentBookings:
+        waitingPaymentBookingsCount,
 
 
       completedTrips,
@@ -263,7 +292,7 @@ export async function getDispatcherDashboard() {
     pendingBookings,
 
 
-    approvedBookings,
+    waitingPaymentBookings,
 
 
     assignedTrips,

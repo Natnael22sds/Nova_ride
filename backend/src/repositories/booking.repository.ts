@@ -86,9 +86,9 @@ export async function findPendingBookings(){
 
 
 export async function approveBooking(
-  bookingId:string,
-  approvedById:string
-){
+  bookingId: string,
+  approvedById: string
+) {
 
   return prisma.booking.update({
 
@@ -103,12 +103,6 @@ export async function approveBooking(
       approvedById,
 
       approvedAt:new Date()
-
-    },
-
-    include:{
-
-      routeFare:true
 
     }
 

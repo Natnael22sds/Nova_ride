@@ -27,20 +27,42 @@ export default function BookingTable({
   vehicles = [],
   reload
 }: Props) {
+  const [approveBookingData, setApproveBookingData] = useState<DispatcherBooking | null>(null);
+  const [approvedFare, setApprovedFare] = useState("");
   const { showSuccess, showError } = useNotification();
   const [selectedBooking, setSelectedBooking] = useState<DispatcherBooking | null>(null);
   const [refundBooking, setRefundBooking] = useState<DispatcherBooking | null>(null);
 
-  async function handleApprove(bookingId: string) {
-    try {
-      await approveBooking(bookingId);
-      showSuccess("Booking approved successfully");
-      reload();
-    } catch (error: any) {
-      console.error(error);
-      showError(error.response?.data?.message || "Approval failed");
-    }
+async function handleApprove() {
+  if (!approveBookingData) return;
+
+  const fare = Number(approvedFare);
+
+  if (!fare || fare <= 0) {
+    showError("Please enter a valid approved fare");
+    return;
   }
+
+  try {
+    await approveBooking(
+      approveBookingData.id,
+      fare
+    );
+
+    showSuccess("Booking approved successfully");
+
+    setApproveBookingData(null);
+    setApprovedFare("");
+
+    reload();
+
+  } catch (error: any) {
+    console.error(error);
+    showError(
+      error.response?.data?.message || "Approval failed"
+    );
+  }
+}
 
   async function updateTripStatus(
     action: Function,
@@ -139,7 +161,10 @@ export default function BookingTable({
       return (
         <div className="flex flex-wrap gap-1.5">
           <button
-            onClick={() => handleApprove(booking.id)}
+            onClick={() => {
+              setApproveBookingData(booking);
+              setApprovedFare("");
+            }}
             className="group relative px-3 py-1.5 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-lg text-xs font-medium shadow-sm shadow-green-500/20 hover:shadow-md hover:shadow-green-500/30 hover:scale-[1.02] active:scale-95 transition-all duration-200 whitespace-nowrap overflow-hidden"
           >
             <span className="relative z-10 flex items-center gap-1">
@@ -437,6 +462,71 @@ if (title === "Approved Bookings") {
           </div>
         </div>
       )}
+      {approveBookingData && (
+  <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+
+    <div className="bg-white rounded-xl p-6 w-full max-w-sm shadow-xl">
+
+      <h3 className="text-lg font-bold text-gray-900 mb-4">
+        Approve Booking
+      </h3>
+
+      <p className="text-sm text-gray-600 mb-2">
+        Customer:
+        <strong>
+          {" "}
+          {approveBookingData.customerName}
+        </strong>
+      </p>
+
+      <p className="text-sm text-gray-600 mb-4">
+        Estimated Fare:
+        <strong>
+          {" "}
+          ${approveBookingData.estimatedFare}
+        </strong>
+      </p>
+
+
+      <label className="block text-sm font-medium mb-2">
+        Approved Fare
+      </label>
+
+      <input
+        type="number"
+        value={approvedFare}
+        onChange={(e) => setApprovedFare(e.target.value)}
+        className="w-full border rounded-lg px-3 py-2 mb-4"
+        placeholder="Enter final fare"
+      />
+
+
+      <div className="flex justify-end gap-2">
+
+        <button
+          onClick={() => {
+            setApproveBookingData(null);
+            setApprovedFare("");
+          }}
+          className="px-4 py-2 rounded-lg bg-gray-200"
+        >
+          Cancel
+        </button>
+
+
+        <button
+          onClick={handleApprove}
+          className="px-4 py-2 rounded-lg bg-green-600 text-white"
+        >
+          Approve
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+)}
 
       {selectedBooking && (
         <AssignBookingModal

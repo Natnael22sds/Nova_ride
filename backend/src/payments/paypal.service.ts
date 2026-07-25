@@ -33,6 +33,8 @@ export async function createPayPalOrderService(
 
     });
 
+
+
   if (!booking) {
 
     throw new Error(
@@ -40,6 +42,8 @@ export async function createPayPalOrderService(
     );
 
   }
+
+
 
   if (
     booking.bookingStatus !== "APPROVED"
@@ -51,6 +55,8 @@ export async function createPayPalOrderService(
 
   }
 
+
+
   if (
     booking.paymentOption !== "PAYPAL"
   ) {
@@ -60,6 +66,8 @@ export async function createPayPalOrderService(
     );
 
   }
+
+
 
   if (
     booking.paymentStatus === "PAID"
@@ -71,15 +79,20 @@ export async function createPayPalOrderService(
 
   }
 
+
+
+  // Dispatcher approved fare check
   if (
-    booking.estimatedFare === null
+    booking.approvedFare === null
   ) {
 
     throw new Error(
-      "Booking fare has not been set."
+      "Booking fare has not been approved yet."
     );
 
   }
+
+
 
   const existingPayment =
     await prisma.payment.findUnique({
@@ -89,6 +102,8 @@ export async function createPayPalOrderService(
       }
 
     });
+
+
 
   if (!existingPayment) {
 
@@ -101,7 +116,7 @@ export async function createPayPalOrderService(
         provider: "PAYPAL",
 
         amount:
-          booking.estimatedFare,
+          booking.approvedFare,
 
         currency: "CAD",
 
@@ -113,16 +128,24 @@ export async function createPayPalOrderService(
 
   }
 
+
+
   const request =
     new paypal.orders.OrdersCreateRequest();
+
+
 
   request.prefer(
     "return=representation"
   );
 
+
+
   request.requestBody({
 
     intent: "CAPTURE",
+
+
 
     purchase_units: [
 
@@ -131,18 +154,23 @@ export async function createPayPalOrderService(
         reference_id:
           booking.bookingReference,
 
+
         custom_id:
           booking.id,
 
+
         description:
           `NovaRide Booking ${booking.bookingReference}`,
+
+
 
         amount: {
 
           currency_code: "CAD",
 
+
           value:
-            booking.estimatedFare.toFixed(2)
+            booking.approvedFare.toFixed(2)
 
         }
 
@@ -150,34 +178,47 @@ export async function createPayPalOrderService(
 
     ],
 
+
+
     application_context: {
 
       brand_name:
         "NovaRide",
 
+
       landing_page:
         "LOGIN",
+
 
       user_action:
         "PAY_NOW",
 
+
       shipping_preference:
         "NO_SHIPPING",
 
-return_url:
-  `${process.env.FRONTEND_URL}/payment-success`,
 
-cancel_url:
-  `${process.env.FRONTEND_URL}/payment-cancel`
+
+      return_url:
+        `${process.env.FRONTEND_URL}/payment-success`,
+
+
+
+      cancel_url:
+        `${process.env.FRONTEND_URL}/payment-cancel`
 
     }
 
   });
 
+
+
   const order =
     await paypalClient.execute(
       request
     );
+
+
 
   return order.result;
 

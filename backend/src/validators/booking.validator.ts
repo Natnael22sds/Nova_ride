@@ -19,8 +19,34 @@ export const createBookingSchema = z.object({
     .min(8, "Phone number is required"),
 
 
-  routeFareId:
-    z.string().uuid(),
+  pickupAddress: z
+    .string()
+    .min(5, "Pickup address is required"),
+
+
+  destinationAddress: z
+    .string()
+    .min(5, "Destination address is required"),
+
+
+  pickupLatitude:
+    z.number()
+    .optional(),
+
+
+  pickupLongitude:
+    z.number()
+    .optional(),
+
+
+  destinationLatitude:
+    z.number()
+    .optional(),
+
+
+  destinationLongitude:
+    z.number()
+    .optional(),
 
 
   pickupDateTime: z
@@ -44,11 +70,6 @@ export const createBookingSchema = z.object({
 
   notes: z
     .string()
-    .optional(),
-
-
-  estimatedFare: z
-    .number()
     .optional(),
 
 

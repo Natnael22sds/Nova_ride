@@ -140,9 +140,15 @@ model Booking {
   customerName  String
   customerEmail String
   customerPhone String
+  approvedFare Float?
 
   pickupAddress      String
   destinationAddress String
+  pickupLatitude     Float?
+  pickupLongitude    Float?
+
+  destinationLatitude  Float?
+  destinationLongitude Float?
 
   pickupDateTime DateTime
 
@@ -152,20 +158,14 @@ model Booking {
   flightNumber String?
   notes        String?
 
-
   // Customer vehicle preference
 
   preferredVehicleType VehicleType?
-
-
 
   isAirportPickup Boolean @default(false)
 
   estimatedDistance Float?
   estimatedDuration Float?
-
-  routeFareId String?
-  routeFare   RouteFare? @relation(fields: [routeFareId], references: [id])
 
   baseFare     Float?
   distanceFare Float?
@@ -178,7 +178,6 @@ model Booking {
 
   bookingStatus BookingStatus @default(PENDING)
 
-
   // Assignment information
 
   driverId String?
@@ -186,7 +185,6 @@ model Booking {
 
   vehicleId String?
   vehicle   Vehicle? @relation(fields: [vehicleId], references: [id])
-
 
   // Dispatcher approval
 
@@ -196,7 +194,6 @@ model Booking {
 
   approvedAt DateTime?
 
-
   // Trip lifecycle
 
   pickedUpAt DateTime?
@@ -205,19 +202,17 @@ model Booking {
 
   cancelledAt DateTime?
 
-
   // Driver email completion link
 
   completeToken String? @unique
 
-
   payment Payment?
-
 
   createdAt DateTime @default(now())
 
   updatedAt DateTime @updatedAt
 }
+
 model Payment {
   id String @id @default(uuid())
 
@@ -260,12 +255,9 @@ model RouteFare {
 
   active Boolean @default(true)
 
-  bookings Booking[]
-
   createdAt DateTime @default(now())
 
   updatedAt DateTime @updatedAt
-
 
   @@unique([pickupAddress, destinationAddress])
 }

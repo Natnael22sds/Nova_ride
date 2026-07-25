@@ -62,9 +62,6 @@ export async function findPendingBookings(){
     },
 
     include: {
-
-      routeFare: true,
-
       payment: true,
 
       driver: true,
@@ -122,8 +119,6 @@ export async function findBookingById(
     },
 
     include: {
-
-      routeFare: true,
 
       driver: true,
 
@@ -246,8 +241,6 @@ export async function createBooking(
     data,
 
     include: {
-
-      routeFare: true,
 
       payment: true,
 

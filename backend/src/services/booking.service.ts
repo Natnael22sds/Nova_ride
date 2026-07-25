@@ -518,22 +518,6 @@ export async function createBookingService(
         data.destinationAddress,
 
 
-      pickupLatitude:
-        data.pickupLatitude,
-
-
-      pickupLongitude:
-        data.pickupLongitude,
-
-
-      destinationLatitude:
-        data.destinationLatitude,
-
-
-      destinationLongitude:
-        data.destinationLongitude,
-
-
       pickupDateTime:
         new Date(data.pickupDateTime),
 

@@ -385,7 +385,7 @@ if (title === "Approved Bookings") {
                     Route
                   </th>
                   <th className="px-3 sm:px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">
-                    Fare
+                    approvedFare
                   </th>
                   <th className="px-3 sm:px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">
                     Passengers
@@ -432,7 +432,7 @@ if (title === "Approved Bookings") {
                     </td>
                     <td className="px-3 sm:px-4 py-3">
                       <span className="text-sm font-semibold text-green-600 whitespace-nowrap">
-                        ${booking.estimatedFare}
+                        $${booking.approvedFare}
                       </span>
                     </td>
                     <td className="px-3 sm:px-4 py-3">

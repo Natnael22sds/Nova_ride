@@ -51,6 +51,7 @@ export interface DispatcherBooking {
   // Fare
 
   estimatedFare:number;
+  approvedFare: number;
 
 
 

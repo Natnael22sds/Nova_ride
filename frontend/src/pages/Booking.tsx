@@ -55,10 +55,6 @@ export default function Booking() {
 
       const payload = {
         ...data,
-        pickupLatitude: null,
-        pickupLongitude: null,
-        destinationLatitude: null,
-        destinationLongitude: null,
         pickupPlaceId: null,
         destinationPlaceId: null,
       };

@@ -281,21 +281,6 @@ export default function Booking() {
                 />
               </div>
 
-              {/* Vehicle */}
-              <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Preferred Vehicle
-                </label>
-                <select
-                  className="w-full px-4 py-3 rounded-lg border-2 border-gray-200 focus:border-blue-500 focus:outline-none transition"
-                  {...register("preferredVehicleType")}
-                >
-                  <option value="SEDAN">Sedan</option>
-                  <option value="SUV">SUV</option>
-                  <option value="HIGHLANDER">Highlander</option>
-                  <option value="VAN">Van</option>
-                </select>
-              </div>
             </div>
           </div>
 

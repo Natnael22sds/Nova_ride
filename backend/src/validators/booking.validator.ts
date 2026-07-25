@@ -29,30 +29,6 @@ export const createBookingSchema = z.object({
     .min(5, "Destination address is required"),
 
 
-  pickupLatitude:
-    z.number()
-    .nullable()
-    .optional(),
-
-
-  pickupLongitude:
-    z.number()
-    .nullable()
-    .optional(),
-
-
-  destinationLatitude:
-    z.number()
-    .nullable()
-    .optional(),
-
-
-  destinationLongitude:
-    z.number()
-    .nullable()
-    .optional(),
-
-
   pickupDateTime: z
     .string(),
 

@@ -144,11 +144,6 @@ model Booking {
 
   pickupAddress      String
   destinationAddress String
-  pickupLatitude     Float?
-  pickupLongitude    Float?
-
-  destinationLatitude  Float?
-  destinationLongitude Float?
 
   pickupDateTime DateTime
 

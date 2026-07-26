@@ -110,7 +110,7 @@ export default function FlatRatesDropdown() {
               </h3>
               <p className="text-xs md:text-sm text-gray-600 font-medium">
                 {open ? (
-                  <span className="text-indigo-600">📍 Discover route prices</span>
+                  <span className="text-indigo-600">📍 Check fare prices</span>
                 ) : (
                   <span>Look our flat rates</span>
                 )}

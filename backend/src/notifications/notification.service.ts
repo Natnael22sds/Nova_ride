@@ -177,12 +177,20 @@ export async function sendAirportBookingApprovedNotification(
     ${booking.destinationAddress}
   </p>
 
-  <p>
-    <strong>
-      Pickup Time:
-    </strong>
-    ${booking.pickupDateTime}
-  </p>
+<p>
+  <strong>
+    Pickup Time:
+  </strong>
+  ${new Date(booking.pickupDateTime).toLocaleString("en-CA", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+    timeZone: "America/Halifax"
+  })}
+</p>
 
   <p>
     <strong>
@@ -628,13 +636,20 @@ export async function sendBookingApprovedNotification(
   </p>
 
 
-  <p>
-    <strong>
-      Pickup Time:
-    </strong>
-    ${booking.pickupDateTime}
-  </p>
-
+<p>
+  <strong>
+    Pickup Time:
+  </strong>
+  ${new Date(booking.pickupDateTime).toLocaleString("en-CA", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+    timeZone: "America/Halifax"
+  })}
+</p>
 
   <p>
     <strong>

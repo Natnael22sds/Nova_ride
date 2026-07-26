@@ -13,6 +13,7 @@ export default function FlatRatesDropdown() {
   const [open, setOpen] = useState<boolean>(false);
   const [search, setSearch] = useState<string>("");
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -24,6 +25,11 @@ export default function FlatRatesDropdown() {
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
+
+  // Focus search input only when explicitly clicked, not on dropdown open
+  const handleSearchFocus = () => {
+    // This will be called when user clicks the search input
+  };
 
   const filteredRates = useMemo<Route[]>(() => {
     const value = search.toLowerCase().trim();
@@ -141,24 +147,28 @@ export default function FlatRatesDropdown() {
           <div className="absolute top-full left-0 right-0 mt-3 z-50">
             <div className="bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden animate-slideDown">
               
-              {/* Search Bar */}
+              {/* Search Bar - Removed autoFocus */}
               <div className="p-4 bg-gradient-to-br from-indigo-50/50 via-blue-50/30 to-cyan-50/50 border-b border-gray-100">
                 <div className="relative">
-                  <Search className="absolute left-3.5 top-1/2 transform -translate-y-1/2 h-4 w-4 md:h-5 md:w-5 text-indigo-400" />
+                  <Search className="absolute left-3.5 top-1/2 transform -translate-y-1/2 h-4 w-4 md:h-5 md:w-5 text-indigo-400 pointer-events-none" />
                   <input
+                    ref={searchInputRef}
                     type="text"
                     placeholder="Search by from or to location..."
                     value={search}
                     onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearch(e.target.value)}
+                    onFocus={handleSearchFocus}
                     className="w-full pl-10 md:pl-12 pr-4 py-2.5 md:py-3 bg-white rounded-xl border-2 border-gray-200
                       focus:border-indigo-400 focus:ring-4 focus:ring-indigo-100 focus:outline-none
-                      transition-all duration-200 text-sm md:text-base text-gray-700 placeholder-gray-400 font-medium"
-                    autoFocus
+                      transition-all duration-200 text-sm md:text-base text-gray-700 placeholder-gray-400 font-medium
+                      cursor-text"
+                    onClick={(e) => e.stopPropagation()}
                   />
                   {search && (
                     <button
                       onClick={() => setSearch("")}
                       className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
+                      type="button"
                     >
                       ✕
                     </button>
@@ -176,6 +186,7 @@ export default function FlatRatesDropdown() {
                     <button
                       onClick={() => setSearch("")}
                       className="mt-4 text-sm text-indigo-600 font-medium hover:text-indigo-700 underline-offset-2 hover:underline transition-colors"
+                      type="button"
                     >
                       Clear search
                     </button>

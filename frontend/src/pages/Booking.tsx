@@ -3,6 +3,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useNavigate } from "react-router-dom";
+import FlatRatesDropdown from "../components/FlatRatesDropdown";
 
 import api from "../api/axios";
 
@@ -88,6 +89,7 @@ export default function Booking() {
             Enter your route details and book your ride in minutes
           </p>
         </div>
+           <FlatRatesDropdown />
 
         {/* Route Selection */}
         <div className="mb-8 p-4 sm:p-6 bg-gradient-to-br from-gray-50 to-blue-50/30 rounded-xl border border-gray-100">
@@ -112,6 +114,7 @@ export default function Booking() {
                 <p className="text-sm text-red-500 mt-1">{errors.pickupAddress.message}</p>
               )}
             </div>
+            
 
             {/* Destination Address */}
             <div>
@@ -147,6 +150,7 @@ export default function Booking() {
             </div>
           )}
         </div>
+       
 
         {/* Booking Form */}
         <form onSubmit={handleSubmit(submit)} className="space-y-6">

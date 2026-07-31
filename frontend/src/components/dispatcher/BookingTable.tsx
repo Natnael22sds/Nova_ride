@@ -192,7 +192,7 @@ async function handleApprove() {
 if (title === "Approved Bookings") {
   return (
     <div className="flex flex-wrap gap-1.5">
-      <button
+      {/* <button
         onClick={() => setSelectedBooking(booking)}
         className="relative px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-medium transition-all duration-200 whitespace-nowrap"
       >
@@ -202,7 +202,7 @@ if (title === "Approved Bookings") {
           </svg>
           Assign
         </span>
-      </button>
+      </button> */}
 
       <button
         onClick={() => handleCancel(booking.id)}

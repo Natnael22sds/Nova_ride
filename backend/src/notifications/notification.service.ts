@@ -2,12 +2,12 @@ import { sendEmail } from "./email.service";
 
 import {
   bookingCreatedTemplate,
-  driverAssignedTemplate,
+  // driverAssignedTemplate,
   paymentSuccessfulTemplate,
   paymentRefundedTemplate,
   bookingCancelledTemplate,
-  driverAssignedCustomerTemplate,
-  driverAssignedDriverTemplate,
+  // driverAssignedCustomerTemplate,
+  // driverAssignedDriverTemplate,
   driverArrivedTemplate,
   driverEnRouteTemplate,
   passengerPickedUpTemplate,
@@ -731,20 +731,20 @@ if(!booking.customerEmail){
 }
 
 
-await sendEmail({
+// await sendEmail({
 
- to:
- booking.customerEmail,
-
-
- subject:
- "NovaRide Driver Assigned",
+//  to:
+//  booking.customerEmail,
 
 
- html:
- driverAssignedTemplate(booking)
+//  subject:
+//  "NovaRide Driver Assigned",
 
-});
+
+//  html:
+//  driverAssignedTemplate(booking)
+
+// });
 
 
 }
@@ -823,22 +823,22 @@ export async function sendDriverAssignedCustomerNotification(
  }
 
 
- await sendEmail({
+//  await sendEmail({
 
-   to:
-     booking.customerEmail,
-
-
-   subject:
-     "NovaRide Driver Assigned 🚕",
+//    to:
+//      booking.customerEmail,
 
 
-   html:
-     driverAssignedCustomerTemplate(
-       booking
-     )
+//    subject:
+//      "NovaRide Driver Assigned 🚕",
 
- });
+
+//    html:
+//      driverAssignedCustomerTemplate(
+//        booking
+//      )
+
+//  });
 
 }
 
@@ -861,22 +861,22 @@ export async function sendDriverAssignedDriverNotification(
   }
 
 
-  await sendEmail({
+  // await sendEmail({
 
-    to:
-      driverEmail,
-
-
-    subject:
-      "NovaRide New Trip Assigned 🚕",
+  //   to:
+  //     driverEmail,
 
 
-    html:
-      driverAssignedDriverTemplate(
-        booking
-      )
+  //   subject:
+  //     "NovaRide New Trip Assigned 🚕",
 
-  });
+
+  //   html:
+  //     driverAssignedDriverTemplate(
+  //       booking
+  //     )
+
+  // });
 
 }
 

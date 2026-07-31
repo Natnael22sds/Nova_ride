@@ -6,7 +6,7 @@ interface Props{
 
 export default function DashboardStats({
 
-    stats
+    // stats
 
 }:Props){
 
@@ -21,7 +21,7 @@ export default function DashboardStats({
         "
         >
 
-            <div className="bg-white rounded-xl p-6 shadow">
+            {/* <div className="bg-white rounded-xl p-6 shadow">
 
                 <h3>Pending Bookings</h3>
 
@@ -31,9 +31,9 @@ export default function DashboardStats({
 
                 </p>
 
-            </div>
+            </div> */}
 
-            <div className="bg-white rounded-xl p-6 shadow">
+            {/* <div className="bg-white rounded-xl p-6 shadow">
 
                 <h3>Completed Trips</h3>
 
@@ -43,9 +43,9 @@ export default function DashboardStats({
 
                 </p>
 
-            </div>
+            </div> */}
 
-            <div className="bg-white rounded-xl p-6 shadow">
+            {/* <div className="bg-white rounded-xl p-6 shadow">
 
                 <h3>Drivers</h3>
 
@@ -65,9 +65,9 @@ export default function DashboardStats({
 
                 </p>
 
-            </div>
+            </div> */}
 
-            <div className="bg-white rounded-xl p-6 shadow">
+            {/* <div className="bg-white rounded-xl p-6 shadow">
 
                 <h3>Vehicles</h3>
 
@@ -87,7 +87,7 @@ export default function DashboardStats({
 
                 </p>
 
-            </div>
+            </div> */}
 
         </div>
 

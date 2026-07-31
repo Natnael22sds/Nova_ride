@@ -177,6 +177,14 @@ export async function sendAirportBookingApprovedNotification(
     ${booking.destinationAddress}
   </p>
 
+  <p>
+   <strong>
+      Flight number:
+   </strong>
+    <br/>
+    ${booking.flightNumber}
+  </p>
+
 <p>
   <strong>
     Pickup Time:

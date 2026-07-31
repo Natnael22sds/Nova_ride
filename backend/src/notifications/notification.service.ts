@@ -181,7 +181,6 @@ export async function sendAirportBookingApprovedNotification(
    <strong>
       Flight number:
    </strong>
-    <br/>
     ${booking.flightNumber}
   </p>
 

@@ -72,7 +72,7 @@ Booking Details
 </tr>
 
 <tr>
-<td style="padding:10px 0; color:#666;"><strong>Destination</strong></td>
+<td style="padding:10px 0; color:#666;"><strong>Flight Number</strong></td>
 <td style="padding:10px 0;">${booking.flightNumber || "N/A"}</td>
 </tr>
 

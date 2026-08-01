@@ -280,26 +280,6 @@ export async function cancelBooking(
       new Date(booking.pickupDateTime);
 
 
-    const now =
-      new Date();
-
-
-    const difference =
-      pickupTime.getTime() - now.getTime();
-
-
-    const oneHour =
-      60 * 60 * 1000;
-
-
-
-    if (difference < oneHour) {
-
-      throw new Error(
-        "Cancellation must be made at least 1 hour before pickup"
-      );
-
-    }
 
 
 

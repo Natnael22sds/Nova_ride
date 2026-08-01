@@ -26,7 +26,7 @@ export default function BookingTable({
   drivers = [],
   vehicles = [],
   reload
-}: Props) {
+}: Props) {  
   const [approveBookingData, setApproveBookingData] = useState<DispatcherBooking | null>(null);
   const [approvedFare, setApprovedFare] = useState("");
   const { showSuccess, showError } = useNotification();
@@ -64,6 +64,7 @@ async function handleApprove() {
   }
 }
 
+
   async function updateTripStatus(
     action: Function,
     bookingId: string,
@@ -78,6 +79,20 @@ async function handleApprove() {
       showError(error.response?.data?.message || "Action failed");
     }
   }
+
+  async function handleComplete(bookingId: string) {
+  const confirmed = window.confirm("Mark this booking as completed?");
+  if (!confirmed) return;
+
+  try {
+    await completeBooking(bookingId);
+    showSuccess("Booking completed successfully");
+    reload();
+  } catch (error: any) {
+    console.error(error);
+    showError(error.response?.data?.message || "Failed to complete booking");
+  }
+}
 
   async function handleCancel(bookingId: string) {
     const confirmed = window.confirm("Cancel this booking?");
@@ -203,6 +218,22 @@ if (title === "Approved Bookings") {
           Assign
         </span>
       </button> */}
+<button
+  onClick={() => handleComplete(booking.id)}
+  className="relative px-3 py-1.5 bg-green-600 hover:bg-green-700 text-white rounded-lg text-xs font-medium transition-all duration-200 whitespace-nowrap"
+>
+  <span className="flex items-center gap-1">
+    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={2}
+        d="M5 13l4 4L19 7"
+      />
+    </svg>
+    Completed
+  </span>
+</button>
 
       <button
         onClick={() => handleCancel(booking.id)}

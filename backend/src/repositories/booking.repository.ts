@@ -986,15 +986,15 @@ export async function completeBooking(
 
 
 
-    if(
-      booking.bookingStatus !== "PASSENGER_PICKED_UP"
-    ){
+    // if(
+    //   booking.bookingStatus !== "PASSENGER_PICKED_UP"
+    // ){
 
-      throw new Error(
-        "Only picked up bookings can be completed"
-      );
+    //   throw new Error(
+    //     "Only picked up bookings can be completed"
+    //   );
 
-    }
+    // }
 
 
 

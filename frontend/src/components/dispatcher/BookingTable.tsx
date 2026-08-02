@@ -422,6 +422,12 @@ if (title === "Approved Bookings") {
                     Flight number
                   </th>
                   <th className="px-3 sm:px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">
+                    Notes
+                  </th>
+                  <th className="px-3 sm:px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">
+                    luggages
+                  </th>
+                  <th className="px-3 sm:px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">
                     Booking Time
                   </th>
                   <th className="px-3 sm:px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">
@@ -475,6 +481,16 @@ if (title === "Approved Bookings") {
                     <td className="px-3 sm:px-4 py-3">
                       <span className="text-sm font-semibold text-blue-500 whitespace-nowrap">
                         {booking.flightNumber}
+                      </span>
+                    </td>
+                    <td className="px-3 sm:px-4 py-3">
+                      <span className="text-sm font-semibold text-blue-500 whitespace-nowrap">
+                        {booking.notes}
+                      </span>
+                    </td>
+                                        <td className="px-3 sm:px-4 py-3">
+                      <span className="text-sm font-semibold text-blue-500 whitespace-nowrap">
+                        {booking.luggage}
                       </span>
                     </td>
                     <td className="px-3 sm:px-4 py-3">

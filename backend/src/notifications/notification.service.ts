@@ -225,9 +225,9 @@ export async function sendAirportBookingApprovedNotification(
     </p>
     <ol style="margin:0; padding-left:20px; font-size:14px; line-height:1.8; color:#1e293b;">
       <li>Go to <strong>Ground Transportation Desk</strong></li>
-      <li>The desk is located<strong>at the far right corner of the terminal</strong></li>
+      <li>The desk is located <strong>at the far right corner of the terminal</strong></li>
       <li>Tell them <strong>your name</strong></li>
-      <li>They will<strong>contact NovaRide to dispatch your driver</strong></li>
+      <li>They will <strong>contact NovaRide to dispatch your driver</strong></li>
       <li>Driver will meet you at the designated pickup area</li>
     </ol>
     <p style="margin:8px 0 0 0; font-size:13px; color:#1e40af;">

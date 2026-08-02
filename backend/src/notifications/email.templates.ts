@@ -969,9 +969,45 @@ Cancelled
     margin:28px 0;
 ">
 
-<p style="margin-bottom:0;">
-If you have any questions or believe this cancellation was made in error,
-please contact the NovaRide support team.
+<div style="
+    background:#f8f9fa;
+    border:1px solid #e5e5e5;
+    border-left:4px solid #d32f2f;
+    border-radius:8px;
+    padding:18px;
+    margin-bottom:28px;
+">
+
+<h3 style="
+    margin:0 0 12px 0;
+    color:#d32f2f;
+    font-size:18px;
+">
+Need Assistance?
+</h3>
+
+<p style="margin:0 0 12px 0; line-height:1.6;">
+If you have any questions about your cancelled booking or believe this cancellation was made in error, our Customer Support team is here to help.
+</p>
+
+<p style="margin:0 0 8px 0; line-height:1.6;">
+<strong>Email:</strong>
+<a href="mailto:novaridecustomerservice@gmail.com" style="color:#1565c0; text-decoration:none;">
+novaridecustomerservice@gmail.com
+</a>
+</p>
+
+<p style="margin:0; line-height:1.6;">
+<strong>Phone:</strong>
+<a href="tel:+19028802719" style="color:#1565c0; text-decoration:none;">
++1 (902) 880-2719
+</a>
+</p>
+
+</div>
+
+<p style="margin-bottom:0; line-height:1.6;">
+Thank you for choosing NovaRide. We hope to have the opportunity to serve you again in the future.
 </p>
 
 <p style="margin-top:28px;">

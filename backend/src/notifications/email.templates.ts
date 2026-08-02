@@ -692,13 +692,45 @@ Paid
     margin:28px 0;
 ">
 
-<p style="margin-bottom:0;">
-Please keep this email for your records. If you have any questions regarding your payment, our support team will be happy to assist you.
+<div style="
+    background:#fff8e1;
+    border:1px solid #f4d03f;
+    border-left:4px solid #f39c12;
+    border-radius:8px;
+    padding:18px;
+    margin-bottom:28px;
+">
+
+<h3 style="
+    margin:0 0 12px 0;
+    color:#8a6d3b;
+    font-size:18px;
+">
+Cancellation & Refund Policy
+</h3>
+
+<p style="margin:0 0 12px 0; line-height:1.6;">
+If you need to cancel your booking, please contact our Customer Support team as soon as possible. Refund requests are only eligible if your booking is cancelled more than <strong>1 hour before your scheduled pickup time</strong>.
 </p>
 
-<p style="margin-top:28px;">
-Kind regards,<br>
-<strong>NovaRide Team</strong>
+<p style="margin:0 0 8px 0; line-height:1.6;">
+<strong>Email:</strong>
+<a href="mailto:novaridecustomerservice@gmail.com" style="color:#1565c0; text-decoration:none;">
+novaridecustomerservice@gmail.com
+</a>
+</p>
+
+<p style="margin:0; line-height:1.6;">
+<strong>Phone:</strong>
+<a href="tel:+19028802719" style="color:#1565c0; text-decoration:none;">
++1 (902) 880-2719
+</a>
+</p>
+
+</div>
+
+<p style="margin-bottom:0; line-height:1.6;">
+Please keep this email for your records. If you have any questions regarding your payment or your booking, our Customer Support team will be happy to assist you.
 </p>
 
 </div>

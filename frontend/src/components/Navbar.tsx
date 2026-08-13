@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useState, useEffect } from "react";
-import sedanImg from "../../assets/Sedan.png"; // Import the sedan image
+import sedanImg from "../../assets/Sedan.png";
 
 export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -13,6 +13,18 @@ export default function Navbar() {
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  // Helper function to scroll with offset - added proper type
+  const scrollToElement = (targetId: string, offset: number = 0) => {
+    const element = document.getElementById(targetId);
+    if (element) {
+      const y = element.getBoundingClientRect().top + window.pageYOffset + offset;
+      window.scrollTo({
+        top: y,
+        behavior: "smooth"
+      });
+    }
+  };
 
   return (
     <>
@@ -30,7 +42,6 @@ export default function Navbar() {
             className="flex items-center gap-2 group"
           >
             <div className="relative flex items-center gap-2">
-              {/* Sedan Image */}
               <img
                 src={sedanImg}
                 alt="NovaRide"
@@ -45,10 +56,22 @@ export default function Navbar() {
 
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center gap-1 lg:gap-2">
-            <NavLink target="home">Home</NavLink>
-            <NavLink target="services">Services</NavLink>
-            <NavLink target="vehicles">Vehicles</NavLink>
-            <NavLink target="contact">Contact</NavLink>
+            <NavLink target="home" scrollToElement={scrollToElement}>
+              Home
+            </NavLink>
+            <NavLink target="services" scrollToElement={scrollToElement}>
+              Services
+            </NavLink>
+            <NavLink target="vehicles" scrollToElement={scrollToElement}>
+              Vehicles
+            </NavLink>
+            <NavLink 
+              target="contact" 
+              scrollToElement={scrollToElement}
+              offset={-100} // Scroll 100px further down for contact
+            >
+              Contact
+            </NavLink>
             
             <Link
               to="/Booking"
@@ -99,25 +122,30 @@ export default function Navbar() {
           <div className="pt-3 pb-2 space-y-1 border-t border-gray-100 mt-3">
             <MobileNavLink
               target="home"
+              scrollToElement={scrollToElement}
               onClick={() => setIsMobileMenuOpen(false)}
             >
               Home
             </MobileNavLink>
             <MobileNavLink
               target="services"
+              scrollToElement={scrollToElement}
               onClick={() => setIsMobileMenuOpen(false)}
             >
               Services
             </MobileNavLink>
             <MobileNavLink
               target="vehicles"
+              scrollToElement={scrollToElement}
               onClick={() => setIsMobileMenuOpen(false)}
             >
               Vehicles
             </MobileNavLink>
             <MobileNavLink
               target="contact"
+              scrollToElement={scrollToElement}
               onClick={() => setIsMobileMenuOpen(false)}
+              offset={170} // Scroll 170px further down for contact
             >
               Contact
             </MobileNavLink>
@@ -153,20 +181,21 @@ export default function Navbar() {
 function NavLink({
   target,
   children,
+  scrollToElement,
+  offset = 0,
 }: {
   target: string;
   children: React.ReactNode;
+  scrollToElement: (targetId: string, offset?: number) => void;
+  offset?: number;
 }) {
-  const scrollToSection = () => {
-    document.getElementById(target)?.scrollIntoView({
-      behavior: "smooth",
-      block: "start",
-    });
+  const handleClick = () => {
+    scrollToElement(target, offset);
   };
 
   return (
     <button
-      onClick={scrollToSection}
+      onClick={handleClick}
       className="relative px-3 sm:px-4 py-2 text-sm font-medium text-gray-700 hover:text-gray-900 transition-colors duration-200 group"
     >
       {children}
@@ -180,19 +209,19 @@ function MobileNavLink({
   target,
   children,
   onClick,
+  scrollToElement,
+  offset = 0,
 }: {
   target: string;
   children: React.ReactNode;
   onClick: () => void;
+  scrollToElement: (targetId: string, offset?: number) => void;
+  offset?: number;
 }) {
   const handleClick = () => {
     onClick();
-
     setTimeout(() => {
-      document.getElementById(target)?.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
+      scrollToElement(target, offset);
     }, 150);
   };
 

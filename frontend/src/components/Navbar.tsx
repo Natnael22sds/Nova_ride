@@ -145,7 +145,7 @@ export default function Navbar() {
               target="contact"
               scrollToElement={scrollToElement}
               onClick={() => setIsMobileMenuOpen(false)}
-              offset={170} // Scroll 170px further down for contact
+              offset={200} // Scroll 200px further down for contact
             >
               Contact
             </MobileNavLink>

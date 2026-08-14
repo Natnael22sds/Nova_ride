@@ -188,10 +188,10 @@ export async function sendAirportBookingApprovedNotification(
         Route
       </p>
       <p style="margin:0 0 2px 0; font-size:15px; color:#0f172a;">
-        ${booking.pickupAddress}
+        ↓ ${booking.pickupAddress}
       </p>
       <p style="margin:0; font-size:15px; color:#94a3b8;">
-        ↓ ${booking.destinationAddress}
+         ${booking.destinationAddress}
       </p>
     </div>
 
@@ -622,10 +622,10 @@ export async function sendBookingApprovedNotification(
         Route
       </p>
       <p style="margin:0 0 2px 0; font-size:15px; color:#0f172a;">
-        ${booking.pickupAddress}
+        ↓ ${booking.pickupAddress}
       </p>
       <p style="margin:0; font-size:15px; color:#94a3b8;">
-        ↓ ${booking.destinationAddress}
+         ${booking.destinationAddress}
       </p>
     </div>
 

@@ -57,18 +57,18 @@ Booking Details
 ">
 
 <tr>
-<td style="padding:10px 0; color:#666;"><strong>Reference</strong></td>
-<td style="padding:10px 0;">${booking.bookingReference}</td>
+  <td style="padding:10px 20px 10px 0; color:#666;"><strong>Booking Reference</strong></td>
+  <td style="padding:10px 0;">${booking.bookingReference}</td>
 </tr>
 
 <tr>
-<td style="padding:10px 0; color:#666;"><strong>Pickup</strong></td>
-<td style="padding:10px 0;">${booking.pickupAddress}</td>
+  <td style="padding:10px 20px 10px 0; color:#666;"><strong>Pickup</strong></td>
+  <td style="padding:10px 0;">${booking.pickupAddress}</td>
 </tr>
 
 <tr>
-<td style="padding:10px 0; color:#666;"><strong>Destination</strong></td>
-<td style="padding:10px 0;">${booking.destinationAddress}</td>
+  <td style="padding:10px 20px 10px 0; color:#666;"><strong>Destination</strong></td>
+  <td style="padding:10px 0;">${booking.destinationAddress}</td>
 </tr>
 
 <tr>
@@ -2122,18 +2122,18 @@ Trip Details
 ">
 
 <tr>
-  <td style="padding:10px 20px 10px 0; color:#666;"><strong>Booking Reference</strong></td>
-  <td style="padding:10px 0;">${booking.bookingReference}</td>
+<td style="padding:10px 0; color:#666;"><strong>Booking Reference</strong></td>
+<td style="padding:10px 0;">${booking.bookingReference}</td>
 </tr>
 
 <tr>
-  <td style="padding:10px 20px 10px 0; color:#666;"><strong>Pickup</strong></td>
-  <td style="padding:10px 0;">${booking.pickupAddress}</td>
+<td style="padding:10px 0; color:#666;"><strong>Pickup</strong></td>
+<td style="padding:10px 0;">${booking.pickupAddress}</td>
 </tr>
 
 <tr>
-  <td style="padding:10px 20px 10px 0; color:#666;"><strong>Destination</strong></td>
-  <td style="padding:10px 0;">${booking.destinationAddress}</td>
+<td style="padding:10px 0; color:#666;"><strong>Destination</strong></td>
+<td style="padding:10px 0;">${booking.destinationAddress}</td>
 </tr>
 
 <tr>

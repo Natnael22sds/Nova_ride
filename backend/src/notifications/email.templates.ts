@@ -72,35 +72,36 @@ Booking Details
 </tr>
 
 <tr>
-<td style="padding:10px 0; color:#666;"><strong>Flight Number</strong></td>
-<td style="padding:10px 0;">${booking.flightNumber || "N/A"}</td>
-</tr>
-<tr>
-<td style="padding:10px 0; color:#666;"><strong>Notes</strong></td>
-<td style="padding:10px 0;">${booking.notes || "N/A"}</td>
+  <td style="padding:10px 20px 10px 0; color:#666;"><strong>Flight Number</strong></td>
+  <td style="padding:10px 0;">${booking.flightNumber || "N/A"}</td>
 </tr>
 
 <tr>
-<td style="padding:10px 0; color:#666;"><strong>Pickup Time</strong></td>
-<td style="padding:10px 0;">
-  ${new Date(booking.pickupDateTime).toLocaleString("en-CA", {
-    dateStyle: "full",
-    timeStyle: "short",
-    timeZone: "America/Halifax"
-  })}
-</td>
+  <td style="padding:10px 20px 10px 0; color:#666;"><strong>Notes</strong></td>
+  <td style="padding:10px 0;">${booking.notes || "N/A"}</td>
 </tr>
 
 <tr>
-<td style="padding:10px 0; color:#666;"><strong>Status</strong></td>
-<td style="padding:10px 0;">
-<span style="
-    color:#b8860b;
-    font-weight:600;
-">
-Pending
-</span>
-</td>
+  <td style="padding:10px 20px 10px 0; color:#666;"><strong>Pickup Time</strong></td>
+  <td style="padding:10px 0;">
+    ${new Date(booking.pickupDateTime).toLocaleString("en-CA", {
+      dateStyle: "full",
+      timeStyle: "short",
+      timeZone: "America/Halifax"
+    })}
+  </td>
+</tr>
+
+<tr>
+  <td style="padding:10px 20px 10px 0; color:#666;"><strong>Status</strong></td>
+  <td style="padding:10px 0;">
+    <span style="
+        color:#b8860b;
+        font-weight:600;
+    ">
+    Pending
+    </span>
+  </td>
 </tr>
 
 </table>

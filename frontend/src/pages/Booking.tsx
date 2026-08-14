@@ -6,6 +6,7 @@ import { useNavigate } from "react-router-dom";
 import FlatRatesDropdown from "../components/FlatRatesDropdown";
 
 import api from "../api/axios";
+import CustomBookingCard from "../components/CustomBookingCard";
 
 const bookingSchema = z.object({
   customerName: z.string().min(2, "Name must be at least 2 characters"),
@@ -90,6 +91,7 @@ export default function Booking() {
           </p>
         </div>
            <FlatRatesDropdown />
+           <CustomBookingCard/>
 
         {/* Route Selection */}
         <div className="mb-8 p-4 sm:p-6 bg-gradient-to-br from-gray-50 to-blue-50/30 rounded-xl border border-gray-100">

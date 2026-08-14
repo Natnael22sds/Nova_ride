@@ -37,10 +37,6 @@ router.post(
   createPaymentController
 );
 
-router.post(
- "/stripe/webhook",
- stripeWebhookHandler
-);
 
 
 // Refund payment

@@ -10,7 +10,6 @@ import vehicleRoutes from "./vehicles/vehicle.routes";
 import paymentRoutes from "./payments/payment.routes";
 import dispatcherRoutes from "./dispatcher/dispatcher.routes";
 import driverDashboardRoutes from "./drivers-dashboard/driverDashboard.routes";
-import stripeRoutes from "./payments/stripe.routes";
 import { stripeWebhookHandler } from "./payments/stripe.webhook";
 import paypalRoutes from "./payments/paypal.routes";
 import completeTripRoutes from "./drivers/completeTrip.route";
@@ -69,17 +68,6 @@ app.get("/health", (_, res) => {
 
 });
 
-
-
-
-// =================================
-// Stripe routes
-// =================================
-
-app.use(
-  "/api/v1/payments",
-  stripeRoutes
-);
 
 // Complete trip route through token
 

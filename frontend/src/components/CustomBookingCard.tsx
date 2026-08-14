@@ -2,7 +2,7 @@
 export default function CustomBookingCard() {
   function contactUs() {
     window.location.href =
-      "mailto:novaridecustomerservice@gmail.com?subject=Custom Booking Request&body=Hello NovaRide,%0A%0AI would like to request a custom booking.%0A%0APickup Location:%0ADestination:%0APick-up Date & Time:%0ANumber of Passengers:%0ANumber of Luggage:%0APreferred Vehicle:%0AFlight Number (if applicable):%0APhone Number:%0AAdditional Details:%0A";
+      "mailto:novaridecustomerservice@gmail.com?subject=Custom Booking Request&body=Hello NovaRide,%0A%0AI would like to request a custom booking.%0A%0APickup Location:%0ADestination:%0APreferred Date:%0ANumber of Passengers:%0AAdditional Details:%0A";
   }
 
   return (

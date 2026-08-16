@@ -3,7 +3,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useNavigate } from "react-router-dom";
-import FlatRatesDropdown from "../components/FlatRatesDropdown";
+// import FlatRatesDropdown from "../components/FlatRatesDropdown";
 
 import api from "../api/axios";
 import CustomBookingCard from "../components/CustomBookingCard";

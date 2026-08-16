@@ -90,7 +90,7 @@ export default function Booking() {
             Enter your route details and book your ride in minutes
           </p>
         </div>
-           <FlatRatesDropdown />
+           {/* <FlatRatesDropdown /> */} 
            <CustomBookingCard/>
 
         {/* Route Selection */}

@@ -1,247 +1,419 @@
-import { useMemo, useState, useRef, useEffect } from "react";
-import { ChevronDown, ChevronUp, Search, MapPin } from "lucide-react";
-import { flatRates } from "../data/flatRates";
+import React, { useMemo, useState, useRef, useEffect } from "react";
+import { ChevronDown, ChevronUp, Search } from "lucide-react";
+import { flatRatesData, type ZoneData, type Route } from "../data/flatRates";
 
-// Type definitions
-interface Route {
-  from: string;
-  to: string;
-  fare: number;
+interface FareRow {
+  location: string;
+  fromAirport: number | string;
+  toAirport: number | string;
+  zone: string;
 }
 
 export default function FlatRatesDropdown() {
   const [open, setOpen] = useState<boolean>(false);
   const [search, setSearch] = useState<string>("");
+
   const dropdownRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   // Close dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node)
+      ) {
         setOpen(false);
       }
     };
+
     document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
   }, []);
 
-  // Focus search input only when explicitly clicked, not on dropdown open
-  const handleSearchFocus = () => {
-    // This will be called when user clicks the search input
-  };
+  // Convert data to flat rows
+  const fareRows = useMemo<FareRow[]>(() => {
+    const rows: FareRow[] = [];
 
-  const filteredRates = useMemo<Route[]>(() => {
+    flatRatesData.forEach((zone: ZoneData) => {
+      zone.routes.forEach((route: Route) => {
+        rows.push({
+          location: route.location,
+          fromAirport: route.fromAirport,
+          toAirport: route.toAirport,
+          zone: zone.name,
+        });
+      });
+    });
+
+    return rows;
+  }, []);
+
+  // Filter rows based on search
+  const filteredRows = useMemo(() => {
     const value = search.toLowerCase().trim();
-    if (!value) return flatRates;
-    return flatRates.filter(
-      (route: Route) =>
-        route.from.toLowerCase().includes(value) ||
-        route.to.toLowerCase().includes(value)
-    );
-  }, [search]);
 
-  // Get unique locations for count
-  const uniqueFrom = new Set(flatRates.map(r => r.from));
-  const uniqueTo = new Set(flatRates.map(r => r.to));
+    if (!value) {
+      return fareRows;
+    }
+
+    return fareRows.filter(
+      (row) =>
+        row.location.toLowerCase().includes(value) ||
+        row.zone.toLowerCase().includes(value)
+    );
+  }, [fareRows, search]);
+
+  // Group filtered rows by zone for display
+  const filteredZones = useMemo(() => {
+    const zoneMap = new Map<string, FareRow[]>();
+
+    filteredRows.forEach((row) => {
+      if (!zoneMap.has(row.zone)) {
+        zoneMap.set(row.zone, []);
+      }
+      zoneMap.get(row.zone)!.push(row);
+    });
+
+    return Array.from(zoneMap.entries()).map(([name, routes]) => ({
+      name,
+      routes,
+    }));
+  }, [filteredRows]);
 
   return (
     <>
-      {/* CSS Styles */}
       <style>{`
         @keyframes slideDown {
           from {
             opacity: 0;
-            transform: translateY(-12px) scale(0.96);
+            transform: translateY(-10px);
           }
+
           to {
             opacity: 1;
-            transform: translateY(0) scale(1);
+            transform: translateY(0);
           }
         }
-        .animate-slideDown {
-          animation: slideDown 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+
+        .flat-rate-animation {
+          animation: slideDown 0.25s ease-out;
         }
-        .scrollbar-thin::-webkit-scrollbar {
-          width: 5px;
+
+        .flat-rate-scroll::-webkit-scrollbar {
+          width: 6px;
         }
-        .scrollbar-thin::-webkit-scrollbar-track {
+
+        .flat-rate-scroll::-webkit-scrollbar-track {
           background: #f1f5f9;
+        }
+
+        .flat-rate-scroll::-webkit-scrollbar-thumb {
+          background: #cbd5e1;
           border-radius: 10px;
         }
-        .scrollbar-thin::-webkit-scrollbar-thumb {
-          background: #bfdbfe;
-          border-radius: 10px;
-        }
-        .scrollbar-thin::-webkit-scrollbar-thumb:hover {
-          background: #93c5fd;
-        }
-        .scrollbar-thin {
+
+        .flat-rate-scroll {
           scrollbar-width: thin;
-          scrollbar-color: #bfdbfe #f1f5f9;
+          scrollbar-color: #cbd5e1 #f1f5f9;
         }
-        .route-pulse {
-          animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+
+        .zone-title {
+          font-size: 22px;
+          font-weight: 800;
+          color: #111827;
+          display: inline-block;
+          border-bottom: 3px solid #111827;
+          padding-bottom: 3px;
+          margin-top: 12px;
         }
-        @keyframes pulse {
-          0%, 100% { opacity: 1; }
-          50% { opacity: 0.5; }
+
+        .location-row:hover {
+          background: #f9fafb;
         }
       `}</style>
 
-      <div ref={dropdownRef} className="relative w-full max-w-3xl mx-auto mb-8">
-        {/* Main Dropdown Button */}
+      <div
+        ref={dropdownRef}
+        className="relative w-full max-w-4xl mx-auto mb-8"
+      >
+        {/* ============================= */}
+        {/* MAIN DROPDOWN BUTTON */}
+        {/* ============================= */}
+
         <button
           type="button"
-          onClick={() => setOpen(!open)}
+          onClick={() => {
+            setOpen((previous) => !previous);
+
+            setTimeout(() => {
+              if (!open) {
+                searchInputRef.current?.focus();
+              }
+            }, 100);
+          }}
           className={`
-            group relative w-full px-5 py-4 md:px-6 md:py-4.5
-            bg-gradient-to-r from-indigo-50 via-blue-50 to-cyan-50
-            hover:from-indigo-100 hover:via-blue-100 hover:to-cyan-100
-            border-2 ${open ? 'border-indigo-500 shadow-xl' : 'border-indigo-200 shadow-md hover:shadow-lg'}
-            rounded-2xl transition-all duration-300 ease-in-out
-            flex items-center justify-between
+            w-full
+            px-5 py-4
+            md:px-6 md:py-5
+            bg-white
+            border-2
+            ${
+              open
+                ? "border-gray-800 shadow-xl"
+                : "border-gray-200 shadow-md hover:border-gray-400"
+            }
+            rounded-xl
+            transition-all
+            duration-200
+            flex
+            items-center
+            justify-between
           `}
         >
-          <div className="flex items-center gap-3 md:gap-4">
-            <div className="flex-shrink-0 p-2.5 bg-gradient-to-br from-indigo-500 to-blue-600 rounded-xl shadow-lg">
-              <span className="text-white text-xl">🚖</span>
-            </div>
-            <div className="text-left">
-              <h3 className="text-base md:text-lg font-bold text-gray-800 tracking-tight flex items-center gap-2">
-                Flat Rates
-                <span className="text-xs font-medium bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full">
-                  {flatRates.length}
-                </span>
-              </h3>
-              <p className="text-xs md:text-sm text-gray-600 font-medium">
-                {open ? (
-                  <span className="text-indigo-600">📍 Check fare prices</span>
-                ) : (
-                  <span>Look our flat rates</span>
-                )}
-              </p>
-            </div>
+          <div className="text-left">
+            <h3 className="text-base md:text-lg font-bold text-gray-900">
+              Discover Fare Prices
+            </h3>
+
+            <p className="text-xs md:text-sm text-gray-500 mt-1">
+              From Airport • To Airport
+            </p>
           </div>
-          
-          <div className="flex items-center gap-2">
-            <span className="hidden sm:inline text-xs font-semibold text-gray-500 bg-white/80 px-3 py-1 rounded-full shadow-sm border border-gray-100">
-              {uniqueFrom.size} → {uniqueTo.size}
-            </span>
-            <div className={`
-              p-2 rounded-full bg-white shadow-sm border border-gray-100
-              transition-all duration-300 transform
-              ${open ? 'rotate-180 bg-indigo-50 border-indigo-200' : 'rotate-0'}
-            `}>
-              {open ? (
-                <ChevronUp className="h-4 w-4 md:h-5 md:w-5 text-indigo-600" />
-              ) : (
-                <ChevronDown className="h-4 w-4 md:h-5 md:w-5 text-indigo-600" />
-              )}
-            </div>
+
+          <div
+            className={`
+              p-2
+              rounded-full
+              bg-gray-100
+              transition-transform
+              duration-200
+              ${open ? "rotate-180" : ""}
+            `}
+          >
+            {open ? (
+              <ChevronUp className="h-5 w-5 text-gray-700" />
+            ) : (
+              <ChevronDown className="h-5 w-5 text-gray-700" />
+            )}
           </div>
         </button>
 
-        {/* Dropdown Content */}
+        {/* ============================= */}
+        {/* DROPDOWN */}
+        {/* ============================= */}
+
         {open && (
-          <div className="absolute top-full left-0 right-0 mt-3 z-50">
-            <div className="bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden animate-slideDown">
-              
-              {/* Search Bar - Removed autoFocus */}
-              <div className="p-4 bg-gradient-to-br from-indigo-50/50 via-blue-50/30 to-cyan-50/50 border-b border-gray-100">
+          <div className="absolute top-full left-0 right-0 mt-2 z-50">
+            <div
+              className="
+                bg-white
+                rounded-xl
+                shadow-2xl
+                border
+                border-gray-200
+                overflow-hidden
+                flat-rate-animation
+              "
+            >
+              {/* ============================= */}
+              {/* SEARCH */}
+              {/* ============================= */}
+
+              <div className="p-4 border-b border-gray-200 bg-gray-50">
                 <div className="relative">
-                  <Search className="absolute left-3.5 top-1/2 transform -translate-y-1/2 h-4 w-4 md:h-5 md:w-5 text-indigo-400 pointer-events-none" />
+                  <Search
+                    className="
+                      absolute
+                      left-3
+                      top-1/2
+                      -translate-y-1/2
+                      h-5
+                      w-5
+                      text-gray-400
+                    "
+                  />
+
                   <input
                     ref={searchInputRef}
                     type="text"
-                    placeholder="Search by from or to location..."
                     value={search}
-                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearch(e.target.value)}
-                    onFocus={handleSearchFocus}
-                    className="w-full pl-10 md:pl-12 pr-4 py-2.5 md:py-3 bg-white rounded-xl border-2 border-gray-200
-                      focus:border-indigo-400 focus:ring-4 focus:ring-indigo-100 focus:outline-none
-                      transition-all duration-200 text-sm md:text-base text-gray-700 placeholder-gray-400 font-medium
-                      cursor-text"
+                    onChange={(e) => setSearch(e.target.value)}
                     onClick={(e) => e.stopPropagation()}
+                    placeholder="Search Halifax, Dartmouth, Bedford..."
+                    className="
+                      w-full
+                      pl-10
+                      pr-4
+                      py-3
+                      bg-white
+                      border
+                      border-gray-300
+                      rounded-lg
+                      text-sm
+                      text-gray-800
+                      placeholder-gray-400
+                      outline-none
+                      focus:border-gray-700
+                      focus:ring-2
+                      focus:ring-gray-200
+                    "
                   />
+
                   {search && (
                     <button
-                      onClick={() => setSearch("")}
-                      className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
                       type="button"
+                      onClick={() => setSearch("")}
+                      className="
+                        absolute
+                        right-3
+                        top-1/2
+                        -translate-y-1/2
+                        text-gray-400
+                        hover:text-gray-700
+                      "
                     >
-                      ✕
+                      ×
                     </button>
                   )}
                 </div>
               </div>
 
-              {/* Results */}
-              <div className="max-h-72 md:max-h-80 overflow-y-auto scrollbar-thin">
-                {filteredRates.length === 0 ? (
-                  <div className="p-8 md:p-10 text-center">
-                    <div className="text-5xl mb-4">🔍</div>
-                    <p className="text-gray-600 font-semibold text-base md:text-lg">No routes found</p>
-                    <p className="text-sm text-gray-400 mt-1">Try adjusting your search terms</p>
+              {/* ============================= */}
+              {/* TABLE */}
+              {/* ============================= */}
+
+              <div className="max-h-[420px] overflow-y-auto flat-rate-scroll">
+                {filteredZones.length === 0 ? (
+                  <div className="py-10 text-center">
+                    <Search className="mx-auto h-8 w-8 text-gray-300" />
+
+                    <p className="mt-3 font-semibold text-gray-600">
+                      No location found
+                    </p>
+
                     <button
-                      onClick={() => setSearch("")}
-                      className="mt-4 text-sm text-indigo-600 font-medium hover:text-indigo-700 underline-offset-2 hover:underline transition-colors"
                       type="button"
+                      onClick={() => setSearch("")}
+                      className="
+                        mt-2
+                        text-sm
+                        text-blue-600
+                        hover:underline
+                      "
                     >
                       Clear search
                     </button>
                   </div>
                 ) : (
-                  <div className="p-2 md:p-3">
-                    <div className="px-3 py-1.5 mb-2 text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                      {filteredRates.length} {filteredRates.length === 1 ? 'route' : 'routes'} found
-                    </div>
-                    {filteredRates.map((route: Route, index: number) => (
-                      <div
-                        key={index}
-                        className="group relative mx-0.5 my-1 px-3 md:px-4 py-2.5 md:py-3 rounded-xl
-                          hover:bg-gradient-to-r hover:from-indigo-50 hover:via-blue-50 hover:to-cyan-50
-                          transition-all duration-200 cursor-pointer
-                          flex items-center justify-between
-                          border-2 border-transparent hover:border-indigo-200
-                          hover:shadow-sm"
-                      >
-                        <div className="flex items-center gap-2 md:gap-3 flex-1 min-w-0">
-                          <div className="flex-shrink-0">
-                            <MapPin className="h-4 w-4 text-indigo-400 group-hover:text-indigo-600 transition-colors" />
-                          </div>
-                          <div className="flex items-center gap-1.5 md:gap-2 flex-wrap">
-                            <span className="font-semibold text-sm md:text-base text-gray-800 group-hover:text-indigo-700 transition-colors">
-                              {route.from}
-                            </span>
-                            <span className="text-indigo-400 font-light text-xs md:text-sm mx-0.5">→</span>
-                            <span className="font-semibold text-sm md:text-base text-gray-800 group-hover:text-indigo-700 transition-colors">
-                              {route.to}
-                            </span>
-                          </div>
-                        </div>
-                        <div className="flex-shrink-0 ml-2 md:ml-3">
-                          <span className="px-3 md:px-4 py-1.5 md:py-2 bg-gradient-to-r from-indigo-500 to-blue-600 
-                            text-white font-bold rounded-full text-xs md:text-sm 
-                            shadow-md group-hover:shadow-lg transition-all
-                            flex items-center gap-1">
-                            <span className="text-[10px] md:text-xs font-normal opacity-80">CAD</span>
-                            ${route.fare}
-                          </span>
-                        </div>
-                      </div>
-                    ))}
+                  <div className="p-3 md:p-4">
+                    <table className="w-full border-collapse">
+                      {/* ============================= */}
+                      {/* HEADER */}
+                      {/* ============================= */}
+
+                      <thead>
+                        <tr className="border-b-2 border-gray-900">
+                          <th className="px-4 py-4 text-left text-lg font-bold text-gray-900">
+                            Locations
+                          </th>
+
+                          <th className="px-4 py-4 text-center text-lg font-bold text-gray-900">
+                            From Airport
+                          </th>
+
+                          <th className="px-4 py-4 text-center text-lg font-bold text-gray-900">
+                            To Airport
+                          </th>
+                        </tr>
+                      </thead>
+
+                      {/* ============================= */}
+                      {/* BODY */}
+                      {/* ============================= */}
+
+                      <tbody>
+                        {filteredZones.map((zone, zoneIndex) => (
+                          <React.Fragment key={`zone-${zoneIndex}`}>
+                            {/* Zone Header */}
+                            <tr className="bg-white">
+                              <td
+                                colSpan={3}
+                                className="pt-5 pb-2 px-4"
+                              >
+                                <div className="inline-block">
+                                  <h3 className="text-xl font-extrabold text-gray-900 tracking-wide">
+                                    {zone.name}
+                                  </h3>
+
+                                  <div className="h-[3px] bg-gray-900 rounded-full mt-1 w-full"></div>
+                                </div>
+                              </td>
+                            </tr>
+
+                            {/* Locations */}
+                            {zone.routes.map((row, routeIndex) => (
+                              <tr
+                                key={`${zoneIndex}-${routeIndex}`}
+                                className="border-b border-gray-100 hover:bg-gray-50"
+                              >
+                                {/* Location */}
+                                <td className="px-4 py-3 text-sm text-gray-800">
+                                  <div className="flex items-center gap-2">
+                                    <span className="text-gray-500">•</span>
+                                    <span>{row.location}</span>
+                                  </div>
+                                </td>
+
+                                {/* From Airport */}
+                                <td className="px-4 py-3 text-center">
+                                  <span className="font-semibold text-gray-900">
+                                    ${row.fromAirport}
+                                  </span>
+                                </td>
+
+                                {/* To Airport */}
+                                <td className="px-4 py-3 text-center">
+                                  <span className="font-semibold text-gray-900">
+                                    ${row.toAirport}
+                                  </span>
+                                </td>
+                              </tr>
+                            ))}
+                          </React.Fragment>
+                        ))}
+                      </tbody>
+                    </table>
                   </div>
                 )}
               </div>
 
-              {/* Footer */}
-              <div className="px-4 py-3 bg-gray-50/80 border-t border-gray-100 flex items-center justify-between text-xs text-gray-500">
-                <span className="font-medium">
-                  🗺️ {uniqueFrom.size} origins · {uniqueTo.size} destinations
+              {/* ============================= */}
+              {/* FOOTER */}
+              {/* ============================= */}
+
+              <div
+                className="
+                  px-4
+                  py-3
+                  bg-gray-50
+                  border-t
+                  border-gray-200
+                  flex
+                  items-center
+                  justify-between
+                  gap-3
+                "
+              >
+                <span className="text-xs text-gray-500">
+                  {filteredRows.length} locations
                 </span>
-                <span className="font-medium text-indigo-600">
-                  ${Math.min(...flatRates.map(r => r.fare))} – ${Math.max(...flatRates.map(r => r.fare))} CAD
+
+                <span className="text-xs font-medium text-gray-600">
+                  Prices in CAD
                 </span>
               </div>
             </div>

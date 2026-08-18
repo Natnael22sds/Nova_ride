@@ -3,7 +3,8 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useNavigate } from "react-router-dom";
-// import FlatRatesDropdown from "../components/FlatRatesDropdown";
+import { X, MapPin, Users, Calendar, Plane, Shield } from "lucide-react";
+import FlatRatesDropdown from "../components/FlatRatesDropdown";
 
 import api from "../api/axios";
 import CustomBookingCard from "../components/CustomBookingCard";
@@ -18,7 +19,7 @@ const bookingSchema = z.object({
   flightNumber: z.string().optional(),
   notes: z.string().optional(),
   preferredVehicleType: z.enum(["SEDAN", "SUV", "HIGHLANDER", "VAN"]),
-  paymentOption: z.enum(["PAY_IN_CAR", "CARD", "PAYPAL"]),
+  paymentOption: z.enum(["PAY_IN_CAR", "CARD"]),
   pickupAddress: z.string().min(1, "Pickup address is required"),
   destinationAddress: z.string().min(1, "Destination address is required"),
 });
@@ -28,12 +29,17 @@ type BookingData = z.output<typeof bookingSchema>;
 
 export default function Booking() {
   const navigate = useNavigate();
+  const [showPaymentModal, setShowPaymentModal] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [formData, setFormData] = useState<BookingData | null>(null);
 
   const {
     register,
     handleSubmit,
     watch,
     formState: { errors },
+    getValues,
+    trigger,
   } = useForm<BookingForm, any, BookingData>({
     resolver: zodResolver(bookingSchema),
     defaultValues: {
@@ -41,22 +47,61 @@ export default function Booking() {
       preferredVehicleType: "SEDAN",
       pickupAddress: "",
       destinationAddress: "",
+      passengers: 1,
+      luggage: 0,
     },
   });
 
-  // Watch payment option for styling
-  const selectedPayment = watch("paymentOption");
+  // Watch values for display
   const pickupAddress = watch("pickupAddress");
   const destinationAddress = watch("destinationAddress");
 
-  const [isLoading, setIsLoading] = useState(false);
+  // Handle next button click - show payment modal
+  const handleNextClick = async () => {
+    // Trigger validation for all fields
+    const isValid = await trigger();
+    
+    if (!isValid) {
+      return;
+    }
 
-  const submit = async (data: BookingData) => {
+    // Get all form values
+    const formValues = getValues();
+    
+    // Check if required fields are filled
+    if (!formValues.pickupAddress || !formValues.destinationAddress) {
+      return;
+    }
+
+    // Store the current form data and show modal
+    setFormData(formValues as BookingData);
+    setShowPaymentModal(true);
+  };
+
+  // Handle payment selection and final booking
+  const handlePaymentSelect = (paymentMethod: "PAY_IN_CAR" | "CARD") => {
+    if (formData) {
+      // Ensure passengers and luggage are numbers before submitting
+      const submitData = {
+        ...formData,
+        passengers: Number(formData.passengers),
+        luggage: formData.luggage ? Number(formData.luggage) : 0,
+        paymentOption: paymentMethod,
+      };
+      submitBooking(submitData);
+    }
+  };
+
+  const submitBooking = async (data: BookingData) => {
     try {
       setIsLoading(true);
+      setShowPaymentModal(false);
 
+      // Ensure all number fields are properly converted
       const payload = {
         ...data,
+        passengers: Number(data.passengers),
+        luggage: data.luggage ? Number(data.luggage) : 0,
         pickupPlaceId: null,
         destinationPlaceId: null,
       };
@@ -69,6 +114,27 @@ export default function Booking() {
     } finally {
       setIsLoading(false);
     }
+  };
+
+  // This function is kept for the form's onSubmit handler but is not used directly
+  // since we're using the Next button flow instead
+  const handleFormSubmit = () => {
+    // Form submission is handled by the Next button flow
+    // This function exists to satisfy the form's onSubmit prop
+  };
+
+  // Format date for display
+  const formatDate = (dateString: string) => {
+    if (!dateString) return "";
+    const date = new Date(dateString);
+    return date.toLocaleString('en-US', {
+      weekday: 'short',
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
   };
 
   return (
@@ -90,8 +156,8 @@ export default function Booking() {
             Enter your route details and book your ride in minutes
           </p>
         </div>
-           {/* <FlatRatesDropdown /> */} 
-           <CustomBookingCard/>
+        <FlatRatesDropdown />
+        <CustomBookingCard />
 
         {/* Route Selection */}
         <div className="mb-8 p-4 sm:p-6 bg-gradient-to-br from-gray-50 to-blue-50/30 rounded-xl border border-gray-100">
@@ -116,7 +182,6 @@ export default function Booking() {
                 <p className="text-sm text-red-500 mt-1">{errors.pickupAddress.message}</p>
               )}
             </div>
-            
 
             {/* Destination Address */}
             <div>
@@ -152,10 +217,9 @@ export default function Booking() {
             </div>
           )}
         </div>
-       
 
         {/* Booking Form */}
-        <form onSubmit={handleSubmit(submit)} className="space-y-6">
+        <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-6">
           {/* Personal Information */}
           <div className="p-4 sm:p-6 bg-gradient-to-br from-gray-50 to-blue-50/30 rounded-xl border border-gray-100">
             <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
@@ -282,98 +346,17 @@ export default function Booking() {
                   {...register("notes")}
                 />
               </div>
-
             </div>
           </div>
 
-          {/* Payment Method */}
-          <div className="p-4 sm:p-6 bg-gradient-to-br from-gray-50 to-blue-50/30 rounded-xl border border-gray-100">
-            <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-              <span className="w-1 h-5 bg-gradient-to-b from-blue-500 to-purple-500 rounded-full"></span>
-              Payment Method
-            </h3>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              {/* Pay in Car */}
-              <label
-                className={`relative border-2 rounded-xl p-4 cursor-pointer transition-all ${
-                  selectedPayment === "PAY_IN_CAR"
-                    ? "border-blue-600 bg-blue-50 shadow-md"
-                    : "border-gray-200 bg-white hover:border-blue-300"
-                }`}
-              >
-                <input
-                  type="radio"
-                  value="PAY_IN_CAR"
-                  {...register("paymentOption")}
-                  className="absolute opacity-0"
-                />
-                <div className="flex flex-col items-center text-center">
-                  <div className="text-3xl mb-2">💵</div>
-                  <div className="font-semibold text-gray-800">Pay in Car</div>
-                  <p className="text-xs text-gray-500 mt-1">Cash or card on arrival</p>
-                  {selectedPayment === "PAY_IN_CAR" && (
-                    <div className="mt-2 text-blue-600 text-xs font-medium">✓ Selected</div>
-                  )}
-                </div>
-              </label>
-
-              {/* Card */}
-              <label
-                className={`relative border-2 rounded-xl p-4 cursor-pointer transition-all ${
-                  selectedPayment === "CARD"
-                    ? "border-blue-600 bg-blue-50 shadow-md"
-                    : "border-gray-200 bg-white hover:border-blue-300"
-                }`}
-              >
-                <input
-                  type="radio"
-                  value="CARD"
-                  {...register("paymentOption")}
-                  className="absolute opacity-0"
-                />
-                <div className="flex flex-col items-center text-center">
-                  <div className="text-3xl mb-2">💳</div>
-                  <div className="font-semibold text-gray-800">Card Payment</div>
-                  <p className="text-xs text-gray-500 mt-1">Visa, Mastercard, Apple Pay</p>
-                  {selectedPayment === "CARD" && (
-                    <div className="mt-2 text-blue-600 text-xs font-medium">✓ Selected</div>
-                  )}
-                </div>
-              </label>
-
-              {/* PayPal */}
-              <label
-                className={`relative border-2 rounded-xl p-4 cursor-pointer transition-all ${
-                  selectedPayment === "PAYPAL"
-                    ? "border-blue-600 bg-blue-50 shadow-md"
-                    : "border-gray-200 bg-white hover:border-blue-300"
-                }`}
-              >
-                <input
-                  type="radio"
-                  value="PAYPAL"
-                  {...register("paymentOption")}
-                  className="absolute opacity-0"
-                />
-                <div className="flex flex-col items-center text-center">
-                  <div className="text-3xl mb-2">🅿️</div>
-                  <div className="font-semibold text-gray-800">PayPal</div>
-                  <p className="text-xs text-gray-500 mt-1">Secure online payment</p>
-                  {selectedPayment === "PAYPAL" && (
-                    <div className="mt-2 text-blue-600 text-xs font-medium">✓ Selected</div>
-                  )}
-                </div>
-              </label>
-            </div>
-          </div>
-
-          {/* Submit Button */}
+          {/* Next Button */}
           <button
-            type="submit"
+            type="button"
+            onClick={handleNextClick}
             disabled={!pickupAddress || !destinationAddress || isLoading}
             className={`
               w-full px-8 py-4 rounded-xl text-white font-semibold text-lg transition-all
+              flex items-center justify-center gap-2
               ${
                 pickupAddress && destinationAddress && !isLoading
                   ? "bg-gradient-to-r from-blue-600 to-indigo-600 hover:shadow-xl hover:scale-[1.02] active:scale-[0.98]"
@@ -401,26 +384,174 @@ export default function Booking() {
                 Processing...
               </div>
             ) : (
-              "Confirm Booking"
+              <>
+                Continue to Payment
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                </svg>
+              </>
             )}
           </button>
         </form>
       </div>
 
+      {/* Payment Modal */}
+      {showPaymentModal && (
+        <div 
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              setShowPaymentModal(false);
+            }
+          }}
+        >
+          <div className="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 sm:p-8 relative overflow-hidden">
+            {/* Close Button */}
+            <button
+              onClick={() => setShowPaymentModal(false)}
+              className="absolute top-4 right-4 w-10 h-10 flex items-center justify-center rounded-full bg-gray-100 hover:bg-gray-200 transition-colors z-10"
+            >
+              <X className="w-5 h-5 text-gray-600" />
+            </button>
+
+            {/* Modal Header */}
+            <div className="text-center mb-6">
+              <h2 className="text-2xl font-bold text-gray-900">Choose Payment Method</h2>
+              <p className="text-sm text-gray-500 mt-1">Select how you'd like to pay for your ride</p>
+            </div>
+
+            {/* Trip Summary */}
+            {formData && (
+              <div className="mb-6 p-4 bg-gray-50 rounded-xl border border-gray-100">
+                <div className="flex items-center gap-2 mb-3">
+                  <Shield className="w-4 h-4 text-blue-500" />
+                  <span className="text-xs font-semibold text-gray-600 uppercase tracking-wider">Trip Summary</span>
+                </div>
+                <div className="space-y-2 text-sm">
+                  <div className="flex items-start gap-2">
+                    <MapPin className="w-4 h-4 text-green-500 mt-0.5 flex-shrink-0" />
+                    <span className="text-gray-600">
+                      <span className="font-medium">From:</span> {formData.pickupAddress}
+                    </span>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <MapPin className="w-4 h-4 text-red-500 mt-0.5 flex-shrink-0" />
+                    <span className="text-gray-600">
+                      <span className="font-medium">To:</span> {formData.destinationAddress}
+                    </span>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <Users className="w-4 h-4 text-blue-500 mt-0.5 flex-shrink-0" />
+                    <span className="text-gray-600">
+                      <span className="font-medium">Passengers:</span> {Number(formData.passengers)}
+                      {formData.luggage && Number(formData.luggage) > 0 && ` • Luggage: ${Number(formData.luggage)}`}
+                    </span>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <Calendar className="w-4 h-4 text-purple-500 mt-0.5 flex-shrink-0" />
+                    <span className="text-gray-600">
+                      <span className="font-medium">Pickup:</span> {formatDate(formData.pickupDateTime)}
+                    </span>
+                  </div>
+                  {formData.flightNumber && (
+                    <div className="flex items-start gap-2">
+                      <Plane className="w-4 h-4 text-indigo-500 mt-0.5 flex-shrink-0" />
+                      <span className="text-gray-600">
+                        <span className="font-medium">Flight:</span> {formData.flightNumber}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* Payment Options */}
+            <div className="space-y-3">
+              {/* Pay in Car */}
+              <button
+                onClick={() => handlePaymentSelect("PAY_IN_CAR")}
+                className="w-full p-4 border-2 border-gray-200 rounded-2xl hover:border-blue-500 hover:bg-blue-50/50 transition-all duration-300"
+              >
+                <div className="flex items-center gap-4">
+                  <div className="text-3xl">💵</div>
+                  <div className="flex-1 text-left">
+                    <div className="font-semibold text-gray-800">Pay in Car</div>
+                    <div className="text-xs text-gray-500">Cash or card on arrival</div>
+                  </div>
+                  <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center group-hover:bg-blue-100 transition-colors">
+                    <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                    </svg>
+                  </div>
+                </div>
+              </button>
+
+              {/* Card Payment */}
+              <button
+                onClick={() => handlePaymentSelect("CARD")}
+                className="w-full p-4 border-2 border-gray-200 rounded-2xl hover:border-blue-500 hover:bg-blue-50/50 transition-all duration-300"
+              >
+                <div className="flex items-center gap-4">
+                  <div className="text-3xl">💳</div>
+                  <div className="flex-1 text-left">
+                    <div className="font-semibold text-gray-800">Card Payment</div>
+                    <div className="text-xs text-gray-500">Visa, Mastercard, Apple Pay</div>
+                  </div>
+                  <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center group-hover:bg-blue-100 transition-colors">
+                    <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                    </svg>
+                  </div>
+                </div>
+              </button>
+            </div>
+
+            {/* Cancel Button */}
+            <button
+              onClick={() => setShowPaymentModal(false)}
+              className="w-full mt-4 py-3 text-gray-500 hover:text-gray-700 font-medium text-sm transition-colors"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Loading Overlay */}
+      {isLoading && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 backdrop-blur-sm">
+          <div className="bg-white rounded-2xl p-8 flex flex-col items-center shadow-2xl">
+            <div className="w-16 h-16 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin"></div>
+            <p className="mt-4 text-gray-700 font-medium">Processing your booking...</p>
+            <p className="text-sm text-gray-400">Please wait</p>
+          </div>
+        </div>
+      )}
+
       <style>{`
         @keyframes fade-in {
           from {
             opacity: 0;
-            transform: translateY(-10px);
+            transform: translateY(-10px) scale(0.98);
           }
           to {
             opacity: 1;
-            transform: translateY(0);
+            transform: translateY(0) scale(1);
           }
         }
 
         .animate-fade-in {
           animation: fade-in 0.3s ease-out;
+        }
+
+        @keyframes spin {
+          to {
+            transform: rotate(360deg);
+          }
+        }
+
+        .animate-spin {
+          animation: spin 1s linear infinite;
         }
       `}</style>
     </div>

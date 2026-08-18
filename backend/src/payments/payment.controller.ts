@@ -14,12 +14,15 @@ import {
   getPaymentsService,
   markCashPaymentPaidService,
   refundPaymentService,
-  getRefundedPaymentsService
+  getRefundedPaymentsService,
+  createStripeCheckoutSessionService,
+  getCheckoutPaymentInfoService
 } from "./payment.service";
 import {
   successResponse,
   errorResponse
 } from "../utils/apiResponse";
+import prisma from "../prisma/client";
 
 export async function refundPaymentController(
   req: Request,
@@ -62,6 +65,133 @@ export async function refundPaymentController(
       res,
       error.message ||
       "Refund failed"
+    );
+
+  }
+
+}
+
+
+export async function getCheckoutPaymentInfoController(
+  req: Request,
+  res: Response
+) {
+
+  try {
+
+    const bookingId =
+      String(req.params.bookingId);
+
+
+    if (!bookingId) {
+
+      return errorResponse(
+        res,
+        "Booking ID is required"
+      );
+
+    }
+
+
+    const booking =
+      await getCheckoutPaymentInfoService(
+        bookingId
+      );
+
+
+    return successResponse(
+      res,
+      booking
+    );
+
+
+  } catch (error: any) {
+
+    console.error(
+      "Checkout information error:",
+      error
+    );
+
+
+    return errorResponse(
+      res,
+      error.message ||
+      "Unable to load checkout information"
+    );
+
+  }
+
+}
+
+
+export async function createStripeCheckoutSessionController(
+  req: Request,
+  res: Response
+) {
+
+  try {
+
+    const bookingId =
+      String(req.params.bookingId);
+
+
+    if (!bookingId) {
+
+      return errorResponse(
+        res,
+        "Booking ID is required"
+      );
+
+    }
+
+
+    const rawTipAmount =
+      req.body?.tipAmount ?? 0;
+
+
+    const tipAmount =
+      Number(rawTipAmount);
+
+
+    if (
+      !Number.isFinite(tipAmount) ||
+      tipAmount < 0
+    ) {
+
+      return errorResponse(
+        res,
+        "Invalid tip amount"
+      );
+
+    }
+
+
+    const payment =
+      await createStripeCheckoutSessionService(
+        bookingId,
+        tipAmount
+      );
+
+
+    return successResponse(
+      res,
+      payment,
+      "Stripe checkout session created"
+    );
+
+
+  } catch (error: any) {
+
+    console.error(
+      "Stripe Checkout Error:",
+      error
+    );
+
+
+    return errorResponse(
+      res,
+      error.message ||
+      "Unable to create Stripe checkout session"
     );
 
   }

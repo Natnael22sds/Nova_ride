@@ -218,7 +218,11 @@ model Payment {
 
   transactionId String?
 
+  // Final amount actually charged to the customer
   amount Decimal
+
+  // Optional tip included in the payment
+  tipAmount Decimal @default(0)
 
   currency String @default("CAD")
 
@@ -226,6 +230,10 @@ model Payment {
 
   gatewayFee Decimal?
   netAmount  Decimal?
+
+  // Safe card information for receipts
+  cardBrand String?
+  cardLast4 String?
 
   paidAt DateTime?
 

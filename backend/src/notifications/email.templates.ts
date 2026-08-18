@@ -603,13 +603,83 @@ export function paymentSuccessfulTemplate(
   booking: any,
   payment: any
 ) {
+
+  const cardBrand =
+    payment.cardBrand
+      ? payment.cardBrand.charAt(0).toUpperCase() +
+        payment.cardBrand.slice(1)
+      : null;
+
+
+  const paymentMethod =
+    cardBrand && payment.cardLast4
+      ? `${cardBrand} •••• ${payment.cardLast4}`
+      : payment.provider;
+
+
+  const totalAmount =
+    payment.amount !== undefined &&
+    payment.amount !== null
+      ? Number(payment.amount)
+      : 0;
+
+
+  const tipAmount =
+    payment.tipAmount !== undefined &&
+    payment.tipAmount !== null
+      ? Number(payment.tipAmount)
+      : 0;
+
+
+  const rideFare =
+    Math.max(
+      totalAmount - tipAmount,
+      0
+    );
+
+
+  const formattedRideFare =
+    `CA$${rideFare.toFixed(2)}`;
+
+
+  const formattedTip =
+    `CA$${tipAmount.toFixed(2)}`;
+
+
+  const formattedTotal =
+    `CA$${totalAmount.toFixed(2)}`;
+
+
+  const tipRow =
+    tipAmount > 0
+      ? `
+<tr>
+<td style="
+    padding:10px 0;
+    color:#666;
+">
+<strong>Driver Tip</strong>
+</td>
+
+<td style="
+    padding:10px 0;
+    text-align:right;
+">
+${formattedTip}
+</td>
+</tr>
+`
+      : "";
+
+
   return `
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
 <meta charset="UTF-8">
-<title>Payment Successful</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Payment Successful - NovaRide</title>
 </head>
 
 <body style="
@@ -629,21 +699,45 @@ export function paymentSuccessfulTemplate(
     padding:40px;
 ">
 
+
+<!-- Header -->
+
+<div style="
+    text-align:center;
+    margin-bottom:30px;
+">
+
 <h2 style="
-    margin-top:0;
-    margin-bottom:24px;
+    margin:0 0 10px 0;
     color:#2e7d32;
+    font-size:26px;
 ">
 Payment Successful
 </h2>
+
+<p style="
+    margin:0;
+    color:#666;
+    font-size:15px;
+">
+Your payment has been successfully processed.
+</p>
+
+</div>
+
 
 <p>
 Hello <strong>${booking.customerName}</strong>,
 </p>
 
-<p>
-We've successfully received your payment for your NovaRide booking. Your transaction has been completed successfully.
+
+<p style="
+    line-height:1.6;
+">
+We've successfully received your payment for your NovaRide booking.
+Your transaction has been completed successfully.
 </p>
+
 
 <hr style="
     border:none;
@@ -651,51 +745,192 @@ We've successfully received your payment for your NovaRide booking. Your transac
     margin:28px 0;
 ">
 
-<h3 style="margin-bottom:18px;">
+
+<!-- Payment Details -->
+
+<h3 style="
+    margin:0 0 18px 0;
+    font-size:19px;
+">
 Payment Details
 </h3>
+
 
 <table style="
     width:100%;
     border-collapse:collapse;
 ">
 
-<tr>
-<td style="padding:10px 0; color:#666;"><strong>Booking Reference</strong></td>
-<td style="padding:10px 0;">${booking.bookingReference}</td>
-</tr>
+
+<!-- Booking Reference -->
 
 <tr>
-<td style="padding:10px 0; color:#666;"><strong>Amount Paid</strong></td>
-<td style="padding:10px 0;">
-${payment.amount} ${payment.currency}
+
+<td style="
+    padding:10px 0;
+    color:#666;
+">
+<strong>Booking Reference</strong>
 </td>
+
+<td style="
+    padding:10px 0;
+    text-align:right;
+">
+${booking.bookingReference}
+</td>
+
 </tr>
 
-<tr>
-<td style="padding:10px 0; color:#666;"><strong>Payment Method</strong></td>
-<td style="padding:10px 0;">${payment.provider}</td>
-</tr>
+
+<!-- Ride Fare -->
 
 <tr>
-<td style="padding:10px 0; color:#666;"><strong>Status</strong></td>
-<td style="padding:10px 0;">
+
+<td style="
+    padding:10px 0;
+    color:#666;
+">
+<strong>Ride Fare</strong>
+</td>
+
+<td style="
+    padding:10px 0;
+    text-align:right;
+">
+${formattedRideFare}
+</td>
+
+</tr>
+
+
+<!-- Driver Tip -->
+
+${tipRow}
+
+
+<!-- Total -->
+
+<tr>
+
+<td style="
+    padding:14px 0 10px 0;
+    color:#333;
+    border-top:1px solid #e5e5e5;
+">
+<strong>Total Paid</strong>
+</td>
+
+<td style="
+    padding:14px 0 10px 0;
+    text-align:right;
+    font-weight:700;
+    font-size:16px;
+    border-top:1px solid #e5e5e5;
+">
+${formattedTotal}
+</td>
+
+</tr>
+
+
+<!-- Payment Method -->
+
+<tr>
+
+<td style="
+    padding:10px 0;
+    color:#666;
+">
+<strong>Payment Method</strong>
+</td>
+
+<td style="
+    padding:10px 0;
+    text-align:right;
+">
+${paymentMethod}
+</td>
+
+</tr>
+
+
+<!-- Status -->
+
+<tr>
+
+<td style="
+    padding:10px 0;
+    color:#666;
+">
+<strong>Status</strong>
+</td>
+
+<td style="
+    padding:10px 0;
+    text-align:right;
+">
+
 <span style="
     color:#2e7d32;
     font-weight:600;
 ">
-Paid
+Paid ✓
 </span>
+
 </td>
+
 </tr>
 
+
 </table>
+
 
 <hr style="
     border:none;
     border-top:1px solid #e5e5e5;
     margin:28px 0;
 ">
+
+
+<!-- Tip Thank You -->
+
+${
+  tipAmount > 0
+    ? `
+<div style="
+    background:#f1f8f4;
+    border:1px solid #c8e6c9;
+    border-left:4px solid #2e7d32;
+    border-radius:8px;
+    padding:18px;
+    margin-bottom:28px;
+">
+
+<h3 style="
+    margin:0 0 10px 0;
+    color:#2e7d32;
+    font-size:18px;
+">
+Thank You for Your Tip!
+</h3>
+
+<p style="
+    margin:0;
+    line-height:1.6;
+">
+We truly appreciate your generosity. Your
+<strong>${formattedTip}</strong>
+tip has been included with your payment.
+</p>
+
+</div>
+`
+    : ""
+}
+
+
+<!-- Cancellation & Refund Policy -->
 
 <div style="
     background:#fff8e1;
@@ -714,29 +949,111 @@ Paid
 Cancellation & Refund Policy
 </h3>
 
-<p style="margin:0 0 12px 0; line-height:1.6;">
-If you need to cancel your booking, please contact our Customer Support team as soon as possible. Refund requests are only eligible if your booking is cancelled more than <strong>1 hour before your scheduled pickup time</strong>.
+
+<p style="
+    margin:0 0 12px 0;
+    line-height:1.6;
+">
+If you need to cancel your booking, please contact our Customer Support
+team as soon as possible. Refund requests are only eligible if your
+booking is cancelled more than <strong>1 hour before your scheduled
+pickup time</strong>.
 </p>
 
-<p style="margin:0 0 8px 0; line-height:1.6;">
+
+<p style="
+    margin:0 0 8px 0;
+    line-height:1.6;
+">
+
 <strong>Email:</strong>
-<a href="mailto:novaridecustomerservice@gmail.com" style="color:#1565c0; text-decoration:none;">
+
+<a
+href="mailto:novaridecustomerservice@gmail.com"
+style="
+    color:#1565c0;
+    text-decoration:none;
+">
 novaridecustomerservice@gmail.com
 </a>
+
 </p>
 
-<p style="margin:0; line-height:1.6;">
+
+<p style="
+    margin:0;
+    line-height:1.6;
+">
+
 <strong>Phone:</strong>
-<a href="tel:+19028802719" style="color:#1565c0; text-decoration:none;">
+
+<a
+href="tel:+19028802719"
+style="
+    color:#1565c0;
+    text-decoration:none;
+">
 +1 (902) 880-2719
 </a>
+
 </p>
 
 </div>
 
-<p style="margin-bottom:0; line-height:1.6;">
-Please keep this email for your records. If you have any questions regarding your payment or your booking, our Customer Support team will be happy to assist you.
+
+<p style="
+    margin-bottom:28px;
+    line-height:1.6;
+">
+Please keep this email for your records. If you have any questions
+regarding your payment or your booking, our Customer Support team
+will be happy to assist you.
 </p>
+
+
+<!-- Business Footer -->
+
+<hr style="
+    border:none;
+    border-top:1px solid #e5e5e5;
+    margin:28px 0 24px 0;
+">
+
+
+<div style="
+    text-align:center;
+    color:#777;
+    font-size:13px;
+    line-height:1.7;
+">
+
+<p style="
+    margin:0 0 6px 0;
+    font-weight:600;
+    color:#444;
+">
+NovaRide
+</p>
+
+
+<p style="
+    margin:0;
+">
+113 Beech Tree Run<br>
+Beechville, NS<br>
+B3T 2G5<br>
+Canada
+</p>
+
+
+<p style="
+    margin:12px 0 0 0;
+">
+novaride.ca
+</p>
+
+</div>
+
 
 </div>
 

@@ -7,7 +7,12 @@ import {
   markPaymentPaidController,
   markPaymentFailedController,
   getPaymentsController,
-  refundPaymentController
+  refundPaymentController,
+  completeCashPaymentController,
+  getRefundedPaymentsController,
+  createStripeCheckoutSessionController,
+  getCheckoutPaymentInfoController,
+
 } from "./payment.controller";
 
 import {
@@ -18,28 +23,59 @@ import {
   authorizeRoles
 } from "../middlewares/role.middleware";
 
-import {
-  completeCashPaymentController,
-  getRefundedPaymentsController
-} from "./payment.controller";
-
-import { stripeWebhookHandler } from "./stripe.webhook";
 
 
 const router = Router();
 
 
+// =================================
 // Create payment
+// =================================
+
 router.post(
   "/",
   authMiddleware,
-  authorizeRoles("ADMIN","DISPATCHER"),
+  authorizeRoles(
+    "ADMIN",
+    "DISPATCHER"
+  ),
   createPaymentController
 );
 
+// =================================
+// Public checkout information
+// =================================
+//
+// Customer does not need an account.
+// Only safe payment information is returned.
+//
+
+router.get(
+  "/checkout/:bookingId",
+  getCheckoutPaymentInfoController
+);
+
+// =================================
+// Stripe Checkout
+// Customer payment + optional tip
+// =================================
+//
+// IMPORTANT:
+// No authentication here.
+// Customers receive this link by email
+// and do not need an account.
+//
+
+router.post(
+  "/stripe/checkout/:bookingId",
+  createStripeCheckoutSessionController
+);
 
 
+// =================================
 // Refund payment
+// =================================
+
 router.post(
   "/:bookingId/refund",
   authMiddleware,
@@ -50,67 +86,110 @@ router.post(
   refundPaymentController
 );
 
+
+// =================================
+// Refunded payments
+// =================================
+
 router.get(
   "/refunds",
   authMiddleware,
-  authorizeRoles("ADMIN","DISPATCHER"),
+  authorizeRoles(
+    "ADMIN",
+    "DISPATCHER"
+  ),
   getRefundedPaymentsController
 );
 
 
+// =================================
 // All payments
+// =================================
+
 router.get(
   "/",
   authMiddleware,
-  authorizeRoles("ADMIN","DISPATCHER"),
+  authorizeRoles(
+    "ADMIN",
+    "DISPATCHER"
+  ),
   getPaymentsController
 );
 
 
-// Payment by id
+// =================================
+// Payment by ID
+// =================================
+
 router.get(
   "/:id",
   authMiddleware,
-  authorizeRoles("ADMIN","DISPATCHER"),
+  authorizeRoles(
+    "ADMIN",
+    "DISPATCHER"
+  ),
   getPaymentController
 );
 
 
+// =================================
 // Payment for booking
+// =================================
+
 router.get(
   "/booking/:bookingId",
   authMiddleware,
-  authorizeRoles("ADMIN","DISPATCHER"),
+  authorizeRoles(
+    "ADMIN",
+    "DISPATCHER"
+  ),
   getBookingPaymentController
 );
 
 
-// Mark paid
+// =================================
+// Mark payment paid
+// =================================
+
 router.patch(
   "/:id/pay",
   authMiddleware,
-  authorizeRoles("ADMIN","DISPATCHER"),
+  authorizeRoles(
+    "ADMIN",
+    "DISPATCHER"
+  ),
   markPaymentPaidController
 );
 
 
-// Mark failed
+// =================================
+// Mark payment failed
+// =================================
+
 router.patch(
   "/:id/fail",
   authMiddleware,
-  authorizeRoles("ADMIN","DISPATCHER"),
+  authorizeRoles(
+    "ADMIN",
+    "DISPATCHER"
+  ),
   markPaymentFailedController
 );
 
+
+// =================================
+// Complete cash payment
+// =================================
+
 router.patch(
- "/cash/:bookingId/complete",
- authMiddleware,
- authorizeRoles(
-   "ADMIN",
-   "DISPATCHER",
-   "DRIVER"
- ),
- completeCashPaymentController
+  "/cash/:bookingId/complete",
+  authMiddleware,
+  authorizeRoles(
+    "ADMIN",
+    "DISPATCHER",
+    "DRIVER"
+  ),
+  completeCashPaymentController
 );
 
 

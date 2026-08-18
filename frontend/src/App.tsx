@@ -17,6 +17,7 @@ import Home from "./pages/Home";
 import About from "./pages/About";
 import HowItWorks from "./pages/Home";
 import CompleteTrip from "./pages/CompleteTrip";
+import Payment from "./pages/Payment";
 import {
  NotificationProvider
 } from "./context/NotificationContext";
@@ -44,6 +45,11 @@ export default function App() {
         <Route
           path="/HowItWorks"
           element={<HowItWorks />}
+        />
+
+        <Route
+          path="/payment/:bookingId"
+          element={<Payment />}
         />
 
 

@@ -310,25 +310,42 @@ export async function approveBookingService(
   approvedFare: number
 ) {
 
-  const booking = await prisma.booking.findUnique({
-    where: {
-      id: bookingId
-    }
-  });
+  const booking =
+    await prisma.booking.findUnique({
+      where: {
+        id: bookingId
+      }
+    });
 
 
   if (!booking) {
-    throw new Error("Booking not found");
+
+    throw new Error(
+      "Booking not found"
+    );
+
   }
 
 
-  if (booking.bookingStatus === "APPROVED") {
-    throw new Error("Booking is already approved");
+  if (
+    booking.bookingStatus === "APPROVED"
+  ) {
+
+    throw new Error(
+      "Booking is already approved"
+    );
+
   }
 
 
-  if (approvedFare <= 0) {
-    throw new Error("Approved fare must be greater than zero");
+  if (
+    approvedFare <= 0
+  ) {
+
+    throw new Error(
+      "Approved fare must be greater than zero"
+    );
+
   }
 
 
@@ -342,13 +359,15 @@ export async function approveBookingService(
 
       data: {
 
-        bookingStatus: "APPROVED",
+        bookingStatus:
+          "APPROVED",
 
         approvedFare,
 
         approvedById,
 
-        approvedAt: new Date()
+        approvedAt:
+          new Date()
 
       }
 
@@ -360,11 +379,24 @@ export async function approveBookingService(
     approvedBooking.pickupAddress
       ?.toLowerCase()
       .includes("airport") ||
+
     approvedBooking.pickupAddress
       ?.toLowerCase()
       .includes("halifax stanfield");
 
 
+
+  // --------------------------------------------------
+  // Payment link
+  // --------------------------------------------------
+  // IMPORTANT:
+  // We no longer create the Stripe Checkout session
+  // here.
+  //
+  // The customer must first select their optional tip.
+  // The Pay Now button therefore points to the NovaRide
+  // payment page.
+  // --------------------------------------------------
 
   let paymentLink: string | null = null;
 
@@ -372,39 +404,13 @@ export async function approveBookingService(
 
   try {
 
-
-    if (approvedBooking.paymentOption === "CARD") {
-
-
-      const payment =
-        await createStripeCheckoutSessionService(
-          approvedBooking.id
-        );
-
-
-      paymentLink = payment.paymentUrl;
-
-
-    }
-
-
-    else if (
+    if (
+      approvedBooking.paymentOption === "CARD" ||
       approvedBooking.paymentOption === "PAYPAL"
     ) {
 
-
-      const order =
-        await createPayPalOrderService(
-          approvedBooking.id
-        );
-
-
       paymentLink =
-        order.links?.find(
-          (link: any) =>
-            link.rel === "approve"
-        )?.href ?? null;
-
+        `${process.env.FRONTEND_URL}/payment/${approvedBooking.id}`;
 
     }
 
@@ -412,34 +418,28 @@ export async function approveBookingService(
 
     if (isAirportPickup) {
 
-
       await sendAirportBookingApprovedNotification(
         approvedBooking,
         paymentLink
       );
 
-
     } else {
-
 
       await sendBookingApprovedNotification(
         approvedBooking,
         paymentLink
       );
 
-
     }
-
+    
 
 
   } catch (error) {
-
 
     console.error(
       "Booking approval notification failed:",
       error
     );
-
 
   }
 

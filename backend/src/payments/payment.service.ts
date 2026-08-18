@@ -22,7 +22,8 @@ import {
 
 
 export async function createStripeCheckoutSessionService(
-  bookingId: string
+  bookingId: string,
+  tipAmount: number = 0
 ) {
 
   const booking =
@@ -35,7 +36,6 @@ export async function createStripeCheckoutSessionService(
     });
 
 
-
   if (!booking) {
 
     throw new Error(
@@ -43,7 +43,6 @@ export async function createStripeCheckoutSessionService(
     );
 
   }
-
 
 
   if (
@@ -57,7 +56,6 @@ export async function createStripeCheckoutSessionService(
   }
 
 
-
   if (
     booking.paymentOption !== "CARD"
   ) {
@@ -69,7 +67,6 @@ export async function createStripeCheckoutSessionService(
   }
 
 
-
   if (
     booking.paymentStatus === "PAID"
   ) {
@@ -79,7 +76,6 @@ export async function createStripeCheckoutSessionService(
     );
 
   }
-
 
 
   // Dispatcher approved fare check
@@ -94,6 +90,67 @@ export async function createStripeCheckoutSessionService(
   }
 
 
+  // --------------------------------------------------
+  // Validate tip amount
+  // --------------------------------------------------
+
+  if (
+    !Number.isFinite(tipAmount) ||
+    tipAmount < 0
+  ) {
+
+    throw new Error(
+      "Invalid tip amount."
+    );
+
+  }
+
+
+  // Round tip to two decimal places
+  tipAmount =
+    Math.round(tipAmount * 100) / 100;
+
+
+  // Optional maximum tip protection
+  // Prevents accidental or malicious huge tips.
+  const maximumTip =
+    Number(booking.approvedFare) * 2;
+
+
+  if (
+    tipAmount > maximumTip
+  ) {
+
+    throw new Error(
+      "Tip amount exceeds the allowed maximum."
+    );
+
+  }
+
+
+  // --------------------------------------------------
+  // Convert amounts to Stripe cents
+  // --------------------------------------------------
+
+  const approvedFare =
+    Number(booking.approvedFare);
+
+
+  const fareInCents =
+    Math.round(
+      approvedFare * 100
+    );
+
+
+  const tipInCents =
+    Math.round(
+      tipAmount * 100
+    );
+
+
+  // --------------------------------------------------
+  // Find or create payment record
+  // --------------------------------------------------
 
   const existingPayment =
     await prisma.payment.findUnique({
@@ -103,7 +160,6 @@ export async function createStripeCheckoutSessionService(
       }
 
     });
-
 
 
   if (!existingPayment) {
@@ -116,8 +172,12 @@ export async function createStripeCheckoutSessionService(
 
         provider: "STRIPE",
 
+        // Final amount will be updated after
+        // Stripe successfully processes payment.
         amount:
-          booking.approvedFare,
+          approvedFare + tipAmount,
+
+        tipAmount,
 
         currency: "CAD",
 
@@ -127,9 +187,95 @@ export async function createStripeCheckoutSessionService(
 
     });
 
+  } else if (
+    existingPayment.status === "PENDING"
+  ) {
+
+    // Update the pending payment with the
+    // customer's currently selected tip.
+    await prisma.payment.update({
+
+      where: {
+        bookingId
+      },
+
+      data: {
+
+        amount:
+          approvedFare + tipAmount,
+
+        tipAmount
+
+      }
+
+    });
+
   }
 
 
+  // --------------------------------------------------
+  // Create Stripe Checkout Session
+  // --------------------------------------------------
+
+  const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = [
+
+    {
+
+      price_data: {
+
+        currency: "cad",
+
+        product_data: {
+
+        name:
+          `NovaRide Ride Fare - ${booking.bookingReference}`,
+
+          description:
+            `${booking.pickupAddress} → ${booking.destinationAddress}`
+
+        },
+
+        unit_amount:
+          fareInCents
+
+      },
+
+      quantity: 1
+
+    }
+
+  ];
+
+
+  // Only add the tip line item when the customer
+  // actually selected a tip.
+  if (
+    tipInCents > 0
+  ) {
+
+    lineItems.push({
+
+      price_data: {
+
+        currency: "cad",
+
+        product_data: {
+
+          name:
+            "Driver Tip"
+
+        },
+
+        unit_amount:
+          tipInCents
+
+      },
+
+      quantity: 1
+
+    });
+
+  }
 
 
   const session =
@@ -140,58 +286,19 @@ export async function createStripeCheckoutSessionService(
       ],
 
 
-
-      line_items: [
-
-        {
-
-          price_data: {
-
-            currency: "cad",
-
-
-
-            product_data: {
-
-              name:
-                `NovaRide Booking ${booking.bookingReference}`,
-
-              description:
-                `${booking.pickupAddress} → ${booking.destinationAddress}`
-
-            },
-
-
-
-            unit_amount:
-              Math.round(
-                booking.approvedFare * 100
-              )
-
-          },
-
-
-
-          quantity: 1
-
-        }
-
-      ],
-
+      line_items:
+        lineItems,
 
 
       mode: "payment",
-
 
 
       success_url:
         `${process.env.FRONTEND_URL}/PaymentSuccessStripe`,
 
 
-
       cancel_url:
         `${process.env.FRONTEND_URL}/payment-cancel`,
-
 
 
       metadata: {
@@ -200,12 +307,14 @@ export async function createStripeCheckoutSessionService(
           booking.id,
 
         bookingReference:
-          booking.bookingReference
+          booking.bookingReference,
+
+        tipAmount:
+          tipAmount.toFixed(2)
 
       }
 
     });
-
 
 
   return {
@@ -1030,6 +1139,109 @@ export async function getPaymentsService() {
 
 }
 
+export async function getCheckoutPaymentInfoService(
+  bookingId: string
+) {
+
+  const booking =
+    await prisma.booking.findUnique({
+
+      where: {
+        id: bookingId
+      },
+
+      select: {
+        id: true,
+        bookingReference: true,
+        customerName: true,
+        pickupAddress: true,
+        destinationAddress: true,
+        approvedFare: true,
+        bookingStatus: true,
+        paymentOption: true,
+        paymentStatus: true
+      }
+
+    });
+
+
+  if (!booking) {
+
+    throw new Error(
+      "Booking not found"
+    );
+
+  }
+
+
+  if (
+    booking.bookingStatus !== "APPROVED"
+  ) {
+
+    throw new Error(
+      "This booking is not approved for payment."
+    );
+
+  }
+
+
+  if (
+    booking.approvedFare === null
+  ) {
+
+    throw new Error(
+      "Approved fare is not available."
+    );
+
+  }
+
+
+  if (
+    booking.paymentStatus === "PAID"
+  ) {
+
+    throw new Error(
+      "This booking has already been paid."
+    );
+
+  }
+
+
+  if (
+    booking.paymentOption !== "CARD"
+  ) {
+
+    throw new Error(
+      "This booking is not using card payment."
+    );
+
+  }
+
+
+  return {
+
+    bookingId:
+      booking.id,
+
+    bookingReference:
+      booking.bookingReference,
+
+    customerName:
+      booking.customerName,
+
+    pickupAddress:
+      booking.pickupAddress,
+
+    destinationAddress:
+      booking.destinationAddress,
+
+    approvedFare:
+      Number(booking.approvedFare)
+
+  };
+
+}
+
 export async function handleStripePaymentSucceeded(
   session: Stripe.Checkout.Session
 ) {
@@ -1047,6 +1259,88 @@ export async function handleStripePaymentSucceeded(
   }
 
 
+  const paymentIntentId =
+    session.payment_intent as string;
+
+
+  if (!paymentIntentId) {
+
+    throw new Error(
+      "Stripe PaymentIntent ID missing from session"
+    );
+
+  }
+
+
+  // --------------------------------------------------
+  // Get the actual amount charged by Stripe
+  // --------------------------------------------------
+
+  const totalAmount =
+    session.amount_total !== null &&
+    session.amount_total !== undefined
+      ? session.amount_total / 100
+      : null;
+
+
+  if (totalAmount === null) {
+
+    throw new Error(
+      "Stripe session total amount is missing"
+    );
+
+  }
+
+
+  // --------------------------------------------------
+  // Get the tip amount from Stripe metadata
+  // --------------------------------------------------
+
+  const tipAmount =
+    session.metadata?.tipAmount
+      ? Number(session.metadata.tipAmount)
+      : 0;
+
+
+  if (
+    !Number.isFinite(tipAmount) ||
+    tipAmount < 0
+  ) {
+
+    throw new Error(
+      "Invalid tip amount in Stripe metadata"
+    );
+
+  }
+
+
+  // --------------------------------------------------
+  // Retrieve the PaymentIntent and expand PaymentMethod
+  // --------------------------------------------------
+
+  const paymentIntent =
+    await stripe.paymentIntents.retrieve(
+      paymentIntentId,
+      {
+        expand: ["payment_method"]
+      }
+    );
+
+
+  // Get the PaymentMethod used for the payment
+  const paymentMethod =
+    paymentIntent.payment_method as Stripe.PaymentMethod | null;
+
+
+  // Safe card information from Stripe
+  const cardBrand =
+    paymentMethod?.card?.brand ?? null;
+
+
+  const cardLast4 =
+    paymentMethod?.card?.last4 ?? null;
+
+
 
   const result =
     await prisma.$transaction(async (tx) => {
@@ -1055,19 +1349,18 @@ export async function handleStripePaymentSucceeded(
       const payment =
         await tx.payment.findUnique({
 
-          where:{
+          where: {
             bookingId
           },
 
-          include:{
-            booking:true
+          include: {
+            booking: true
           }
 
         });
 
 
-
-      if(!payment){
+      if (!payment) {
 
         throw new Error(
           "Payment record not found"
@@ -1076,32 +1369,49 @@ export async function handleStripePaymentSucceeded(
       }
 
 
-
       // Prevent duplicate webhook processing
-
-      if(payment.status === "PAID"){
+      if (payment.status === "PAID") {
 
         return payment;
 
       }
 
 
-
+      // --------------------------------------------------
+      // Update payment with final Stripe amount + tip
+      // --------------------------------------------------
 
       const updatedPayment =
         await tx.payment.update({
 
-          where:{
+          where: {
             bookingId
           },
 
-          data:{
+          data: {
 
-            status:"PAID",
+            // Actual total charged by Stripe
+            amount:
+              totalAmount,
+
+
+            // Tip selected by customer
+            tipAmount:
+              tipAmount,
+
+
+            status:
+              "PAID",
 
 
             transactionId:
-              session.payment_intent as string,
+              paymentIntentId,
+
+
+            cardBrand,
+
+
+            cardLast4,
 
 
             paidAt:
@@ -1110,23 +1420,26 @@ export async function handleStripePaymentSucceeded(
           },
 
 
-          include:{
-            booking:true
+          include: {
+
+            booking: true
+
           }
 
         });
 
 
-
-
+      // --------------------------------------------------
+      // Update booking payment status
+      // --------------------------------------------------
 
       await tx.booking.update({
 
-        where:{
-          id:bookingId
+        where: {
+          id: bookingId
         },
 
-        data:{
+        data: {
 
           paymentStatus:
             "PAID"
@@ -1136,20 +1449,17 @@ export async function handleStripePaymentSucceeded(
       });
 
 
-
       return updatedPayment;
-
 
     });
 
 
 
-
-
-  // Send email after database update
+  // --------------------------------------------------
+  // Send payment successful email
+  // --------------------------------------------------
 
   try {
-
 
     await sendPaymentSuccessfulNotification(
       result.booking,
@@ -1157,14 +1467,12 @@ export async function handleStripePaymentSucceeded(
     );
 
 
-  } catch(error){
-
+  } catch (error) {
 
     console.error(
       "Stripe payment email failed:",
       error
     );
-
 
   }
 

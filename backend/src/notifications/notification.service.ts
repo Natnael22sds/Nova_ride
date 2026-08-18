@@ -24,19 +24,41 @@ export async function sendAirportBookingApprovedNotification(
 
   let paymentMessage = "";
 
-  if (booking.paymentOption === "CARD") {
-    paymentMessage = `
-      <div style="background:#f0f7ff; border-radius:8px; padding:20px 24px; margin:16px 0 8px 0;">
-        <p style="margin:0 0 6px 0; font-size:13px; color:#64748b; letter-spacing:0.3px; text-transform:uppercase;">
-          Pay with Card
-        </p>
-        <p style="margin:0 0 20px 0; font-size:28px; color:#003087; font-weight:700; letter-spacing:-0.5px;">
-          $${booking.approvedFare} CAD
-        </p>
-        ${
-          paymentLink
-            ? `
-              <a href="${paymentLink}" style="
+if (booking.paymentOption === "CARD") {
+  paymentMessage = `
+    <div style="
+      background:#f0f7ff;
+      border-radius:8px;
+      padding:20px 24px;
+      margin:16px 0 8px 0;
+    ">
+
+      <p style="
+        margin:0 0 6px 0;
+        font-size:13px;
+        color:#64748b;
+        letter-spacing:0.3px;
+        text-transform:uppercase;
+      ">
+        Pay with Card
+      </p>
+
+      <p style="
+        margin:0 0 20px 0;
+        font-size:28px;
+        color:#003087;
+        font-weight:700;
+        letter-spacing:-0.5px;
+      ">
+        $${Number(booking.approvedFare).toFixed(2)} CAD
+      </p>
+
+      ${
+        paymentLink
+          ? `
+            <a
+              href="${paymentLink}"
+              style="
                 background:#003087;
                 color:#fff;
                 padding:14px 32px;
@@ -45,21 +67,34 @@ export async function sendAirportBookingApprovedNotification(
                 display:inline-block;
                 font-weight:600;
                 font-size:15px;
-                transition:background 0.2s;
                 letter-spacing:0.3px;
-              ">
-                Pay Now →
-              </a>
-            `
-            : `
-              <p style="margin:0; color:#94a3b8; font-size:14px;">
-                Payment link coming soon
-              </p>
-            `
-        }
-      </div>
-    `;
-  } else if (booking.paymentOption === "PAYPAL") {
+              "
+            >
+              Pay Now →
+            </a>
+
+            <p style="
+              margin:12px 0 0 0;
+              font-size:12px;
+              color:#64748b;
+            ">
+              You can add an optional tip for your driver before payment.
+            </p>
+          `
+          : `
+            <p style="
+              margin:0;
+              color:#94a3b8;
+              font-size:14px;
+            ">
+              Payment link coming soon
+            </p>
+          `
+      }
+
+    </div>
+  `;
+} else if (booking.paymentOption === "PAYPAL") {
     paymentMessage = `
       <div style="background:#f0f7ff; border-radius:8px; padding:20px 24px; margin:16px 0 8px 0;">
         <p style="margin:0 0 6px 0; font-size:13px; color:#64748b; letter-spacing:0.3px; text-transform:uppercase;">
@@ -190,7 +225,7 @@ export async function sendAirportBookingApprovedNotification(
       <p style="margin:0 0 2px 0; font-size:15px; color:#0f172a;">
         ↓ ${booking.pickupAddress}
       </p>
-      <p style="margin:0; font-size:15px; color:#94a3b8;">
+      <p style="margin:0; font-size:15px; color:#0f172a;">
          ${booking.destinationAddress}
       </p>
     </div>
@@ -458,98 +493,142 @@ export async function sendBookingApprovedNotification(
 
   let paymentMessage = "";
 
+  // ============================================
+  // CARD PAYMENT
+  // ============================================
+
   if (booking.paymentOption === "CARD") {
+
     paymentMessage = `
-      <div style="background:#f0f7ff; border-radius:8px; padding:20px 24px; margin:16px 0 8px 0;">
-        <p style="margin:0 0 6px 0; font-size:13px; color:#64748b; letter-spacing:0.3px; text-transform:uppercase;">
+      <div style="
+        background:#f0f7ff;
+        border-radius:8px;
+        padding:20px 24px;
+        margin:16px 0 8px 0;
+      ">
+
+        <p style="
+          margin:0 0 6px 0;
+          font-size:13px;
+          color:#64748b;
+          letter-spacing:0.3px;
+          text-transform:uppercase;
+        ">
           Pay with Card
         </p>
-        <p style="margin:0 0 20px 0; font-size:28px; color:#003087; font-weight:700; letter-spacing:-0.5px;">
-          $${booking.approvedFare} CAD
+
+        <p style="
+          margin:0 0 20px 0;
+          font-size:28px;
+          color:#003087;
+          font-weight:700;
+          letter-spacing:-0.5px;
+        ">
+          $${Number(booking.approvedFare).toFixed(2)} CAD
         </p>
+
         ${
           paymentLink
             ? `
-              <a href="${paymentLink}" style="
-                background:#003087;
-                color:#fff;
-                padding:14px 32px;
-                border-radius:8px;
-                text-decoration:none;
-                display:inline-block;
-                font-weight:600;
-                font-size:15px;
-                transition:background 0.2s;
-                letter-spacing:0.3px;
-              ">
+              <a
+                href="${paymentLink}"
+                style="
+                  background:#003087;
+                  color:#ffffff;
+                  padding:14px 32px;
+                  border-radius:8px;
+                  text-decoration:none;
+                  display:inline-block;
+                  font-weight:600;
+                  font-size:15px;
+                  letter-spacing:0.3px;
+                "
+              >
                 Pay Now →
               </a>
-            `
-            : `
-              <p style="margin:0; color:#94a3b8; font-size:14px;">
-                Payment link coming soon
-              </p>
-            `
-        }
-      </div>
-    `;
-  } else if (booking.paymentOption === "PAYPAL") {
-    paymentMessage = `
-      <div style="background:#f0f7ff; border-radius:8px; padding:20px 24px; margin:16px 0 8px 0;">
-        <p style="margin:0 0 6px 0; font-size:13px; color:#64748b; letter-spacing:0.3px; text-transform:uppercase;">
-          Pay with PayPal
-        </p>
-        <p style="margin:0 0 20px 0; font-size:28px; color:#003087; font-weight:700; letter-spacing:-0.5px;">
-          $${booking.approvedFare} CAD
-        </p>
-        ${
-          paymentLink
-            ? `
-              <a href="${paymentLink}" style="
-                background:#003087;
-                color:#fff;
-                padding:14px 32px;
-                border-radius:8px;
-                text-decoration:none;
-                display:inline-block;
-                font-weight:600;
-                font-size:15px;
-                transition:background 0.2s;
-                letter-spacing:0.3px;
+
+              <p style="
+                margin:12px 0 0 0;
+                font-size:12px;
+                color:#64748b;
               ">
-                Pay with PayPal →
-              </a>
+                You can add an optional tip for your driver before completing payment.
+              </p>
             `
             : `
-              <p style="margin:0; color:#94a3b8; font-size:14px;">
+              <p style="
+                margin:0;
+                color:#94a3b8;
+                font-size:14px;
+              ">
                 Payment link coming soon
               </p>
             `
         }
+
       </div>
     `;
-  } else {
+
+  }
+
+  // ============================================
+  // CASH PAYMENT
+  // ============================================
+
+  else {
+
     paymentMessage = `
-      <div style="background:#f0fdf4; border-radius:8px; padding:20px 24px; margin:16px 0 8px 0; border:1px solid #dcfce7;">
-        <p style="margin:0 0 4px 0; font-size:16px; font-weight:600; color:#166534;">
+      <div style="
+        background:#f0fdf4;
+        border-radius:8px;
+        padding:20px 24px;
+        margin:16px 0 8px 0;
+        border:1px solid #dcfce7;
+      ">
+
+        <p style="
+          margin:0 0 4px 0;
+          font-size:16px;
+          font-weight:600;
+          color:#166534;
+        ">
           💵 Pay in Car
         </p>
-        <p style="margin:0; font-size:14px; color:#14532d;">
+
+        <p style="
+          margin:0;
+          font-size:14px;
+          color:#14532d;
+        ">
           Pay the driver upon arrival
         </p>
+
       </div>
     `;
   }
+
+
+  // ============================================
+  // EMAIL HTML
+  // ============================================
 
   const html = `
 <!DOCTYPE html>
 <html>
 
 <head>
+
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
   <title>Booking Approved</title>
+
 </head>
+
 
 <body style="
   margin:0;
@@ -560,6 +639,7 @@ export async function sendBookingApprovedNotification(
   line-height:1.6;
 ">
 
+
 <div style="
   max-width:600px;
   margin:0 auto;
@@ -569,19 +649,31 @@ export async function sendBookingApprovedNotification(
   box-shadow:0 4px 24px rgba(0,0,0,0.06);
 ">
 
-  <!-- Header -->
+
+  <!-- ========================================= -->
+  <!-- HEADER -->
+  <!-- ========================================= -->
+
   <div style="
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
     margin-bottom:28px;
     padding-bottom:24px;
     border-bottom:2px solid #f1f5f9;
   ">
-    <span style="font-size:24px; font-weight:700; color:#003087; letter-spacing:-0.5px;">NovaRide</span>
+
+    <div style="
+      font-size:24px;
+      font-weight:700;
+      color:#003087;
+      letter-spacing:-0.5px;
+      margin-bottom:12px;
+    ">
+      NovaRide
+    </div>
+
+
     <span style="
       background:#16a34a;
-      color:#fff;
+      color:#ffffff;
       font-size:13px;
       font-weight:600;
       padding:6px 18px;
@@ -590,17 +682,38 @@ export async function sendBookingApprovedNotification(
     ">
       ✓ Approved
     </span>
+
   </div>
 
-  <!-- Greeting -->
-  <h2 style="margin:0 0 6px 0; font-size:26px; font-weight:700; color:#0f172a; letter-spacing:-0.5px;">
+
+  <!-- ========================================= -->
+  <!-- GREETING -->
+  <!-- ========================================= -->
+
+  <h2 style="
+    margin:0 0 6px 0;
+    font-size:26px;
+    font-weight:700;
+    color:#0f172a;
+    letter-spacing:-0.5px;
+  ">
     ✅ Booking Confirmed
   </h2>
-  <p style="color:#64748b; margin:0 0 28px 0; font-size:16px;">
+
+
+  <p style="
+    color:#64748b;
+    margin:0 0 28px 0;
+    font-size:16px;
+  ">
     Hi ${booking.customerName}, your ride is confirmed.
   </p>
 
-  <!-- Booking Details -->
+
+  <!-- ========================================= -->
+  <!-- BOOKING DETAILS -->
+  <!-- ========================================= -->
+
   <div style="
     background:#f8fafc;
     border-radius:12px;
@@ -608,34 +721,110 @@ export async function sendBookingApprovedNotification(
     margin-bottom:24px;
     border:1px solid #eef2f6;
   ">
-    <div style="margin-bottom:16px;">
-      <p style="margin:0 0 4px 0; font-size:12px; color:#94a3b8; text-transform:uppercase; letter-spacing:0.5px; font-weight:600;">
+
+
+    <!-- Reference -->
+
+    <div style="
+      margin-bottom:16px;
+    ">
+
+      <p style="
+        margin:0 0 4px 0;
+        font-size:12px;
+        color:#94a3b8;
+        text-transform:uppercase;
+        letter-spacing:0.5px;
+        font-weight:600;
+      ">
         Reference
       </p>
-      <p style="margin:0; font-size:18px; font-weight:600; color:#0f172a; letter-spacing:-0.3px;">
+
+
+      <p style="
+        margin:0;
+        font-size:18px;
+        font-weight:600;
+        color:#0f172a;
+        letter-spacing:-0.3px;
+      ">
         #${booking.bookingReference}
       </p>
+
     </div>
 
-    <div style="margin-bottom:16px;">
-      <p style="margin:0 0 4px 0; font-size:12px; color:#94a3b8; text-transform:uppercase; letter-spacing:0.5px; font-weight:600;">
+
+    <!-- Route -->
+
+    <div style="
+      margin-bottom:16px;
+    ">
+
+      <p style="
+        margin:0 0 4px 0;
+        font-size:12px;
+        color:#94a3b8;
+        text-transform:uppercase;
+        letter-spacing:0.5px;
+        font-weight:600;
+      ">
         Route
       </p>
-      <p style="margin:0 0 2px 0; font-size:15px; color:#0f172a;">
+
+
+      <p style="
+        margin:0 0 2px 0;
+        font-size:15px;
+        color:#0f172a;
+      ">
         ↓ ${booking.pickupAddress}
       </p>
-      <p style="margin:0; font-size:15px; color:#94a3b8;">
-         ${booking.destinationAddress}
+
+
+      <p style="
+        margin:0;
+        font-size:15px;
+        color:#0f172a;
+      ">
+        ${booking.destinationAddress}
       </p>
+
     </div>
 
-    <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; padding-top:16px; border-top:1px solid #eef2f6;">
-      <div>
-        <p style="margin:0 0 4px 0; font-size:12px; color:#94a3b8; text-transform:uppercase; letter-spacing:0.5px; font-weight:600;">
+
+    <!-- Pickup + Fare -->
+
+    <div style="
+      padding-top:16px;
+      border-top:1px solid #eef2f6;
+    ">
+
+
+      <div style="
+        margin-bottom:14px;
+      ">
+
+        <p style="
+          margin:0 0 4px 0;
+          font-size:12px;
+          color:#94a3b8;
+          text-transform:uppercase;
+          letter-spacing:0.5px;
+          font-weight:600;
+        ">
           Pickup Time
         </p>
-        <p style="margin:0; font-size:15px; font-weight:600; color:#0f172a;">
-          ${new Date(booking.pickupDateTime).toLocaleString("en-CA", {
+
+
+        <p style="
+          margin:0;
+          font-size:15px;
+          font-weight:600;
+          color:#0f172a;
+        ">
+          ${new Date(
+            booking.pickupDateTime
+          ).toLocaleString("en-CA", {
             month: "short",
             day: "numeric",
             hour: "numeric",
@@ -644,27 +833,71 @@ export async function sendBookingApprovedNotification(
             timeZone: "America/Halifax"
           })}
         </p>
+
       </div>
+
+
       <div>
-        <p style="margin:0 0 4px 0; font-size:12px; color:#94a3b8; text-transform:uppercase; letter-spacing:0.5px; font-weight:600;">
+
+        <p style="
+          margin:0 0 4px 0;
+          font-size:12px;
+          color:#94a3b8;
+          text-transform:uppercase;
+          letter-spacing:0.5px;
+          font-weight:600;
+        ">
           Fare
         </p>
-        <p style="margin:0; font-size:22px; font-weight:700; color:#003087; letter-spacing:-0.5px;">
-          $${booking.approvedFare}
+
+
+        <p style="
+          margin:0;
+          font-size:22px;
+          font-weight:700;
+          color:#003087;
+          letter-spacing:-0.5px;
+        ">
+          $${Number(booking.approvedFare).toFixed(2)} CAD
         </p>
+
       </div>
+
+
     </div>
+
   </div>
 
-  <!-- Payment -->
-  <div style="margin-bottom:24px;">
-    <p style="margin:0 0 4px 0; font-size:13px; font-weight:600; color:#0f172a; text-transform:uppercase; letter-spacing:0.5px;">
+
+  <!-- ========================================= -->
+  <!-- PAYMENT -->
+  <!-- ========================================= -->
+
+  <div style="
+    margin-bottom:24px;
+  ">
+
+    <p style="
+      margin:0 0 4px 0;
+      font-size:13px;
+      font-weight:600;
+      color:#0f172a;
+      text-transform:uppercase;
+      letter-spacing:0.5px;
+    ">
       Payment
     </p>
+
+
     ${paymentMessage}
+
   </div>
 
-  <!-- Additional Info -->
+
+  <!-- ========================================= -->
+  <!-- ADDITIONAL INFO -->
+  <!-- ========================================= -->
+
   <div style="
     background:#fefce8;
     border-radius:12px;
@@ -672,38 +905,90 @@ export async function sendBookingApprovedNotification(
     margin-bottom:24px;
     border:1px solid #fde68a;
   ">
-    <p style="margin:0; font-size:15px; color:#78350f; font-weight:500;">
-      📞 Need help? Call <strong style="font-weight:700;">+1 (902) 880-2719</strong>
+
+    <p style="
+      margin:0;
+      font-size:15px;
+      color:#78350f;
+      font-weight:500;
+    ">
+      📞 Need help?
+      Call
+      <strong style="font-weight:700;">
+        +1 (902) 880-2719
+      </strong>
     </p>
+
   </div>
 
-  <!-- Footer -->
-  <div style="border-top:2px solid #f1f5f9; padding-top:24px; margin-top:4px;">
-    <p style="margin:0 0 4px 0; font-size:16px; font-weight:500; color:#0f172a;">
+
+  <!-- ========================================= -->
+  <!-- FOOTER -->
+  <!-- ========================================= -->
+
+  <div style="
+    border-top:2px solid #f1f5f9;
+    padding-top:24px;
+    margin-top:4px;
+  ">
+
+    <p style="
+      margin:0 0 4px 0;
+      font-size:16px;
+      font-weight:500;
+      color:#0f172a;
+    ">
       Thanks for choosing NovaRide!
     </p>
-    <p style="margin:0; font-size:15px; color:#64748b;">
+
+
+    <p style="
+      margin:0;
+      font-size:15px;
+      color:#64748b;
+    ">
       The NovaRide Team
     </p>
+
   </div>
 
-  <hr style="border:none; border-top:1px solid #f1f5f9; margin:28px 0 20px 0;">
 
-  <p style="margin:0; font-size:13px; color:#94a3b8; text-align:center;">
+  <hr style="
+    border:none;
+    border-top:1px solid #f1f5f9;
+    margin:28px 0 20px 0;
+  ">
+
+
+  <p style="
+    margin:0;
+    font-size:13px;
+    color:#94a3b8;
+    text-align:center;
+  ">
     © 2026 NovaRide
   </p>
+
 
 </div>
 
 </body>
+
 </html>
   `;
 
+
   await sendEmail({
+
     to: booking.customerEmail,
-    subject: "✅ Your NovaRide Booking is Confirmed",
+
+    subject:
+      "✅ Your NovaRide Booking is Confirmed",
+
     html
+
   });
+
 }
 
 export async function sendPaymentSuccessfulNotification(

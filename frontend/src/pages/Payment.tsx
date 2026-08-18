@@ -53,7 +53,7 @@ export default function Payment() {
 
         const response =
           await fetch(
-            `${API_URL}/api/v1/payments/checkout/${bookingId}`
+           `${API_URL}/payments/checkout/${bookingId}`
           );
 
 
@@ -181,7 +181,7 @@ export default function Payment() {
 
       const response =
         await fetch(
-          `${API_URL}/api/v1/payments/stripe/checkout/${bookingId}`,
+         `${API_URL}/payments/stripe/checkout/${bookingId}`,
           {
 
             method: "POST",

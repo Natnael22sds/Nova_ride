@@ -1097,7 +1097,11 @@ export async function sendPaymentRefundedNotification(
 
 }
 
-
+export async function sendDriverEnRouteNotification(
+  booking: any
+) {
+  // email notification    // To be updated for future use
+}
 export async function sendBookingCancelledNotification(
  booking:any
 ){

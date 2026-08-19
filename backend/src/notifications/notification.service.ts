@@ -252,7 +252,7 @@ if (booking.paymentOption === "CARD") {
       </p>
     </div>
 
-<!-- Route - Email-safe vertical arrow -->
+<!-- Route - Left aligned -->
 <div style="margin-bottom:14px;">
   <p style="
     margin:0 0 8px 0;
@@ -276,7 +276,7 @@ if (booking.paymentOption === "CARD") {
     <!-- Pickup -->
     <tr>
       <td
-        align="center"
+        align="left"
         style="
           padding:0 0 6px 0;
           font-size:15px;
@@ -284,6 +284,7 @@ if (booking.paymentOption === "CARD") {
           color:#0f172a;
           font-weight:500;
           word-break:break-word;
+          text-align:left;
         "
       >
         ${booking.pickupAddress}
@@ -293,13 +294,14 @@ if (booking.paymentOption === "CARD") {
     <!-- Arrow -->
     <tr>
       <td
-        align="center"
+        align="left"
         style="
           padding:2px 0;
           font-size:22px;
           line-height:22px;
           color:#94a3b8;
           font-family:Arial, Helvetica, sans-serif;
+          text-align:left;
         "
       >
         ↓
@@ -309,7 +311,7 @@ if (booking.paymentOption === "CARD") {
     <!-- Destination -->
     <tr>
       <td
-        align="center"
+        align="left"
         style="
           padding:6px 0 0 0;
           font-size:15px;
@@ -317,6 +319,7 @@ if (booking.paymentOption === "CARD") {
           color:#0f172a;
           font-weight:500;
           word-break:break-word;
+          text-align:left;
         "
       >
         ${booking.destinationAddress}
@@ -858,7 +861,7 @@ export async function sendBookingApprovedNotification(
     </div>
 
 
-<!-- Route -->
+<!-- Route - Left aligned -->
 <div style="margin-bottom:14px;">
   <p style="
     margin:0 0 8px 0;
@@ -879,9 +882,10 @@ export async function sendBookingApprovedNotification(
     width="100%"
     style="border-collapse:collapse;"
   >
+    <!-- Pickup -->
     <tr>
       <td
-        align="center"
+        align="left"
         style="
           padding:0 0 6px 0;
           font-size:15px;
@@ -889,30 +893,34 @@ export async function sendBookingApprovedNotification(
           color:#0f172a;
           font-weight:500;
           word-break:break-word;
+          text-align:left;
         "
       >
         ${booking.pickupAddress}
       </td>
     </tr>
 
+    <!-- Arrow -->
     <tr>
       <td
-        align="center"
+        align="left"
         style="
           padding:2px 0;
           font-size:22px;
           line-height:22px;
           color:#94a3b8;
           font-family:Arial, Helvetica, sans-serif;
+          text-align:left;
         "
       >
         ↓
       </td>
     </tr>
 
+    <!-- Destination -->
     <tr>
       <td
-        align="center"
+        align="left"
         style="
           padding:6px 0 0 0;
           font-size:15px;
@@ -920,6 +928,7 @@ export async function sendBookingApprovedNotification(
           color:#0f172a;
           font-weight:500;
           word-break:break-word;
+          text-align:left;
         "
       >
         ${booking.destinationAddress}

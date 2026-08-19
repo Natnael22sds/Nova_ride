@@ -252,21 +252,78 @@ if (booking.paymentOption === "CARD") {
       </p>
     </div>
 
-    <!-- Route - Vertical arrow without decorative lines -->
-    <div style="margin-bottom:14px;">
-      <p style="margin:0 0 4px 0; font-size:12px; color:#94a3b8; text-transform:uppercase; letter-spacing:0.5px; font-weight:600;">
-        Route
-      </p>
-      <div style="display:flex; flex-direction:column; align-items:center; width:100%;">
-        <p style="margin:0 0 8px 0; font-size:15px; color:#0f172a; word-wrap:break-word; text-align:center; width:100%; font-weight:500;">
-          ${booking.pickupAddress}
-        </p>
-        <span style="font-size:24px; color:#94a3b8; line-height:1; margin:4px 0;">↓</span>
-        <p style="margin:8px 0 0 0; font-size:15px; color:#0f172a; word-wrap:break-word; text-align:center; width:100%; font-weight:500;">
-          ${booking.destinationAddress}
-        </p>
-      </div>
-    </div>
+<!-- Route - Email-safe vertical arrow -->
+<div style="margin-bottom:14px;">
+  <p style="
+    margin:0 0 8px 0;
+    font-size:12px;
+    color:#94a3b8;
+    text-transform:uppercase;
+    letter-spacing:0.5px;
+    font-weight:600;
+  ">
+    Route
+  </p>
+
+  <table
+    role="presentation"
+    cellpadding="0"
+    cellspacing="0"
+    border="0"
+    width="100%"
+    style="border-collapse:collapse;"
+  >
+    <!-- Pickup -->
+    <tr>
+      <td
+        align="center"
+        style="
+          padding:0 0 6px 0;
+          font-size:15px;
+          line-height:20px;
+          color:#0f172a;
+          font-weight:500;
+          word-break:break-word;
+        "
+      >
+        ${booking.pickupAddress}
+      </td>
+    </tr>
+
+    <!-- Arrow -->
+    <tr>
+      <td
+        align="center"
+        style="
+          padding:2px 0;
+          font-size:22px;
+          line-height:22px;
+          color:#94a3b8;
+          font-family:Arial, Helvetica, sans-serif;
+        "
+      >
+        ↓
+      </td>
+    </tr>
+
+    <!-- Destination -->
+    <tr>
+      <td
+        align="center"
+        style="
+          padding:6px 0 0 0;
+          font-size:15px;
+          line-height:20px;
+          color:#0f172a;
+          font-weight:500;
+          word-break:break-word;
+        "
+      >
+        ${booking.destinationAddress}
+      </td>
+    </tr>
+  </table>
+</div>
 
     <!-- RESPONSIVE GRID - Stack on mobile -->
     <div class="route-grid" style="
@@ -801,21 +858,75 @@ export async function sendBookingApprovedNotification(
     </div>
 
 
-    <!-- Route - Clean vertical arrow without decorative lines -->
-    <div style="margin-bottom:14px;">
-      <p style="margin:0 0 4px 0; font-size:12px; color:#94a3b8; text-transform:uppercase; letter-spacing:0.5px; font-weight:600;">
-        Route
-      </p>
-      <div style="display:flex; flex-direction:column; align-items:center; width:100%;">
-        <p style="margin:0 0 8px 0; font-size:15px; color:#0f172a; word-wrap:break-word; text-align:center; width:100%; font-weight:500;">
-          ${booking.pickupAddress}
-        </p>
-        <span style="font-size:24px; color:#94a3b8; line-height:1; margin:4px 0;">↓</span>
-        <p style="margin:8px 0 0 0; font-size:15px; color:#0f172a; word-wrap:break-word; text-align:center; width:100%; font-weight:500;">
-          ${booking.destinationAddress}
-        </p>
-      </div>
-    </div>
+<!-- Route -->
+<div style="margin-bottom:14px;">
+  <p style="
+    margin:0 0 8px 0;
+    font-size:12px;
+    color:#94a3b8;
+    text-transform:uppercase;
+    letter-spacing:0.5px;
+    font-weight:600;
+  ">
+    Route
+  </p>
+
+  <table
+    role="presentation"
+    cellpadding="0"
+    cellspacing="0"
+    border="0"
+    width="100%"
+    style="border-collapse:collapse;"
+  >
+    <tr>
+      <td
+        align="center"
+        style="
+          padding:0 0 6px 0;
+          font-size:15px;
+          line-height:20px;
+          color:#0f172a;
+          font-weight:500;
+          word-break:break-word;
+        "
+      >
+        ${booking.pickupAddress}
+      </td>
+    </tr>
+
+    <tr>
+      <td
+        align="center"
+        style="
+          padding:2px 0;
+          font-size:22px;
+          line-height:22px;
+          color:#94a3b8;
+          font-family:Arial, Helvetica, sans-serif;
+        "
+      >
+        ↓
+      </td>
+    </tr>
+
+    <tr>
+      <td
+        align="center"
+        style="
+          padding:6px 0 0 0;
+          font-size:15px;
+          line-height:20px;
+          color:#0f172a;
+          font-weight:500;
+          word-break:break-word;
+        "
+      >
+        ${booking.destinationAddress}
+      </td>
+    </tr>
+  </table>
+</div>
 
 
     <!-- Pickup + Fare - RESPONSIVE GRID -->

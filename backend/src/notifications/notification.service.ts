@@ -115,7 +115,7 @@ if (booking.paymentOption === "CARD") {
           Pay with PayPal
         </p>
         <p style="margin:0 0 20px 0; font-size:28px; color:#003087; font-weight:700; letter-spacing:-0.5px;">
-          $${booking.approvedFare} CAD
+          $${Number(booking.approvedFare).toFixed(2)} CAD
         </p>
         ${
           paymentLink
@@ -174,6 +174,14 @@ if (booking.paymentOption === "CARD") {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Booking Approved</title>
+  <style>
+    @media only screen and (max-width: 480px) {
+      .route-grid {
+        grid-template-columns: 1fr !important;
+        gap: 16px !important;
+      }
+    }
+  </style>
 </head>
 
 <body style="
@@ -245,23 +253,28 @@ if (booking.paymentOption === "CARD") {
       </p>
     </div>
 
-<div style="margin-bottom:14px;">
-  <p style="margin:0 0 4px 0; font-size:12px; color:#94a3b8; text-transform:uppercase; letter-spacing:0.5px; font-weight:600;">
-    Route
-  </p>
-  <div style="display:flex; flex-direction:column; align-items:center;">
-    <p style="margin:0 0 2px 0; font-size:15px; color:#0f172a; word-wrap:break-word; text-align:center; width:100%;">
-      ${booking.pickupAddress}
-    </p>
-    <p style="margin:2px 0; font-size:20px; color:#64748b;">↓</p>
-    <p style="margin:0; font-size:15px; color:#0f172a; word-wrap:break-word; text-align:center; width:100%;">
-      ${booking.destinationAddress}
-    </p>
-  </div>
-</div>
+    <!-- Route - Updated with centered arrow and decorative lines -->
+    <div style="margin-bottom:14px;">
+      <p style="margin:0 0 4px 0; font-size:12px; color:#94a3b8; text-transform:uppercase; letter-spacing:0.5px; font-weight:600;">
+        Route
+      </p>
+      <div style="display:flex; flex-direction:column; align-items:center; width:100%;">
+        <p style="margin:0 0 6px 0; font-size:15px; color:#0f172a; word-wrap:break-word; text-align:center; width:100%;">
+          ${booking.pickupAddress}
+        </p>
+        <div style="display:flex; align-items:center; justify-content:center; width:100%; margin:2px 0;">
+          <div style="width:40px; height:2px; background:#cbd5e1; flex-shrink:0;"></div>
+          <span style="margin:0 8px; font-size:18px; color:#64748b; line-height:1;">↓</span>
+          <div style="width:40px; height:2px; background:#cbd5e1; flex-shrink:0;"></div>
+        </div>
+        <p style="margin:6px 0 0 0; font-size:15px; color:#0f172a; word-wrap:break-word; text-align:center; width:100%;">
+          ${booking.destinationAddress}
+        </p>
+      </div>
+    </div>
 
     <!-- RESPONSIVE GRID - Stack on mobile -->
-    <div style="
+    <div class="route-grid" style="
       display:grid;
       grid-template-columns:1fr 1fr 1fr;
       gap:12px;
@@ -296,7 +309,7 @@ if (booking.paymentOption === "CARD") {
           Fare
         </p>
         <p style="margin:0; font-size:22px; font-weight:700; color:#003087; letter-spacing:-0.5px;">
-          $${booking.approvedFare}
+          $${Number(booking.approvedFare).toFixed(2)}
         </p>
       </div>
     </div>
@@ -648,6 +661,15 @@ export async function sendBookingApprovedNotification(
 
   <title>Booking Approved</title>
 
+  <style>
+    @media only screen and (max-width: 480px) {
+      .route-grid {
+        grid-template-columns: 1fr !important;
+        gap: 16px !important;
+      }
+    }
+  </style>
+
 </head>
 
 
@@ -782,27 +804,30 @@ export async function sendBookingApprovedNotification(
     </div>
 
 
-<!-- Route -->
-<div style="margin-bottom:14px;">
-  <p style="margin:0 0 4px 0; font-size:12px; color:#94a3b8; text-transform:uppercase; letter-spacing:0.5px; font-weight:600;">
-    Route
-  </p>
-  
-  <div style="display:flex; flex-direction:column; align-items:center;">
-    <p style="margin:0 0 2px 0; font-size:15px; color:#0f172a; word-wrap:break-word; text-align:center; width:100%;">
-      ${booking.pickupAddress}
-    </p>
-    <p style="margin:2px 0; font-size:18px; color:#64748b; line-height:1;">↓</p>
-    <p style="margin:0; font-size:15px; color:#0f172a; word-wrap:break-word; text-align:center; width:100%;">
-      ${booking.destinationAddress}
-    </p>
-  </div>
-</div>
+    <!-- Route - Updated with centered arrow and decorative lines -->
+    <div style="margin-bottom:14px;">
+      <p style="margin:0 0 4px 0; font-size:12px; color:#94a3b8; text-transform:uppercase; letter-spacing:0.5px; font-weight:600;">
+        Route
+      </p>
+      <div style="display:flex; flex-direction:column; align-items:center; width:100%;">
+        <p style="margin:0 0 6px 0; font-size:15px; color:#0f172a; word-wrap:break-word; text-align:center; width:100%;">
+          ${booking.pickupAddress}
+        </p>
+        <div style="display:flex; align-items:center; justify-content:center; width:100%; margin:2px 0;">
+          <div style="width:40px; height:2px; background:#cbd5e1; flex-shrink:0;"></div>
+          <span style="margin:0 8px; font-size:18px; color:#64748b; line-height:1;">↓</span>
+          <div style="width:40px; height:2px; background:#cbd5e1; flex-shrink:0;"></div>
+        </div>
+        <p style="margin:6px 0 0 0; font-size:15px; color:#0f172a; word-wrap:break-word; text-align:center; width:100%;">
+          ${booking.destinationAddress}
+        </p>
+      </div>
+    </div>
 
 
     <!-- Pickup + Fare - RESPONSIVE GRID -->
 
-    <div style="
+    <div class="route-grid" style="
       padding-top:14px;
       border-top:1px solid #eef2f6;
       display:grid;

@@ -39,6 +39,7 @@ if (booking.paymentOption === "CARD") {
         color:#64748b;
         letter-spacing:0.3px;
         text-transform:uppercase;
+        text-align:center;
       ">
         Pay with Card
       </p>
@@ -49,6 +50,7 @@ if (booking.paymentOption === "CARD") {
         color:#003087;
         font-weight:700;
         letter-spacing:-0.5px;
+        text-align:center;
       ">
         $${Number(booking.approvedFare).toFixed(2)} CAD
       </p>
@@ -56,28 +58,22 @@ if (booking.paymentOption === "CARD") {
       ${
         paymentLink
           ? `
-            <!-- BUTTON WRAPPER FOR MOBILE RESPONSIVENESS -->
-            <div style="
-              text-align:center;
-              width:100%;
-            ">
+            <div style="text-align:center; width:100%; padding:0 0 8px 0;">
               <a
                 href="${paymentLink}"
                 style="
                   background:#003087;
                   color:#fff;
-                  padding:14px 32px;
+                  padding:16px 32px;
                   border-radius:8px;
                   text-decoration:none;
-                  display:block;
+                  display:inline-block;
                   font-weight:600;
-                  font-size:15px;
+                  font-size:16px;
                   letter-spacing:0.3px;
                   text-align:center;
-                  max-width:280px;
-                  margin:0 auto;
+                  min-width:200px;
                   box-sizing:border-box;
-                  width:100%;
                   transition:opacity 0.2s;
                 "
               >
@@ -111,34 +107,29 @@ if (booking.paymentOption === "CARD") {
 } else if (booking.paymentOption === "PAYPAL") {
     paymentMessage = `
       <div style="background:#f0f7ff; border-radius:8px; padding:20px 24px; margin:16px 0 8px 0;">
-        <p style="margin:0 0 6px 0; font-size:13px; color:#64748b; letter-spacing:0.3px; text-transform:uppercase;">
+        <p style="margin:0 0 6px 0; font-size:13px; color:#64748b; letter-spacing:0.3px; text-transform:uppercase; text-align:center;">
           Pay with PayPal
         </p>
-        <p style="margin:0 0 20px 0; font-size:28px; color:#003087; font-weight:700; letter-spacing:-0.5px;">
+        <p style="margin:0 0 20px 0; font-size:28px; color:#003087; font-weight:700; letter-spacing:-0.5px; text-align:center;">
           $${Number(booking.approvedFare).toFixed(2)} CAD
         </p>
         ${
           paymentLink
             ? `
-              <div style="
-                text-align:center;
-                width:100%;
-              ">
+              <div style="text-align:center; width:100%; padding:0 0 8px 0;">
                 <a href="${paymentLink}" style="
                   background:#003087;
                   color:#fff;
-                  padding:14px 32px;
+                  padding:16px 32px;
                   border-radius:8px;
                   text-decoration:none;
-                  display:block;
+                  display:inline-block;
                   font-weight:600;
-                  font-size:15px;
+                  font-size:16px;
                   letter-spacing:0.3px;
                   text-align:center;
-                  max-width:280px;
-                  margin:0 auto;
+                  min-width:200px;
                   box-sizing:border-box;
-                  width:100%;
                   transition:opacity 0.2s;
                 ">
                   Pay with PayPal →
@@ -180,6 +171,14 @@ if (booking.paymentOption === "CARD") {
         grid-template-columns: 1fr !important;
         gap: 16px !important;
       }
+      .container {
+        padding: 24px 16px !important;
+      }
+      .payment-button {
+        display: block !important;
+        width: 100% !important;
+        min-width: unset !important;
+      }
     }
   </style>
 </head>
@@ -193,7 +192,7 @@ if (booking.paymentOption === "CARD") {
   line-height:1.6;
 ">
 
-<div style="
+<div class="container" style="
   max-width:600px;
   margin:0 auto;
   background:#ffffff;
@@ -253,21 +252,17 @@ if (booking.paymentOption === "CARD") {
       </p>
     </div>
 
-    <!-- Route - Updated with centered arrow and decorative lines -->
+    <!-- Route - Vertical arrow without decorative lines -->
     <div style="margin-bottom:14px;">
       <p style="margin:0 0 4px 0; font-size:12px; color:#94a3b8; text-transform:uppercase; letter-spacing:0.5px; font-weight:600;">
         Route
       </p>
       <div style="display:flex; flex-direction:column; align-items:center; width:100%;">
-        <p style="margin:0 0 6px 0; font-size:15px; color:#0f172a; word-wrap:break-word; text-align:center; width:100%;">
+        <p style="margin:0 0 8px 0; font-size:15px; color:#0f172a; word-wrap:break-word; text-align:center; width:100%; font-weight:500;">
           ${booking.pickupAddress}
         </p>
-        <div style="display:flex; align-items:center; justify-content:center; width:100%; margin:2px 0;">
-          <div style="width:40px; height:2px; background:#cbd5e1; flex-shrink:0;"></div>
-          <span style="margin:0 8px; font-size:18px; color:#64748b; line-height:1;">↓</span>
-          <div style="width:40px; height:2px; background:#cbd5e1; flex-shrink:0;"></div>
-        </div>
-        <p style="margin:6px 0 0 0; font-size:15px; color:#0f172a; word-wrap:break-word; text-align:center; width:100%;">
+        <span style="font-size:24px; color:#94a3b8; line-height:1; margin:4px 0;">↓</span>
+        <p style="margin:8px 0 0 0; font-size:15px; color:#0f172a; word-wrap:break-word; text-align:center; width:100%; font-weight:500;">
           ${booking.destinationAddress}
         </p>
       </div>
@@ -548,28 +543,22 @@ export async function sendBookingApprovedNotification(
         ${
           paymentLink
             ? `
-              <!-- BUTTON WRAPPER FOR RESPONSIVENESS -->
-              <div style="
-                text-align:center;
-                width:100%;
-              ">
+              <div style="text-align:center; width:100%; padding:0 0 8px 0;">
                 <a
                   href="${paymentLink}"
                   style="
                     background:#003087;
                     color:#ffffff;
-                    padding:14px 32px;
+                    padding:16px 32px;
                     border-radius:8px;
                     text-decoration:none;
-                    display:block;
+                    display:inline-block;
                     font-weight:600;
-                    font-size:15px;
+                    font-size:16px;
                     letter-spacing:0.3px;
                     text-align:center;
-                    max-width:280px;
-                    margin:0 auto;
+                    min-width:200px;
                     box-sizing:border-box;
-                    width:100%;
                     transition:opacity 0.2s;
                   "
                 >
@@ -667,6 +656,14 @@ export async function sendBookingApprovedNotification(
         grid-template-columns: 1fr !important;
         gap: 16px !important;
       }
+      .container {
+        padding: 24px 16px !important;
+      }
+      .payment-button {
+        display: block !important;
+        width: 100% !important;
+        min-width: unset !important;
+      }
     }
   </style>
 
@@ -683,7 +680,7 @@ export async function sendBookingApprovedNotification(
 ">
 
 
-<div style="
+<div class="container" style="
   max-width:600px;
   margin:0 auto;
   background:#ffffff;
@@ -804,21 +801,17 @@ export async function sendBookingApprovedNotification(
     </div>
 
 
-    <!-- Route - Updated with centered arrow and decorative lines -->
+    <!-- Route - Clean vertical arrow without decorative lines -->
     <div style="margin-bottom:14px;">
       <p style="margin:0 0 4px 0; font-size:12px; color:#94a3b8; text-transform:uppercase; letter-spacing:0.5px; font-weight:600;">
         Route
       </p>
       <div style="display:flex; flex-direction:column; align-items:center; width:100%;">
-        <p style="margin:0 0 6px 0; font-size:15px; color:#0f172a; word-wrap:break-word; text-align:center; width:100%;">
+        <p style="margin:0 0 8px 0; font-size:15px; color:#0f172a; word-wrap:break-word; text-align:center; width:100%; font-weight:500;">
           ${booking.pickupAddress}
         </p>
-        <div style="display:flex; align-items:center; justify-content:center; width:100%; margin:2px 0;">
-          <div style="width:40px; height:2px; background:#cbd5e1; flex-shrink:0;"></div>
-          <span style="margin:0 8px; font-size:18px; color:#64748b; line-height:1;">↓</span>
-          <div style="width:40px; height:2px; background:#cbd5e1; flex-shrink:0;"></div>
-        </div>
-        <p style="margin:6px 0 0 0; font-size:15px; color:#0f172a; word-wrap:break-word; text-align:center; width:100%;">
+        <span style="font-size:24px; color:#94a3b8; line-height:1; margin:4px 0;">↓</span>
+        <p style="margin:8px 0 0 0; font-size:15px; color:#0f172a; word-wrap:break-word; text-align:center; width:100%; font-weight:500;">
           ${booking.destinationAddress}
         </p>
       </div>

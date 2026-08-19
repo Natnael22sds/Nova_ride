@@ -38,9 +38,8 @@ Hello <strong>${booking.customerName}</strong>,
 </p>
 
 <p>
-Thank you for choosing NovaRide. We have successfully received your booking request and it is currently being reviewed. You will receive another email once your booking has been confirmed.
+  Thank you for choosing NovaRide. We have successfully received your booking request and it is currently being reviewed. Once your booking is confirmed, we’ll send you another email with your final fare and the next steps for payment.
 </p>
-
 <hr style="
     border:none;
     border-top:1px solid #e5e5e5;

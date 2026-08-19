@@ -225,7 +225,7 @@ if (booking.paymentOption === "CARD") {
     ✈️ Booking Confirmed
   </h2>
   <p style="color:#64748b; margin:0 0 24px 0; font-size:16px;">
-    Hi ${booking.customerName}, your airport ride is ready.
+    Hi ${booking.customerName}, your airport ride is confirmed.
   </p>
 
   <!-- Booking Details -->
@@ -316,9 +316,9 @@ if (booking.paymentOption === "CARD") {
     <ol style="margin:0; padding-left:20px; font-size:15px; line-height:1.9; color:#1e293b;">
       <li>Go to <strong>Ground Transportation Desk</strong></li>
       <li>The desk is located at the <strong>far right corner</strong> of the terminal</li>
-      <li>Tell them <strong>your name</strong> and booking reference</li>
-      <li>They'll contact <strong>NovaRide to dispatch your driver</strong></li>
-      <li>Driver will meet you at the designated pickup area</li>
+      <li>Tell them <strong>your name</strong></li>
+      <li>They'll contact <strong>NovaRide driver</strong></li>
+      <li>Driver will meet you at the pre arranged pickup area</li>
     </ol>
     <p style="margin:12px 0 0 0; font-size:14px; color:#1e40af; font-weight:500; text-align:center;">
       📞 Need help? Call <strong style="font-weight:700;">+1 (902) 880-2719</strong>

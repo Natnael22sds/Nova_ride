@@ -127,10 +127,6 @@ export default function About() {
                     </div>
                     <div className="flex items-start gap-2">
                       <span className="text-green-500 font-bold">•</span>
-                      <p><span className="font-semibold">GPS Tracking:</span> All rides are GPS-tracked for safety and security.</p>
-                    </div>
-                    <div className="flex items-start gap-2">
-                      <span className="text-green-500 font-bold">•</span>
                       <p><span className="font-semibold">Clean Vehicles:</span> All vehicles are sanitized and cleaned before each trip.</p>
                     </div>
                   </div>

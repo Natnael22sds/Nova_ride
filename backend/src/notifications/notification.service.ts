@@ -250,8 +250,9 @@ if (booking.paymentOption === "CARD") {
         Route
       </p>
       <p style="margin:0 0 2px 0; font-size:15px; color:#0f172a; word-wrap:break-word;">
-        ↓ ${booking.pickupAddress}
+         ${booking.pickupAddress}
       </p>
+      <p>↓</p>
       <p style="margin:0; font-size:15px; color:#0f172a; word-wrap:break-word;">
          ${booking.destinationAddress}
       </p>
@@ -806,6 +807,7 @@ export async function sendBookingApprovedNotification(
         ↓ ${booking.pickupAddress}
       </p>
 
+      <p>↓</p>
 
       <p style="
         margin:0;

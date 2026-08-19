@@ -49,8 +49,7 @@ export default function PaymentSuccessStripe() {
           <p className="text-gray-700 leading-relaxed text-center">
             Your payment has been confirmed successfully.
             <span className="block mt-2 text-sm text-gray-600">
-              We've emailed your booking confirmation and our dispatcher
-              will continue processing your reservation.
+              We've emailed your Driver will be assigned for your booking.
             </span>
           </p>
         </div>
@@ -70,13 +69,6 @@ export default function PaymentSuccessStripe() {
             className="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2.5 px-4 rounded-lg transition-colors duration-200"
           >
             Return Home
-          </button>
-
-          <button
-            onClick={() => navigate("/")}
-            className="w-full bg-white hover:bg-gray-50 text-gray-700 font-medium py-2.5 px-4 rounded-lg border border-gray-200 transition-colors duration-200"
-          >
-            View My Bookings
           </button>
         </div>
 

@@ -862,119 +862,214 @@ export function paymentRefundedTemplate(
   booking: any,
   payment: any
 ) {
-  return `
-<!DOCTYPE html>
-<html lang="en">
 
+  const cardBrand =
+    payment.cardBrand
+      ? payment.cardBrand.charAt(0).toUpperCase() +
+        payment.cardBrand.slice(1)
+      : null;
+
+  const paymentMethod =
+    cardBrand && payment.cardLast4
+      ? `${cardBrand} •••• ${payment.cardLast4}`
+      : payment.provider;
+
+  const refundAmount =
+    payment.amount !== undefined &&
+    payment.amount !== null
+      ? Number(payment.amount)
+      : 0;
+
+  const formattedRefundAmount =
+    `CA$${refundAmount.toFixed(2)}`;
+
+  return `<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
 <head>
 <meta charset="UTF-8">
-<title>Payment Refunded</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<title>Payment Refunded - NovaRide Premium Taxi & Limo Service</title>
+<!--[if mso]>
+<noscript>
+<xml>
+<o:OfficeDocumentSettings>
+<o:PixelsPerInch>96</o:PixelsPerInch>
+</o:OfficeDocumentSettings>
+</xml>
+</noscript>
+<![endif]-->
+<style>
+  body, table, td, a { -webkit-text-size-adjust:100%; -ms-text-size-adjust:100%; }
+  table, td { mso-table-lspace:0pt; mso-table-rspace:0pt; }
+  img { -ms-interpolation-mode:bicubic; border:0; outline:none; text-decoration:none; }
+  body { margin:0; padding:0; width:100% !important; height:100% !important; background-color:#f2f2f2; }
+  @media only screen and (max-width: 480px) {
+    .email-container { width:100% !important; }
+    .fluid-padding { padding-left:20px !important; padding-right:20px !important; }
+  }
+</style>
 </head>
+<body style="margin:0;padding:0;background-color:#f2f2f2;">
+<!-- Preheader -->
+<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:#f2f2f2;">
+Your refund of ${formattedRefundAmount} for booking ${booking.bookingReference} has been processed.
+</div>
 
-<body style="
-    margin:0;
-    padding:40px 20px;
-    background:#f5f5f5;
-    font-family:Arial, Helvetica, sans-serif;
-    color:#333;
-">
-
-<div style="
-    max-width:600px;
-    margin:0 auto;
-    background:#ffffff;
-    border:1px solid #e5e5e5;
-    border-radius:8px;
-    padding:40px;
-">
-
-<h2 style="
-    margin-top:0;
-    margin-bottom:24px;
-    color:#1565c0;
-">
-Payment Refunded
-</h2>
-
-<p>
-Hello <strong>${booking.customerName}</strong>,
-</p>
-
-<p>
-Your payment refund has been successfully processed. The refunded amount has been issued to your original payment method.
-</p>
-
-<p>
-Depending on your payment provider or financial institution, it may take a few business days before the refund appears in your account.
-</p>
-
-<hr style="
-    border:none;
-    border-top:1px solid #e5e5e5;
-    margin:28px 0;
-">
-
-<h3 style="margin-bottom:18px;">
-Refund Details
-</h3>
-
-<table style="
-    width:100%;
-    border-collapse:collapse;
-">
-
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f2f2f2;">
 <tr>
-<td style="padding:10px 0; color:#666;"><strong>Booking Reference</strong></td>
-<td style="padding:10px 0;">${booking.bookingReference}</td>
+<td align="center" style="padding:24px 12px;">
+
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" class="email-container" style="width:600px;max-width:600px;background-color:#ffffff;border:1px solid #e2e2e2;border-radius:6px;">
+
+<!-- Wordmark bar -->
+<tr>
+<td style="background-color:#0d47a1;border-radius:6px 6px 0 0;padding:18px 40px;" class="fluid-padding">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr>
+<td style="font-family:Arial, Helvetica, sans-serif;font-size:16px;font-weight:bold;color:#ffffff;letter-spacing:0.5px;">
+NOVARIDE
+</td>
+<td align="right" style="font-family:Arial, Helvetica, sans-serif;font-size:11px;color:#bbdefb;letter-spacing:1px;">
+PREMIUM TAXI &amp; LIMO
+</td>
 </tr>
-
-<tr>
-<td style="padding:10px 0; color:#666;"><strong>Refund Amount</strong></td>
-<td style="padding:10px 0;">
-${payment.amount} ${payment.currency}
+</table>
 </td>
 </tr>
 
+<!-- Body -->
 <tr>
-<td style="padding:10px 0; color:#666;"><strong>Payment Method</strong></td>
-<td style="padding:10px 0;">${payment.provider}</td>
+<td style="padding:36px 40px 8px 40px;" class="fluid-padding">
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr>
+<td align="center" style="padding-bottom:24px;border-bottom:1px solid #e8e8e8;">
+<p style="margin:0 0 6px 0;font-family:Arial, Helvetica, sans-serif;font-size:22px;font-weight:bold;color:#0d47a1;">Payment Refunded</p>
+<p style="margin:0;font-family:Arial, Helvetica, sans-serif;font-size:13px;color:#888888;">Booking #${booking.bookingReference}</p>
+</td>
+</tr>
+</table>
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:24px;">
+<tr>
+<td style="font-family:Arial, Helvetica, sans-serif;font-size:15px;color:#333333;padding-bottom:12px;">
+Hello <strong>${booking.customerName}</strong>,
+</td>
+</tr>
+<tr>
+<td style="font-family:Arial, Helvetica, sans-serif;font-size:14px;line-height:1.6;color:#555555;padding-bottom:12px;">
+Your refund has been processed and issued back to your original payment method. We appreciate your understanding and thank you for choosing NovaRide.
+</td>
+</tr>
+<tr>
+<td style="font-family:Arial, Helvetica, sans-serif;font-size:14px;line-height:1.6;color:#555555;padding-bottom:28px;">
+Depending on your bank or payment provider, it may take a few business days for the refund to appear in your account.
+</td>
+</tr>
+</table>
+
+<!-- Refund details -->
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr>
+<td style="font-family:Arial, Helvetica, sans-serif;font-size:13px;font-weight:bold;color:#888888;text-transform:uppercase;letter-spacing:0.5px;padding-bottom:12px;">
+Refund Details
+</td>
+</tr>
+</table>
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr>
+<td style="padding:10px 0;color:#666666;font-size:15px;font-family:Arial, Helvetica, sans-serif;border-top:1px solid #eeeeee;">Booking Reference</td>
+<td align="right" style="padding:10px 0;color:#333333;font-size:15px;font-family:Arial, Helvetica, sans-serif;border-top:1px solid #eeeeee;">${booking.bookingReference}</td>
+</tr>
+<tr>
+<td style="padding:16px 0 12px 0;color:#1b1b1b;font-size:16px;font-weight:bold;font-family:Arial, Helvetica, sans-serif;border-top:1px solid #eeeeee;">Refund Amount</td>
+<td align="right" style="padding:16px 0 12px 0;color:#0d47a1;font-size:19px;font-weight:bold;font-family:Arial, Helvetica, sans-serif;border-top:1px solid #eeeeee;">${formattedRefundAmount}</td>
+</tr>
+<tr>
+<td style="padding:10px 0;color:#666666;font-size:15px;font-family:Arial, Helvetica, sans-serif;">Payment Method</td>
+<td align="right" style="padding:10px 0;color:#333333;font-size:15px;font-family:Arial, Helvetica, sans-serif;">${paymentMethod}</td>
+</tr>
+<tr>
+<td style="padding:10px 0 24px 0;color:#666666;font-size:15px;font-family:Arial, Helvetica, sans-serif;">Status</td>
+<td align="right" style="padding:10px 0 24px 0;font-size:15px;font-family:Arial, Helvetica, sans-serif;">
+<span style="display:inline-block;background-color:#e3f2fd;color:#0d47a1;font-weight:bold;font-size:12px;padding:4px 10px;border-radius:12px;">REFUNDED</span>
+</td>
+</tr>
+</table>
+
+<!-- Support box -->
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr>
+<td style="padding:0 0 28px 0;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f0f6fd;border:1px solid #bbdefb;border-radius:6px;">
+<tr>
+<td style="padding:16px 18px;border-left:3px solid #0d47a1;">
+<p style="margin:0 0 8px 0;font-family:Arial, Helvetica, sans-serif;font-size:15px;font-weight:bold;color:#0d47a1;">Questions about this refund?</p>
+<p style="margin:0 0 12px 0;font-family:Arial, Helvetica, sans-serif;font-size:13px;line-height:1.6;color:#555555;">
+Our Customer Support team is happy to help with anything related to this refund or your booking.
+</p>
+<p style="margin:0 0 4px 0;font-family:Arial, Helvetica, sans-serif;font-size:13px;color:#555555;">
+<strong>Email:</strong> <a href="mailto:novaridecustomerservice@gmail.com" style="color:#1565c0;text-decoration:none;">novaridecustomerservice@gmail.com</a>
+</p>
+<p style="margin:0;font-family:Arial, Helvetica, sans-serif;font-size:13px;color:#555555;">
+<strong>Phone:</strong> <a href="tel:+19028802719" style="color:#1565c0;text-decoration:none;">+1 (902) 880-2719</a>
+</p>
+</td>
+</tr>
+</table>
+</td>
+</tr>
+</table>
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr>
+<td style="font-family:Arial, Helvetica, sans-serif;font-size:13px;line-height:1.6;color:#888888;padding-bottom:8px;">
+Kind regards,<br>The NovaRide Team
+</td>
+</tr>
+</table>
+
+</td>
 </tr>
 
+<!-- Footer -->
 <tr>
-<td style="padding:10px 0; color:#666;"><strong>Status</strong></td>
-<td style="padding:10px 0;">
-<span style="
-    color:#1565c0;
-    font-weight:600;
-">
-Refunded
-</span>
+<td style="padding:24px 40px 32px 40px;border-top:1px solid #eeeeee;" class="fluid-padding">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr>
+<td align="center" style="font-family:Arial, Helvetica, sans-serif;font-size:14px;font-weight:bold;color:#0d47a1;padding-bottom:8px;">
+NovaRide Premium Taxi &amp; Limo Service
+</td>
+</tr>
+<tr>
+<td align="center" style="font-family:Arial, Helvetica, sans-serif;font-size:12px;line-height:1.6;color:#888888;padding-bottom:10px;">
+113 Beech Tree Run, Beechville, NS B3T 2G5, Canada
+</td>
+</tr>
+<tr>
+<td align="center" style="font-family:Arial, Helvetica, sans-serif;font-size:12px;padding-bottom:14px;">
+<a href="https://novaride.ca" style="color:#0d47a1;text-decoration:none;font-weight:bold;">novaride.ca</a>
+</td>
+</tr>
+<tr>
+<td align="center" style="font-family:Arial, Helvetica, sans-serif;font-size:11px;color:#aaaaaa;">
+This is a system-generated email. Please do not reply directly to this message.
+</td>
+</tr>
+</table>
 </td>
 </tr>
 
 </table>
 
-<hr style="
-    border:none;
-    border-top:1px solid #e5e5e5;
-    margin:28px 0;
-">
-
-<p style="margin-bottom:0;">
-If you have any questions regarding your refund or need further assistance, please contact the NovaRide support team.
-</p>
-
-<p style="margin-top:28px;">
-Kind regards,<br>
-<strong>NovaRide Team</strong>
-</p>
-
-</div>
+</td>
+</tr>
+</table>
 
 </body>
-
-</html>
-`;
+</html>`;
 }
 
 

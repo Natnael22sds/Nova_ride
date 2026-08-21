@@ -30,34 +30,36 @@ import { AuthRequest } from "../middlewares/auth.middleware";
 
 
 export async function cancelBookingController(
- req:Request,
- res:Response
-){
+  req: Request,
+  res: Response
+) {
+  try {
+    const { cancellationReason } = req.body;
 
- try {
+    if (!cancellationReason || !cancellationReason.trim()) {
+      return errorResponse(
+        res,
+        "Cancellation reason is required"
+      );
+    }
 
-  const booking =
-    await cancelBookingService(
-      String(req.params.id)
+    const booking = await cancelBookingService(
+      String(req.params.id),
+      cancellationReason.trim()
     );
 
+    return successResponse(
+      res,
+      booking,
+      "Booking cancelled successfully"
+    );
 
-  return successResponse(
-    res,
-    booking,
-    "Booking cancelled successfully"
-  );
-
-
- }catch(error:any){
-
-  return errorResponse(
-    res,
-    error.message
-  );
-
- }
-
+  } catch (error: any) {
+    return errorResponse(
+      res,
+      error.message
+    );
+  }
 }
 
 export async function completeBookingController(

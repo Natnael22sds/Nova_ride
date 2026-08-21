@@ -32,7 +32,10 @@ export default function BookingTable({
   const { showSuccess, showError } = useNotification();
   const [selectedBooking, setSelectedBooking] = useState<DispatcherBooking | null>(null);
   const [refundBooking, setRefundBooking] = useState<DispatcherBooking | null>(null);
+  const [cancelBookingData, setCancelBookingData] =
+  useState<DispatcherBooking | null>(null);
 
+const [cancellationReason, setCancellationReason] = useState("");
 async function handleApprove() {
   if (!approveBookingData) return;
 
@@ -94,19 +97,33 @@ async function handleApprove() {
   }
 }
 
-  async function handleCancel(bookingId: string) {
-    const confirmed = window.confirm("Cancel this booking?");
-    if (!confirmed) return;
+async function handleCancel() {
+  if (!cancelBookingData) return;
 
-    try {
-      await cancelBooking(bookingId);
-      showSuccess("Booking cancelled successfully");
-      reload();
-    } catch (error: any) {
-      console.error(error);
-      showError(error.response?.data?.message || "Cancellation failed");
-    }
+  const reason = cancellationReason.trim();
+
+  if (!reason) {
+    showError("Please enter a cancellation reason");
+    return;
   }
+
+  try {
+    await cancelBooking(cancelBookingData.id, reason);
+
+    showSuccess("Booking cancelled successfully");
+
+    setCancelBookingData(null);
+    setCancellationReason("");
+
+    reload();
+  } catch (error: any) {
+    console.error(error);
+
+    showError(
+      error.response?.data?.message || "Cancellation failed"
+    );
+  }
+}
 
   function bookingStatusBadge(status: string) {
     const statusConfig: Record<string, { bg: string; text: string; dot: string }> = {
@@ -190,7 +207,10 @@ async function handleApprove() {
             </span>
           </button>
           <button
-            onClick={() => handleCancel(booking.id)}
+           onClick={() => {
+              setCancelBookingData(booking);
+              setCancellationReason("");
+            }}
             className="group relative px-3 py-1.5 bg-gradient-to-r from-red-500 to-rose-600 text-white rounded-lg text-xs font-medium shadow-sm shadow-red-500/20 hover:shadow-md hover:shadow-red-500/30 hover:scale-[1.02] active:scale-95 transition-all duration-200 whitespace-nowrap overflow-hidden"
           >
             <span className="relative z-10 flex items-center gap-1">
@@ -236,7 +256,10 @@ if (title === "Approved Bookings") {
 </button>
 
       <button
-        onClick={() => handleCancel(booking.id)}
+        onClick={() => {
+          setCancelBookingData(booking);
+          setCancellationReason("");
+        }}
         className="relative px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-medium transition-all duration-200 whitespace-nowrap"
       >
         <span className="flex items-center gap-1">
@@ -585,6 +608,69 @@ if (title === "Approved Bookings") {
           className="px-4 py-2 rounded-lg bg-green-600 text-white"
         >
           Approve
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+)}
+
+{cancelBookingData && (
+  <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 px-4">
+
+    <div className="bg-white rounded-xl p-6 w-full max-w-sm shadow-xl">
+
+      <h3 className="text-lg font-bold text-gray-900 mb-4">
+        Cancel Booking
+      </h3>
+
+      <p className="text-sm text-gray-600 mb-2">
+        Customer:
+        <strong>
+          {" "}
+          {cancelBookingData.customerName}
+        </strong>
+      </p>
+
+      <p className="text-sm text-gray-600 mb-4">
+        Booking:
+        <strong>
+          {" "}
+          {cancelBookingData.bookingReference}
+        </strong>
+      </p>
+
+      <label className="block text-sm font-medium text-gray-700 mb-2">
+        Cancellation Reason
+      </label>
+
+      <textarea
+        value={cancellationReason}
+        onChange={(e) => setCancellationReason(e.target.value)}
+        className="w-full border border-gray-300 rounded-lg px-3 py-2 mb-4 resize-none focus:outline-none focus:ring-2 focus:ring-red-500"
+        rows={4}
+        placeholder="Enter the reason for cancelling this booking..."
+      />
+
+      <div className="flex justify-end gap-2">
+
+        <button
+          onClick={() => {
+            setCancelBookingData(null);
+            setCancellationReason("");
+          }}
+          className="px-4 py-2 rounded-lg bg-gray-200 text-gray-700 hover:bg-gray-300"
+        >
+          Back
+        </button>
+
+        <button
+          onClick={handleCancel}
+          className="px-4 py-2 rounded-lg bg-red-600 text-white hover:bg-red-700"
+        >
+          Confirm Cancellation
         </button>
 
       </div>

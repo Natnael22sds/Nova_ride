@@ -261,11 +261,11 @@ export async function createBooking(
 
 
 export async function cancelBooking(
-  bookingId: string
+  bookingId: string,
+  cancellationReason: string
 ) {
 
   return prisma.$transaction(async (tx) => {
-
 
     const booking =
       await validateTransition(
@@ -274,109 +274,88 @@ export async function cancelBooking(
         "CANCELLED"
       );
 
-
-
     const pickupTime =
       new Date(booking.pickupDateTime);
 
-
-
-
-
     await tx.booking.update({
 
-      where:{
+      where: {
         id: bookingId
       },
 
+      data: {
 
-      data:{
+        bookingStatus: "CANCELLED",
 
-        bookingStatus:"CANCELLED",
+        cancelledAt: new Date(),
 
-        cancelledAt:new Date()
+        cancellationReason: cancellationReason
 
       }
 
     });
 
-
-
-    if(booking.driverId){
+    if (booking.driverId) {
 
       await tx.driver.update({
 
-        where:{
-          id:booking.driverId
+        where: {
+          id: booking.driverId
         },
 
-
-        data:{
-          status:"AVAILABLE"
+        data: {
+          status: "AVAILABLE"
         }
 
       });
 
     }
 
-
-
-    if(booking.vehicleId){
+    if (booking.vehicleId) {
 
       await tx.vehicle.update({
 
-        where:{
-          id:booking.vehicleId
+        where: {
+          id: booking.vehicleId
         },
 
-
-        data:{
-          status:"AVAILABLE",
-          driverId:null
+        data: {
+          status: "AVAILABLE",
+          driverId: null
         }
 
       });
 
     }
 
+    const updatedBooking =
+      await tx.booking.findUnique({
 
+        where: {
+          id: bookingId
+        },
 
-  const updatedBooking =
-  await tx.booking.findUnique({
+        include: {
 
-    where:{
-      id:bookingId
-    },
+          driver: true,
 
+          vehicle: true
 
-    include:{
+        }
 
-      driver:true,
+      });
 
-      vehicle:true
+    if (!updatedBooking) {
+
+      throw new Error(
+        "Booking not found after cancellation"
+      );
 
     }
 
+    return updatedBooking;
+
   });
-
-
-
-if(!updatedBooking){
-
-  throw new Error(
-    "Booking not found after cancellation"
-  );
-
-}
-
-
-
-return updatedBooking;
-
-
-
-
-});
 
 }
 

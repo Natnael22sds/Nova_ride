@@ -1183,33 +1183,21 @@ export async function sendDriverEnRouteNotification(
   // email notification    // To be updated for future use
 }
 export async function sendBookingCancelledNotification(
- booking:any
-){
+  booking: any
+) {
+  if (!booking.customerEmail) {
+    return;
+  }
 
- if(!booking.customerEmail){
+  await sendEmail({
+    to: booking.customerEmail,
 
-   return;
+    subject: "NovaRide Booking Cancelled",
 
- }
-
-
- await sendEmail({
-
-   to:
-     booking.customerEmail,
-
-
-   subject:
-     "NovaRide Booking Cancelled",
-
-
-   html:
-     bookingCancelledTemplate(
-       booking
-     )
-
- });
-
+    html: bookingCancelledTemplate(
+      booking
+    )
+  });
 }
 
 export async function sendDriverAssignedCustomerNotification(

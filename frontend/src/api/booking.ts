@@ -1,7 +1,5 @@
 import api from "./axios";
 
-
-
 export async function approveBooking(
   bookingId: string,
   approvedFare: number
@@ -20,9 +18,6 @@ export async function approveBooking(
 }
 
 
-
-
-
 export async function markDriverEnRoute(
   bookingId: string
 ) {
@@ -35,9 +30,6 @@ export async function markDriverEnRoute(
   return response.data;
 
 }
-
-
-
 
 
 export async function markDriverArrived(
@@ -54,9 +46,6 @@ export async function markDriverArrived(
 }
 
 
-
-
-
 export async function markPassengerPickedUp(
   bookingId: string
 ) {
@@ -69,9 +58,6 @@ export async function markPassengerPickedUp(
   return response.data;
 
 }
-
-
-
 
 
 export async function completeBooking(
@@ -88,18 +74,11 @@ export async function completeBooking(
 }
 
 
-
-
-
 export async function cancelBooking(
-  bookingId: string
+  bookingId: string,
+  cancellationReason: string
 ) {
-
-  const response =
-    await api.patch(
-      `/bookings/${bookingId}/cancel`
-    );
-
-  return response.data;
-
+  return api.patch(`/bookings/${bookingId}/cancel`, {
+    cancellationReason
+  });
 }

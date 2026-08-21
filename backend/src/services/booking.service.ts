@@ -71,29 +71,24 @@ export async function getPendingBookingsService(){
 }
 
 export async function cancelBookingService(
-  bookingId: string
+  bookingId: string,
+  cancellationReason: string
 ) {
-
-  const booking =
-    await cancelBooking(
-      bookingId
-    );
-
+  const booking = await cancelBooking(
+    bookingId,
+    cancellationReason
+  );
 
   void sendBookingCancelledNotification(
     booking
   ).catch((error) => {
-
     console.error(
       "Booking cancellation email failed:",
       error
     );
-
   });
 
-
   return booking;
-
 }
 
 

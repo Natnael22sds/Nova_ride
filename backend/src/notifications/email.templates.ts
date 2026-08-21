@@ -1252,6 +1252,37 @@ Cancelled
     margin:28px 0;
 ">
 
+<!-- Cancellation Reason -->
+
+<div style="
+    background:#fff7f7;
+    border:1px solid #f0caca;
+    border-left:4px solid #d32f2f;
+    border-radius:8px;
+    padding:18px;
+    margin-bottom:28px;
+">
+
+<h3 style="
+    margin:0 0 12px 0;
+    color:#d32f2f;
+    font-size:18px;
+">
+Cancellation Reason
+</h3>
+
+<p style="
+    margin:0;
+    line-height:1.6;
+    color:#444;
+">
+${booking.cancellationReason || "No cancellation reason was provided."}
+</p>
+
+</div>
+
+<!-- Customer Support -->
+
 <div style="
     background:#f8f9fa;
     border:1px solid #e5e5e5;

@@ -197,6 +197,8 @@ model Booking {
 
   cancelledAt DateTime?
 
+  cancellationReason String?
+
   // Driver email completion link
 
   completeToken String? @unique

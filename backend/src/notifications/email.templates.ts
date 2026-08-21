@@ -1,130 +1,204 @@
 export function bookingCreatedTemplate(booking: any) {
-  return `
-<!DOCTYPE html>
-<html lang="en">
+  const formattedPickupTime = new Date(booking.pickupDateTime).toLocaleString("en-CA", {
+    dateStyle: "full",
+    timeStyle: "short",
+    timeZone: "America/Halifax"
+  });
 
+  return `<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
 <head>
 <meta charset="UTF-8">
-<title>Booking Received</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<title>Booking Received - NovaRide Premium Taxi & Limo Service</title>
+<!--[if mso]>
+<noscript>
+<xml>
+<o:OfficeDocumentSettings>
+<o:PixelsPerInch>96</o:PixelsPerInch>
+</o:OfficeDocumentSettings>
+</xml>
+</noscript>
+<![endif]-->
+<style>
+  body, table, td, a { -webkit-text-size-adjust:100%; -ms-text-size-adjust:100%; }
+  table, td { mso-table-lspace:0pt; mso-table-rspace:0pt; }
+  img { -ms-interpolation-mode:bicubic; border:0; outline:none; text-decoration:none; }
+  body { margin:0; padding:0; width:100% !important; height:100% !important; background-color:#f2f2f2; }
+  @media only screen and (max-width: 480px) {
+    .email-container { width:100% !important; }
+    .fluid-padding { padding-left:20px !important; padding-right:20px !important; }
+  }
+</style>
 </head>
+<body style="margin:0;padding:0;background-color:#f2f2f2;">
+<!-- Preheader -->
+<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:#f2f2f2;">
+We've received your booking request ${booking.bookingReference} and it's being reviewed.
+</div>
 
-<body style="
-    margin:0;
-    padding:40px 20px;
-    background:#f5f5f5;
-    font-family:Arial, Helvetica, sans-serif;
-    color:#333;
-">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f2f2f2;">
+<tr>
+<td align="center" style="padding:24px 12px;">
 
-<div style="
-    max-width:600px;
-    margin:0 auto;
-    background:#ffffff;
-    border:1px solid #e5e5e5;
-    border-radius:8px;
-    padding:40px;
-">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" class="email-container" style="width:600px;max-width:600px;background-color:#ffffff;border:1px solid #e2e2e2;border-radius:6px;">
 
-<h2 style="
-    margin-top:0;
-    margin-bottom:24px;
-    color:#2d6cdf;
-">
-Booking Received
-</h2>
+<!-- Wordmark bar -->
+<tr>
+<td style="background-color:#b8860b;border-radius:6px 6px 0 0;padding:18px 40px;" class="fluid-padding">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr>
+<td style="font-family:Arial, Helvetica, sans-serif;font-size:16px;font-weight:bold;color:#ffffff;letter-spacing:0.5px;">
+NOVARIDE
+</td>
+<td align="right" style="font-family:Arial, Helvetica, sans-serif;font-size:11px;color:#f5e6c8;letter-spacing:1px;">
+PREMIUM TAXI &amp; LIMO
+</td>
+</tr>
+</table>
+</td>
+</tr>
 
-<p>
+<!-- Body -->
+<tr>
+<td style="padding:36px 40px 8px 40px;" class="fluid-padding">
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr>
+<td align="center" style="padding-bottom:24px;border-bottom:1px solid #e8e8e8;">
+<p style="margin:0 0 6px 0;font-family:Arial, Helvetica, sans-serif;font-size:22px;font-weight:bold;color:#b8860b;">Booking Received</p>
+<p style="margin:0;font-family:Arial, Helvetica, sans-serif;font-size:13px;color:#888888;">Booking #${booking.bookingReference}</p>
+</td>
+</tr>
+</table>
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:24px;">
+<tr>
+<td style="font-family:Arial, Helvetica, sans-serif;font-size:15px;color:#333333;padding-bottom:12px;">
 Hello <strong>${booking.customerName}</strong>,
-</p>
+</td>
+</tr>
+<tr>
+<td style="font-family:Arial, Helvetica, sans-serif;font-size:14px;line-height:1.6;color:#555555;padding-bottom:28px;">
+Thank you for choosing NovaRide. We've received your booking request and it's currently being reviewed. Once it's confirmed, we'll send you another email with your final fare and next steps for payment.
+</td>
+</tr>
+</table>
 
-<p>
-  Thank you for choosing NovaRide. We have successfully received your booking request and it is currently being reviewed. Once your booking is confirmed, we’ll send you another email with your final fare and the next steps for payment.
-</p>
-<hr style="
-    border:none;
-    border-top:1px solid #e5e5e5;
-    margin:28px 0;
-">
-
-<h3 style="margin-bottom:18px;">
+<!-- Booking details -->
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr>
+<td style="font-family:Arial, Helvetica, sans-serif;font-size:13px;font-weight:bold;color:#888888;text-transform:uppercase;letter-spacing:0.5px;padding-bottom:12px;">
 Booking Details
-</h3>
+</td>
+</tr>
+</table>
 
-<table style="
-    width:100%;
-    border-collapse:collapse;
-">
-
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
 <tr>
-  <td style="padding:10px 20px 10px 0; color:#666;"><strong>Booking Reference</strong></td>
-  <td style="padding:10px 0;">${booking.bookingReference}</td>
+<td style="padding:10px 0;color:#666666;font-size:15px;font-family:Arial, Helvetica, sans-serif;border-top:1px solid #eeeeee;">Booking Reference</td>
+<td align="right" style="padding:10px 0;color:#333333;font-size:15px;font-family:Arial, Helvetica, sans-serif;border-top:1px solid #eeeeee;">${booking.bookingReference}</td>
+</tr>
+<tr>
+<td style="padding:10px 0;color:#666666;font-size:15px;font-family:Arial, Helvetica, sans-serif;">Pickup</td>
+<td align="right" style="padding:10px 0;color:#333333;font-size:15px;font-family:Arial, Helvetica, sans-serif;">${booking.pickupAddress}</td>
+</tr>
+<tr>
+<td style="padding:10px 0;color:#666666;font-size:15px;font-family:Arial, Helvetica, sans-serif;">Destination</td>
+<td align="right" style="padding:10px 0;color:#333333;font-size:15px;font-family:Arial, Helvetica, sans-serif;">${booking.destinationAddress}</td>
+</tr>
+<tr>
+<td style="padding:10px 0;color:#666666;font-size:15px;font-family:Arial, Helvetica, sans-serif;">Flight Number</td>
+<td align="right" style="padding:10px 0;color:#333333;font-size:15px;font-family:Arial, Helvetica, sans-serif;">${booking.flightNumber || "N/A"}</td>
+</tr>
+<tr>
+<td style="padding:10px 0;color:#666666;font-size:15px;font-family:Arial, Helvetica, sans-serif;">Notes</td>
+<td align="right" style="padding:10px 0;color:#333333;font-size:15px;font-family:Arial, Helvetica, sans-serif;">${booking.notes || "N/A"}</td>
+</tr>
+<tr>
+<td style="padding:10px 0;color:#666666;font-size:15px;font-family:Arial, Helvetica, sans-serif;">Pickup Time</td>
+<td align="right" style="padding:10px 0;color:#333333;font-size:15px;font-family:Arial, Helvetica, sans-serif;">${formattedPickupTime}</td>
+</tr>
+<tr>
+<td style="padding:10px 0 24px 0;color:#666666;font-size:15px;font-family:Arial, Helvetica, sans-serif;">Status</td>
+<td align="right" style="padding:10px 0 24px 0;font-size:15px;font-family:Arial, Helvetica, sans-serif;">
+<span style="display:inline-block;background-color:#fdf3d9;color:#8a6d00;font-weight:bold;font-size:12px;padding:4px 10px;border-radius:12px;">PENDING</span>
+</td>
+</tr>
+</table>
+
+<!-- Support box -->
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr>
+<td style="padding:0 0 28px 0;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#fdf8ec;border:1px solid #f0dca0;border-radius:6px;">
+<tr>
+<td style="padding:16px 18px;border-left:3px solid #b8860b;">
+<p style="margin:0 0 8px 0;font-family:Arial, Helvetica, sans-serif;font-size:15px;font-weight:bold;color:#8a6d00;">Need to make a change?</p>
+<p style="margin:0 0 12px 0;font-family:Arial, Helvetica, sans-serif;font-size:13px;line-height:1.6;color:#555555;">
+We'll notify you as soon as your booking is confirmed. If you need to update any details or have questions in the meantime, our Customer Support team is happy to help.
+</p>
+<p style="margin:0 0 4px 0;font-family:Arial, Helvetica, sans-serif;font-size:13px;color:#555555;">
+<strong>Email:</strong> <a href="mailto:novaridecustomerservice@gmail.com" style="color:#1565c0;text-decoration:none;">novaridecustomerservice@gmail.com</a>
+</p>
+<p style="margin:0;font-family:Arial, Helvetica, sans-serif;font-size:13px;color:#555555;">
+<strong>Phone:</strong> <a href="tel:+19028802719" style="color:#1565c0;text-decoration:none;">+1 (902) 880-2719</a>
+</p>
+</td>
+</tr>
+</table>
+</td>
+</tr>
+</table>
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr>
+<td style="font-family:Arial, Helvetica, sans-serif;font-size:13px;line-height:1.6;color:#888888;padding-bottom:8px;">
+Kind regards,<br>The NovaRide Team
+</td>
+</tr>
+</table>
+
+</td>
 </tr>
 
+<!-- Footer -->
 <tr>
-  <td style="padding:10px 20px 10px 0; color:#666;"><strong>Pickup</strong></td>
-  <td style="padding:10px 0;">${booking.pickupAddress}</td>
+<td style="padding:24px 40px 32px 40px;border-top:1px solid #eeeeee;" class="fluid-padding">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr>
+<td align="center" style="font-family:Arial, Helvetica, sans-serif;font-size:14px;font-weight:bold;color:#b8860b;padding-bottom:8px;">
+NovaRide Premium Taxi &amp; Limo Service
+</td>
 </tr>
-
 <tr>
-  <td style="padding:10px 20px 10px 0; color:#666;"><strong>Destination</strong></td>
-  <td style="padding:10px 0;">${booking.destinationAddress}</td>
+<td align="center" style="font-family:Arial, Helvetica, sans-serif;font-size:12px;line-height:1.6;color:#888888;padding-bottom:10px;">
+113 Beech Tree Run, Beechville, NS B3T 2G5, Canada
+</td>
 </tr>
-
 <tr>
-  <td style="padding:10px 20px 10px 0; color:#666;"><strong>Flight Number</strong></td>
-  <td style="padding:10px 0;">${booking.flightNumber || "N/A"}</td>
+<td align="center" style="font-family:Arial, Helvetica, sans-serif;font-size:12px;padding-bottom:14px;">
+<a href="https://novaride.ca" style="color:#b8860b;text-decoration:none;font-weight:bold;">novaride.ca</a>
+</td>
 </tr>
-
 <tr>
-  <td style="padding:10px 20px 10px 0; color:#666;"><strong>Notes</strong></td>
-  <td style="padding:10px 0;">${booking.notes || "N/A"}</td>
+<td align="center" style="font-family:Arial, Helvetica, sans-serif;font-size:11px;color:#aaaaaa;">
+This is a system-generated email. Please do not reply directly to this message.
+</td>
 </tr>
-
-<tr>
-  <td style="padding:10px 20px 10px 0; color:#666;"><strong>Pickup Time</strong></td>
-  <td style="padding:10px 0;">
-    ${new Date(booking.pickupDateTime).toLocaleString("en-CA", {
-      dateStyle: "full",
-      timeStyle: "short",
-      timeZone: "America/Halifax"
-    })}
-  </td>
-</tr>
-
-<tr>
-  <td style="padding:10px 20px 10px 0; color:#666;"><strong>Status</strong></td>
-  <td style="padding:10px 0;">
-    <span style="
-        color:#b8860b;
-        font-weight:600;
-    ">
-    Pending
-    </span>
-  </td>
+</table>
+</td>
 </tr>
 
 </table>
 
-<hr style="
-    border:none;
-    border-top:1px solid #e5e5e5;
-    margin:28px 0;
-">
-
-<p style="margin-bottom:0;">
-We'll notify you as soon as your booking is confirmed. If you need to make any changes or have questions, please contact the NovaRide support team.
-</p>
-
-<p style="margin-top:28px;">
-Kind regards,<br>
-<strong>NovaRide Team</strong>
-</p>
-
-</div>
+</td>
+</tr>
+</table>
 
 </body>
-</html>
-`;
+</html>`;
 }
 
 

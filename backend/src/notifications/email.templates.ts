@@ -2377,8 +2377,8 @@ ${new Date(booking.pickupDateTime).toLocaleString("en-CA", {
 </tr>
 
 <tr>
-<td style="padding:10px 0; color:#666;"><strong>Estimated Fare</strong></td>
-<td style="padding:10px 0;">${booking.notes || "N/A"} CAD</td>
+<td style="padding:10px 0; color:#666;"><strong>Notes</strong></td>
+<td style="padding:10px 0;">${booking.notes || "N/A"}</td>
 </tr>
 
 <tr>

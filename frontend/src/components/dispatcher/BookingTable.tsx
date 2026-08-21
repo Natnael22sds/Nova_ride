@@ -225,65 +225,79 @@ async function handleCancel() {
     }
 
 if (title === "Approved Bookings") {
+  const paymentStatus =
+    booking.payment?.status || booking.paymentStatus;
+
+  const isPaid = paymentStatus === "PAID";
+  const isPayInCar = booking.paymentOption === "PAY_IN_CAR";
+
   return (
     <div className="flex flex-wrap gap-1.5">
-      {/* <button
-        onClick={() => setSelectedBooking(booking)}
-        className="relative px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-medium transition-all duration-200 whitespace-nowrap"
-      >
-        <span className="flex items-center gap-1">
-          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-          </svg>
-          Assign
-        </span>
-      </button> */}
-<button
-  onClick={() => handleComplete(booking.id)}
-  className="relative px-3 py-1.5 bg-green-600 hover:bg-green-700 text-white rounded-lg text-xs font-medium transition-all duration-200 whitespace-nowrap"
->
-  <span className="flex items-center gap-1">
-    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth={2}
-        d="M5 13l4 4L19 7"
-      />
-    </svg>
-    Completed
-  </span>
-</button>
 
+      {/* Complete */}
       <button
-        onClick={() => {
-          setCancelBookingData(booking);
-          setCancellationReason("");
-        }}
-        className="relative px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-medium transition-all duration-200 whitespace-nowrap"
+        onClick={() => handleComplete(booking.id)}
+        className="relative px-3 py-1.5 bg-green-600 hover:bg-green-700 text-white rounded-lg text-xs font-medium transition-all duration-200 whitespace-nowrap"
       >
         <span className="flex items-center gap-1">
-          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+          <svg
+            className="w-3.5 h-3.5"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M5 13l4 4L19 7"
+            />
           </svg>
-          Cancel
+          Completed
         </span>
       </button>
 
-      {(booking.payment?.status || booking.paymentStatus) === "PAID" &&
-        booking.paymentOption !== "PAY_IN_CAR" && (
-          <button
-            onClick={() => setRefundBooking(booking)}
-            className="relative px-3 py-1.5 bg-purple-600 hover:bg-purple-700 text-white rounded-lg text-xs font-medium transition-all duration-200 whitespace-nowrap"
-          >
-            <span className="flex items-center gap-1">
-              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-  
-              </svg>
-              Refund
-            </span>
-          </button>
-        )}
+      {/* Cancel if NOT paid */}
+      {!isPaid && (
+        <button
+          onClick={() => {
+            setCancelBookingData(booking);
+            setCancellationReason("");
+          }}
+          className="relative px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-medium transition-all duration-200 whitespace-nowrap"
+        >
+          <span className="flex items-center gap-1">
+            <svg
+              className="w-3.5 h-3.5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M6 18L18 6M6 6l12 12"
+              />
+            </svg>
+            Cancel
+          </span>
+        </button>
+      )}
+
+      {/* Refund if paid and NOT Pay In Car */}
+      {isPaid && !isPayInCar && (
+        <button
+          onClick={() => setRefundBooking(booking)}
+          className="relative px-3 py-1.5 bg-purple-600 hover:bg-purple-700 text-white rounded-lg text-xs font-medium transition-all duration-200 whitespace-nowrap"
+        >
+          <span className="flex items-center gap-1">
+            💳
+            Refund
+          </span>
+        </button>
+      )}
+
     </div>
   );
 }

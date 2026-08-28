@@ -48,6 +48,9 @@ export default function PaymentSuccessStripe() {
         <div className="bg-gradient-to-br from-green-50 to-emerald-50/50 rounded-2xl p-5 mb-6 border border-green-100/50">
           <p className="text-gray-700 leading-relaxed text-center">
             Your payment has been confirmed successfully.
+          <span className="block mt-2 text-sm text-gray-600">
+            You will receive your payment receipt email right away.
+          </span>
           </p>
         </div>
 

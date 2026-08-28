@@ -5,6 +5,7 @@ import VehicleCards from "../components/VehicleCards";
 import Features from "../components/Features";
 import HowItWorks from "../components/HowItWorks";
 import Footer from "../components/Footer";
+import WhatsAppButton from "../components/WhatsAppButton";
 
 
 export default function Home(){
@@ -37,6 +38,7 @@ return (
   <section id="contact">
     <Footer />
   </section>
+  <WhatsAppButton />
 </>
 
 );

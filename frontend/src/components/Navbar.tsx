@@ -52,10 +52,11 @@ export default function Navbar() {
           aria-label="Nova Ride home"
           className={`flex items-center gap-2.5 rounded-md ${ui.focus}`}
         >
-          <span className="grid h-8 w-8 place-items-center rounded-md bg-[#D4A017] text-base font-bold text-black">
-            N
-          </span>
-          <span className="text-lg font-semibold tracking-tight">Nova Ride</span>
+          <img
+            src="/logo.png"
+            alt="Nova Ride Premium Taxi and Limo"
+            className="h-12 w-auto"
+          />
         </Link>
 
         <nav aria-label="Main" className="hidden lg:block">
@@ -68,7 +69,7 @@ export default function Navbar() {
                   aria-current={active === link.id ? "location" : undefined}
                   className={`rounded-md px-3 py-2 text-sm font-medium transition-colors ${ui.focus} ${
                     active === link.id
-                      ? "text-[#D4A017]"
+                      ? "text-[#F0B010]"
                       : "text-white/70 hover:text-white"
                   }`}
                 >
@@ -88,7 +89,7 @@ export default function Navbar() {
           </a>
           <a
             href={business.phoneHref}
-            className={`rounded-md px-3 py-2 text-sm font-semibold text-[#D4A017] lg:hidden ${ui.focus}`}
+            className={`rounded-md px-3 py-2 text-sm font-semibold text-[#F0B010] lg:hidden ${ui.focus}`}
           >
             Call
           </a>

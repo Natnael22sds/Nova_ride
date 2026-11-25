@@ -6,7 +6,7 @@ interface FareRow {
   location: string;
   fromAirport: number | string;
   toAirport: number | string;
-  zone: string;
+  zone: string; 
 }
 
 export default function FlatRatesDropdown() {

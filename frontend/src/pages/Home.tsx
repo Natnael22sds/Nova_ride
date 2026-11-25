@@ -1,7 +1,6 @@
 import Navbar from "../components/Navbar";
 import Hero from "../components/Hero";
 import AirportSection from "../components/AirportSection";
-import FareLookup from "../components/FareLookup";
 import VehicleCards from "../components/VehicleCards";
 import Features from "../components/Features";
 import HowItWorks from "../components/HowItWorks";
@@ -24,9 +23,6 @@ export default function Home() {
 
         <section id="airport" className={anchor}>
           <AirportSection />
-          <div className={`${ui.container} pb-16 sm:pb-20`}>
-            <FareLookup />
-          </div>
         </section>
 
         <section id="vehicles" className={anchor}>

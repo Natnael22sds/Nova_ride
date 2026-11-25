@@ -1,107 +1,196 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import type { ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useNavigate } from "react-router-dom";
-import { X, MapPin, Users, Calendar, Plane, Shield } from "lucide-react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import {
+  Banknote,
+  Calendar,
+  CreditCard,
+  Loader2,
+  MapPin,
+  Plane,
+  Users,
+  X,
+} from "lucide-react";
 import FlatRatesDropdown from "../components/FlatRatesDropdown";
-
-import api from "../api/axios";
 import CustomBookingCard from "../components/CustomBookingCard";
+import api from "../api/axios";
+// Adjust this path to wherever your flat rates file lives.
+import { flatRatesData } from "../data/flatRates";
+import { business } from "../components/Business";
+import { ui } from "../components/ui";
 
 const bookingSchema = z.object({
-  customerName: z.string().min(2, "Name must be at least 2 characters"),
-  customerEmail: z.string().email("Invalid email address"),
-  customerPhone: z.string().min(5, "Phone number is required"),
-  pickupDateTime: z.string().min(1, "Pickup date and time is required"),
-  passengers: z.coerce.number().min(1, "At least one passenger required"),
+  customerName: z.string().min(2, "Enter your full name"),
+  customerEmail: z.string().email("Enter a valid email address"),
+  customerPhone: z.string().min(7, "Enter a phone number we can reach you on"),
+  pickupDateTime: z
+    .string()
+    .min(1, "Choose a pickup date and time")
+    .refine((v) => new Date(v).getTime() > Date.now(), "Choose a future date and time"),
+  passengers: z.coerce.number().min(1, "At least one passenger is required"),
   luggage: z.coerce.number().min(0).optional(),
   flightNumber: z.string().optional(),
   notes: z.string().optional(),
-  preferredVehicleType: z.enum(["SEDAN", "SUV", "HIGHLANDER", "VAN"]),
   paymentOption: z.enum(["PAY_IN_CAR", "CARD"]),
-  pickupAddress: z.string().min(1, "Pickup address is required"),
-  destinationAddress: z.string().min(1, "Destination address is required"),
+  pickupAddress: z.string().min(1, "Enter a pickup address"),
+  destinationAddress: z.string().min(1, "Enter a destination address"),
 });
 
 type BookingForm = z.input<typeof bookingSchema>;
 type BookingData = z.output<typeof bookingSchema>;
 
+const inputClass =
+  "w-full rounded-md border border-neutral-300 bg-white px-3.5 py-2.5 text-base text-neutral-900 placeholder:text-neutral-400 focus:border-black focus:outline-none focus:ring-2 focus:ring-[#F0B010]";
+
+const aria = (id: string, error?: string) => ({
+  id,
+  "aria-invalid": error ? true : undefined,
+  "aria-describedby": error ? `${id}-error` : undefined,
+});
+
+function Field({
+  id,
+  label,
+  error,
+  hint,
+  className = "",
+  children,
+}: {
+  id: string;
+  label: string;
+  error?: string;
+  hint?: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className={className}>
+      <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-neutral-800">
+        {label}
+      </label>
+      {children}
+      {hint && !error && <p className="mt-1 text-xs text-neutral-500">{hint}</p>}
+      {error && (
+        <p id={`${id}-error`} role="alert" className="mt-1 text-sm text-red-700">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function SummaryRow({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
+  return (
+    <div className="flex items-start gap-2.5">
+      <span className="mt-0.5 shrink-0 text-[#9A6B00]">{icon}</span>
+      <span className="text-neutral-600">
+        <span className="font-medium text-neutral-900">{label}:</span> {children}
+      </span>
+    </div>
+  );
+}
+
+// Reads ?direction=&destination= sent from the home page fare lookup.
+function usePrefill() {
+  const [params] = useSearchParams();
+  return useMemo(() => {
+    const direction = params.get("direction");
+    const community = params.get("destination") ?? "";
+
+    const route = community
+      ? flatRatesData.flatMap((zone) => zone.routes).find((r) => r.location === community)
+      : undefined;
+
+    const fare =
+      route && (direction === "fromAirport" || direction === "toAirport")
+        ? { amount: route[direction], community, direction }
+        : null;
+
+    return {
+      fare,
+      pickup: fare?.direction === "fromAirport" ? business.airport : "",
+      destination: fare?.direction === "toAirport" ? business.airport : "",
+    };
+  }, [params]);
+}
+
+function formatDate(value: string) {
+  if (!value) return "";
+  return new Date(value).toLocaleString("en-CA", {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}
+
 export default function Booking() {
   const navigate = useNavigate();
+  const prefill = usePrefill();
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [formData, setFormData] = useState<BookingData | null>(null);
+  const [submitError, setSubmitError] = useState("");
 
   const {
     register,
     handleSubmit,
-    watch,
     formState: { errors },
-    getValues,
-    trigger,
   } = useForm<BookingForm, any, BookingData>({
     resolver: zodResolver(bookingSchema),
     defaultValues: {
       paymentOption: "PAY_IN_CAR",
-      preferredVehicleType: "SEDAN",
-      pickupAddress: "",
-      destinationAddress: "",
+      pickupAddress: prefill.pickup,
+      destinationAddress: prefill.destination,
       passengers: 1,
       luggage: 0,
     },
   });
 
-  // Watch values for display
-  const pickupAddress = watch("pickupAddress");
-  const destinationAddress = watch("destinationAddress");
+  const minDateTime = new Date(Date.now() - new Date().getTimezoneOffset() * 60000)
+    .toISOString()
+    .slice(0, 16);
 
-  // Handle next button click - show payment modal
-  const handleNextClick = async () => {
-    // Trigger validation for all fields
-    const isValid = await trigger();
-    
-    if (!isValid) {
-      return;
-    }
+  useEffect(() => {
+    if (!showPaymentModal) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setShowPaymentModal(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [showPaymentModal]);
 
-    // Get all form values
-    const formValues = getValues();
-    
-    // Check if required fields are filled
-    if (!formValues.pickupAddress || !formValues.destinationAddress) {
-      return;
-    }
-
-    // Store the current form data and show modal
-    setFormData(formValues as BookingData);
+  const onValid = (data: BookingData) => {
+    setSubmitError("");
+    setFormData(data);
     setShowPaymentModal(true);
   };
 
-  // Handle payment selection and final booking
-  const handlePaymentSelect = (paymentMethod: "PAY_IN_CAR" | "CARD") => {
-    if (formData) {
-      // Ensure passengers and luggage are numbers before submitting
-      const submitData = {
+  const confirmBooking = async (paymentOption: "PAY_IN_CAR" | "CARD") => {
+    if (!formData) return;
+    setIsLoading(true);
+    setShowPaymentModal(false);
+    setSubmitError("");
+
+    try {
+      const fareNote = prefill.fare
+        ? `Fixed fare $${prefill.fare.amount} (${prefill.fare.community}, ${
+            prefill.fare.direction === "fromAirport" ? "from" : "to"
+          } the airport, HST included).`
+        : "";
+      const notes = [formData.notes?.trim(), fareNote].filter(Boolean).join(" ");
+
+      const payload = {
         ...formData,
         passengers: Number(formData.passengers),
         luggage: formData.luggage ? Number(formData.luggage) : 0,
-        paymentOption: paymentMethod,
-      };
-      submitBooking(submitData);
-    }
-  };
-
-  const submitBooking = async (data: BookingData) => {
-    try {
-      setIsLoading(true);
-      setShowPaymentModal(false);
-
-      // Ensure all number fields are properly converted
-      const payload = {
-        ...data,
-        passengers: Number(data.passengers),
-        luggage: data.luggage ? Number(data.luggage) : 0,
+        notes: notes || undefined,
+        paymentOption,
         pickupPlaceId: null,
         destinationPlaceId: null,
       };
@@ -110,450 +199,340 @@ export default function Booking() {
       navigate(`/booking-success/${response.data.data.id}`);
     } catch (error: any) {
       console.error("Booking Error:", error);
-      alert(error.response?.data?.message ?? "Booking failed. Please try again.");
+      setSubmitError(
+        error.response?.data?.message ?? "We couldn't complete your booking. Check your details and try again."
+      );
     } finally {
       setIsLoading(false);
     }
   };
 
-  // This function is kept for the form's onSubmit handler but is not used directly
-  // since we're using the Next button flow instead
-  const handleFormSubmit = () => {
-    // Form submission is handled by the Next button flow
-    // This function exists to satisfy the form's onSubmit prop
-  };
-
-  // Format date for display
-  const formatDate = (dateString: string) => {
-    if (!dateString) return "";
-    const date = new Date(dateString);
-    return date.toLocaleString('en-US', {
-      weekday: 'short',
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-  };
-
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-blue-50/30 py-10 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-3xl mx-auto bg-white rounded-2xl shadow-xl border border-gray-100/50 p-6 sm:p-8">
-        {/* Header */}
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center gap-2 bg-blue-50/80 backdrop-blur-sm border border-blue-200/50 rounded-full px-4 py-1.5 mb-4">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
-            </span>
-            <span className="text-sm font-medium text-blue-700">Book Your Ride</span>
-          </div>
-          <h1 className="text-3xl sm:text-4xl font-bold bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900 bg-clip-text text-transparent">
-            Book Your NovaRide
-          </h1>
-          <p className="mt-2 text-sm text-gray-500">
-            Enter your route details and book your ride in minutes
-          </p>
+    <div className={`min-h-screen bg-neutral-100 ${ui.font}`}>
+      <header className="bg-black text-white">
+        <div className={`${ui.container} flex h-16 items-center justify-between`}>
+          <Link to="/" aria-label="Nova Ride home" className={`rounded ${ui.focus}`}>
+            <img src="/logo.png" alt="Nova Ride Premium Taxi and Limo" className="h-12 w-auto" />
+          </Link>
+          <a
+            href={business.phoneHref}
+            className={`rounded px-2 py-1 text-sm font-medium text-white/80 hover:text-white ${ui.focus}`}
+          >
+            Call {business.phone}
+          </a>
         </div>
-        <FlatRatesDropdown />
-        <CustomBookingCard />
+      </header>
 
-        {/* Route Selection */}
-        <div className="mb-8 p-4 sm:p-6 bg-gradient-to-br from-gray-50 to-blue-50/30 rounded-xl border border-gray-100">
-          <h2 className="text-lg sm:text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
-            <span className="w-1 h-6 bg-gradient-to-b from-blue-500 to-purple-500 rounded-full"></span>
-            Enter Your Route
-          </h2>
+      <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
+        <h1 className="text-3xl font-semibold tracking-tight text-neutral-900 sm:text-4xl">
+          Book your ride
+        </h1>
+        <p className="mt-3 text-neutral-600">
+          Fixed fares include HST. Cancel up to {business.freeCancellationHours} hour before
+          pickup at no charge.
+        </p>
 
-          <div className="space-y-4">
-            {/* Pickup Address */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">
-                Pickup Address *
-              </label>
-              <input
-                type="text"
-                placeholder="Enter pickup address"
-                className="w-full px-4 py-3 rounded-lg border-2 border-gray-200 focus:border-blue-500 focus:outline-none transition"
-                {...register("pickupAddress")}
-              />
-              {errors.pickupAddress && (
-                <p className="text-sm text-red-500 mt-1">{errors.pickupAddress.message}</p>
-              )}
-            </div>
-
-            {/* Destination Address */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">
-                Destination Address *
-              </label>
-              <input
-                type="text"
-                placeholder="Enter destination address"
-                className="w-full px-4 py-3 rounded-lg border-2 border-gray-200 focus:border-blue-500 focus:outline-none transition"
-                {...register("destinationAddress")}
-              />
-              {errors.destinationAddress && (
-                <p className="text-sm text-red-500 mt-1">{errors.destinationAddress.message}</p>
-              )}
-            </div>
+        {prefill.fare && (
+          <div className="mt-8 rounded-xl bg-black p-6 text-white" aria-live="polite">
+            <p className="text-sm text-white/70">
+              {prefill.fare.direction === "fromAirport"
+                ? `Airport to ${prefill.fare.community}`
+                : `${prefill.fare.community} to the airport`}
+            </p>
+            <p className="mt-1 text-4xl font-semibold tracking-tight text-[#F0B010]">
+              ${prefill.fare.amount}
+            </p>
+            <p className="mt-1 text-sm text-white/60">
+              HST included. Same fare for every vehicle. Enter your exact address below.
+            </p>
           </div>
+        )}
 
-          {/* Route Preview */}
-          {pickupAddress && destinationAddress && (
-            <div className="mt-5 rounded-xl border border-green-200 bg-green-50 p-4 animate-fade-in">
-              <div className="space-y-2 text-sm">
-                <div>
-                  🟢 <span className="text-gray-600">From:</span>
-                  <span className="ml-1 font-semibold">{pickupAddress}</span>
-                </div>
-                <div>
-                  🔴 <span className="text-gray-600">To:</span>
-                  <span className="ml-1 font-semibold">{destinationAddress}</span>
-                </div>
-              </div>
-              <p className="mt-3 font-medium text-green-600">✓ Route ready for booking</p>
-            </div>
-          )}
+        <div className="mt-8 space-y-6">
+          <FlatRatesDropdown />
+          <CustomBookingCard />
         </div>
 
-        {/* Booking Form */}
-        <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-6">
-          {/* Personal Information */}
-          <div className="p-4 sm:p-6 bg-gradient-to-br from-gray-50 to-blue-50/30 rounded-xl border border-gray-100">
-            <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-              <span className="w-1 h-5 bg-gradient-to-b from-blue-500 to-purple-500 rounded-full"></span>
-              Personal Information
-            </h3>
+        <form onSubmit={handleSubmit(onValid)} noValidate className="mt-8 space-y-6">
+          <section className="rounded-xl border border-neutral-200 bg-white p-5 sm:p-6">
+            <h2 className="text-lg font-semibold text-neutral-900">Your trip</h2>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {/* Name */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Full Name *
-                </label>
+            <div className="mt-5 grid gap-4 md:grid-cols-2">
+              <Field
+                id="pickupAddress"
+                label="Pickup address"
+                error={errors.pickupAddress?.message}
+                className="md:col-span-2"
+              >
                 <input
-                  placeholder="Enter your full name"
-                  className="w-full px-4 py-3 rounded-lg border-2 border-gray-200 focus:border-blue-500 focus:outline-none transition"
-                  {...register("customerName")}
+                  type="text"
+                  placeholder="Street address, hotel, or airport"
+                  className={inputClass}
+                  {...aria("pickupAddress", errors.pickupAddress?.message)}
+                  {...register("pickupAddress")}
                 />
-                {errors.customerName && (
-                  <p className="text-sm text-red-500 mt-1">{errors.customerName.message}</p>
-                )}
-              </div>
+              </Field>
 
-              {/* Email */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Email *
-                </label>
+              <Field
+                id="destinationAddress"
+                label="Destination address"
+                error={errors.destinationAddress?.message}
+                className="md:col-span-2"
+              >
                 <input
-                  type="email"
-                  placeholder="Enter your email"
-                  className="w-full px-4 py-3 rounded-lg border-2 border-gray-200 focus:border-blue-500 focus:outline-none transition"
-                  {...register("customerEmail")}
+                  type="text"
+                  placeholder="Street address, hotel, or airport"
+                  className={inputClass}
+                  {...aria("destinationAddress", errors.destinationAddress?.message)}
+                  {...register("destinationAddress")}
                 />
-                {errors.customerEmail && (
-                  <p className="text-sm text-red-500 mt-1">{errors.customerEmail.message}</p>
-                )}
-              </div>
+              </Field>
 
-              {/* Phone */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Phone *
-                </label>
-                <input
-                  placeholder="Enter phone number"
-                  className="w-full px-4 py-3 rounded-lg border-2 border-gray-200 focus:border-blue-500 focus:outline-none transition"
-                  {...register("customerPhone")}
-                />
-                {errors.customerPhone && (
-                  <p className="text-sm text-red-500 mt-1">{errors.customerPhone.message}</p>
-                )}
-              </div>
-
-              {/* Date */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Pickup Date & Time *
-                </label>
+              <Field id="pickupDateTime" label="Pickup date and time" error={errors.pickupDateTime?.message}>
                 <input
                   type="datetime-local"
-                  className="w-full px-4 py-3 rounded-lg border-2 border-gray-200 focus:border-blue-500 focus:outline-none transition"
+                  min={minDateTime}
+                  className={inputClass}
+                  {...aria("pickupDateTime", errors.pickupDateTime?.message)}
                   {...register("pickupDateTime")}
                 />
-                {errors.pickupDateTime && (
-                  <p className="text-sm text-red-500 mt-1">{errors.pickupDateTime.message}</p>
-                )}
-              </div>
+              </Field>
 
-              {/* Passengers */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Passengers *
-                </label>
+              <Field
+                id="flightNumber"
+                label="Flight number (optional)"
+                hint="We use it to track your flight."
+              >
+                <input
+                  placeholder="AC123"
+                  className={inputClass}
+                  {...aria("flightNumber")}
+                  {...register("flightNumber")}
+                />
+              </Field>
+
+              <Field id="passengers" label="Passengers" error={errors.passengers?.message}>
                 <input
                   type="number"
                   min="1"
-                  placeholder="Number of passengers"
-                  className="w-full px-4 py-3 rounded-lg border-2 border-gray-200 focus:border-blue-500 focus:outline-none transition"
+                  inputMode="numeric"
+                  className={inputClass}
+                  {...aria("passengers", errors.passengers?.message)}
                   {...register("passengers")}
                 />
-                {errors.passengers && (
-                  <p className="text-sm text-red-500 mt-1">{errors.passengers.message}</p>
-                )}
-              </div>
+              </Field>
 
-              {/* Luggage */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Luggage
-                </label>
+              <Field id="luggage" label="Bags (optional)" error={errors.luggage?.message}>
                 <input
                   type="number"
                   min="0"
-                  placeholder="Number of luggage"
-                  className="w-full px-4 py-3 rounded-lg border-2 border-gray-200 focus:border-blue-500 focus:outline-none transition"
+                  inputMode="numeric"
+                  className={inputClass}
+                  {...aria("luggage", errors.luggage?.message)}
                   {...register("luggage")}
                 />
-                {errors.luggage && (
-                  <p className="text-sm text-red-500 mt-1">{errors.luggage.message}</p>
-                )}
-              </div>
+              </Field>
+            </div>
+          </section>
 
-              {/* Flight */}
-              <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Flight Number
-                </label>
+          <section className="rounded-xl border border-neutral-200 bg-white p-5 sm:p-6">
+            <h2 className="text-lg font-semibold text-neutral-900">Your details</h2>
+
+            <div className="mt-5 grid gap-4 md:grid-cols-2">
+              <Field id="customerName" label="Full name" error={errors.customerName?.message}>
                 <input
-                  placeholder="Example: AC123"
-                  className="w-full px-4 py-3 rounded-lg border-2 border-gray-200 focus:border-blue-500 focus:outline-none transition"
-                  {...register("flightNumber")}
+                  autoComplete="name"
+                  className={inputClass}
+                  {...aria("customerName", errors.customerName?.message)}
+                  {...register("customerName")}
                 />
-              </div>
+              </Field>
 
-              {/* Notes */}
-              <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Notes
-                </label>
+              <Field id="customerPhone" label="Phone" error={errors.customerPhone?.message}>
+                <input
+                  type="tel"
+                  autoComplete="tel"
+                  className={inputClass}
+                  {...aria("customerPhone", errors.customerPhone?.message)}
+                  {...register("customerPhone")}
+                />
+              </Field>
+
+              <Field
+                id="customerEmail"
+                label="Email"
+                error={errors.customerEmail?.message}
+                className="md:col-span-2"
+              >
+                <input
+                  type="email"
+                  autoComplete="email"
+                  className={inputClass}
+                  {...aria("customerEmail", errors.customerEmail?.message)}
+                  {...register("customerEmail")}
+                />
+              </Field>
+
+              <Field id="notes" label="Notes for your driver (optional)" className="md:col-span-2">
                 <textarea
-                  placeholder="Special requests"
-                  className="w-full px-4 py-3 rounded-lg border-2 border-gray-200 focus:border-blue-500 focus:outline-none transition min-h-[100px]"
+                  placeholder="Child seat, extra stop, or anything else we should know"
+                  className={`${inputClass} min-h-[96px]`}
+                  {...aria("notes")}
                   {...register("notes")}
                 />
-              </div>
+              </Field>
             </div>
-          </div>
+          </section>
 
-          {/* Next Button */}
+          {submitError && (
+            <p role="alert" className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+              {submitError}
+            </p>
+          )}
+
           <button
-            type="button"
-            onClick={handleNextClick}
-            disabled={!pickupAddress || !destinationAddress || isLoading}
-            className={`
-              w-full px-8 py-4 rounded-xl text-white font-semibold text-lg transition-all
-              flex items-center justify-center gap-2
-              ${
-                pickupAddress && destinationAddress && !isLoading
-                  ? "bg-gradient-to-r from-blue-600 to-indigo-600 hover:shadow-xl hover:scale-[1.02] active:scale-[0.98]"
-                  : "bg-gray-300 cursor-not-allowed"
-              }
-            `}
+            type="submit"
+            disabled={isLoading}
+            className={`${ui.btnPrimary} w-full py-4 text-base disabled:opacity-60`}
           >
             {isLoading ? (
-              <div className="flex items-center justify-center gap-2">
-                <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24" fill="none">
-                  <circle
-                    cx="12"
-                    cy="12"
-                    r="10"
-                    stroke="currentColor"
-                    strokeWidth="4"
-                    className="opacity-25"
-                  />
-                  <path
-                    fill="currentColor"
-                    className="opacity-75"
-                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
-                  />
-                </svg>
-                Processing...
-              </div>
-            ) : (
               <>
-                Continue
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                </svg>
+                <Loader2 className="mr-2 h-5 w-5 animate-spin" aria-hidden="true" />
+                Processing
               </>
+            ) : (
+              "Continue to payment"
             )}
           </button>
         </form>
-      </div>
 
-      {/* Payment Modal */}
-      {showPaymentModal && (
-        <div 
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in"
+        <section className="mt-10 rounded-xl border border-neutral-200 bg-white p-5 sm:p-6">
+          <h2 className="text-lg font-semibold text-neutral-900">Booking policy</h2>
+          <dl className="mt-4 grid gap-5 text-sm md:grid-cols-3">
+            <div>
+              <dt className="font-semibold text-neutral-900">Free cancellation</dt>
+              <dd className="mt-1 text-neutral-600">
+                Cancel up to {business.freeCancellationHours} hour before pickup at no charge.
+              </dd>
+            </div>
+            <div>
+              <dt className="font-semibold text-neutral-900">No-shows</dt>
+              <dd className="mt-1 text-neutral-600">
+                If you aren&rsquo;t at the pickup location within 15 minutes of the scheduled time,
+                the booking counts as a no-show and isn&rsquo;t refunded.
+              </dd>
+            </div>
+            <div>
+              <dt className="font-semibold text-neutral-900">Refunds</dt>
+              <dd className="mt-1 text-neutral-600">
+                Refunds go back to your original payment method within 5 to 7 business days.
+              </dd>
+            </div>
+          </dl>
+        </section>
+      </main>
+
+      {showPaymentModal && formData && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
           onClick={(e) => {
-            if (e.target === e.currentTarget) {
-              setShowPaymentModal(false);
-            }
+            if (e.target === e.currentTarget) setShowPaymentModal(false);
           }}
         >
-          <div className="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 sm:p-8 relative overflow-hidden">
-            {/* Close Button */}
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="payment-title"
+            className="relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl sm:p-8"
+          >
             <button
+              type="button"
               onClick={() => setShowPaymentModal(false)}
-              className="absolute top-4 right-4 w-10 h-10 flex items-center justify-center rounded-full bg-gray-100 hover:bg-gray-200 transition-colors z-10"
+              aria-label="Close"
+              className={`absolute right-4 top-4 grid h-9 w-9 place-items-center rounded-full text-neutral-600 hover:bg-neutral-100 ${ui.focus}`}
             >
-              <X className="w-5 h-5 text-gray-600" />
+              <X className="h-5 w-5" aria-hidden="true" />
             </button>
 
-            {/* Modal Header */}
-            <div className="text-center mb-6">
-              <h2 className="text-2xl font-bold text-gray-900">Choose Payment Method</h2>
-              <p className="text-sm text-gray-500 mt-1">Select how you'd like to pay for your ride</p>
+            <h2 id="payment-title" className="text-2xl font-semibold tracking-tight text-neutral-900">
+              Choose how to pay
+            </h2>
+
+            <div className="mt-5 space-y-2.5 rounded-lg border border-neutral-200 bg-neutral-50 p-4 text-sm">
+              <SummaryRow icon={<MapPin className="h-4 w-4" aria-hidden="true" />} label="From">
+                {formData.pickupAddress}
+              </SummaryRow>
+              <SummaryRow icon={<MapPin className="h-4 w-4" aria-hidden="true" />} label="To">
+                {formData.destinationAddress}
+              </SummaryRow>
+              <SummaryRow icon={<Users className="h-4 w-4" aria-hidden="true" />} label="Passengers">
+                {Number(formData.passengers)}
+                {Number(formData.luggage ?? 0) > 0 && `, ${Number(formData.luggage)} bags`}
+              </SummaryRow>
+              <SummaryRow icon={<Calendar className="h-4 w-4" aria-hidden="true" />} label="Pickup">
+                {formatDate(formData.pickupDateTime)}
+              </SummaryRow>
+              {formData.flightNumber && (
+                <SummaryRow icon={<Plane className="h-4 w-4" aria-hidden="true" />} label="Flight">
+                  {formData.flightNumber}
+                </SummaryRow>
+              )}
+              {prefill.fare && (
+                <p className="border-t border-neutral-200 pt-2.5 font-semibold text-neutral-900">
+                  Fixed fare ${prefill.fare.amount}, HST included
+                </p>
+              )}
             </div>
 
-            {/* Trip Summary */}
-            {formData && (
-              <div className="mb-6 p-4 bg-gray-50 rounded-xl border border-gray-100">
-                <div className="flex items-center gap-2 mb-3">
-                  <Shield className="w-4 h-4 text-blue-500" />
-                  <span className="text-xs font-semibold text-gray-600 uppercase tracking-wider">Trip Summary</span>
-                </div>
-                <div className="space-y-2 text-sm">
-                  <div className="flex items-start gap-2">
-                    <MapPin className="w-4 h-4 text-green-500 mt-0.5 flex-shrink-0" />
-                    <span className="text-gray-600">
-                      <span className="font-medium">From:</span> {formData.pickupAddress}
-                    </span>
-                  </div>
-                  <div className="flex items-start gap-2">
-                    <MapPin className="w-4 h-4 text-red-500 mt-0.5 flex-shrink-0" />
-                    <span className="text-gray-600">
-                      <span className="font-medium">To:</span> {formData.destinationAddress}
-                    </span>
-                  </div>
-                  <div className="flex items-start gap-2">
-                    <Users className="w-4 h-4 text-blue-500 mt-0.5 flex-shrink-0" />
-                    <span className="text-gray-600">
-                      <span className="font-medium">Passengers:</span> {Number(formData.passengers)}
-                      {formData.luggage && Number(formData.luggage) > 0 && ` • Luggage: ${Number(formData.luggage)}`}
-                    </span>
-                  </div>
-                  <div className="flex items-start gap-2">
-                    <Calendar className="w-4 h-4 text-purple-500 mt-0.5 flex-shrink-0" />
-                    <span className="text-gray-600">
-                      <span className="font-medium">Pickup:</span> {formatDate(formData.pickupDateTime)}
-                    </span>
-                  </div>
-                  {formData.flightNumber && (
-                    <div className="flex items-start gap-2">
-                      <Plane className="w-4 h-4 text-indigo-500 mt-0.5 flex-shrink-0" />
-                      <span className="text-gray-600">
-                        <span className="font-medium">Flight:</span> {formData.flightNumber}
-                      </span>
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
-
-            {/* Payment Options */}
-            <div className="space-y-3">
-              {/* Pay in Car */}
+            <div className="mt-5 space-y-3">
               <button
-                onClick={() => handlePaymentSelect("PAY_IN_CAR")}
-                className="w-full p-4 border-2 border-gray-200 rounded-2xl hover:border-blue-500 hover:bg-blue-50/50 transition-all duration-300"
+                type="button"
+                onClick={() => confirmBooking("PAY_IN_CAR")}
+                className={`flex w-full items-center gap-4 rounded-xl border border-neutral-300 p-4 text-left hover:border-black ${ui.focus}`}
               >
-                <div className="flex items-center gap-4">
-                  <div className="text-3xl">💵</div>
-                  <div className="flex-1 text-left">
-                    <div className="font-semibold text-gray-800">Pay in Car</div>
-                    <div className="text-xs text-gray-500">Cash or card on arrival</div>
-                  </div>
-                  <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center group-hover:bg-blue-100 transition-colors">
-                    <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                    </svg>
-                  </div>
-                </div>
+                <Banknote className="h-6 w-6 shrink-0 text-neutral-700" aria-hidden="true" />
+                <span>
+                  <span className="block font-semibold text-neutral-900">Pay in car</span>
+                  <span className="block text-sm text-neutral-600">Cash or card on arrival</span>
+                </span>
               </button>
 
-              {/* Card Payment */}
               <button
-                onClick={() => handlePaymentSelect("CARD")}
-                className="w-full p-4 border-2 border-gray-200 rounded-2xl hover:border-blue-500 hover:bg-blue-50/50 transition-all duration-300"
+                type="button"
+                onClick={() => confirmBooking("CARD")}
+                className={`flex w-full items-center gap-4 rounded-xl border border-neutral-300 p-4 text-left hover:border-black ${ui.focus}`}
               >
-                <div className="flex items-center gap-4">
-                  <div className="text-3xl">💳</div>
-                  <div className="flex-1 text-left">
-                    <div className="font-semibold text-gray-800">Card Payment</div>
-                    <div className="text-xs text-gray-500">Visa, Mastercard, Apple Pay</div>
-                  </div>
-                  <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center group-hover:bg-blue-100 transition-colors">
-                    <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                    </svg>
-                  </div>
-                </div>
+                <CreditCard className="h-6 w-6 shrink-0 text-neutral-700" aria-hidden="true" />
+                <span>
+                  <span className="block font-semibold text-neutral-900">Pay by card</span>
+                  <span className="block text-sm text-neutral-600">Visa, Mastercard, Apple Pay</span>
+                </span>
               </button>
             </div>
 
-            {/* Cancel Button */}
             <button
+              type="button"
               onClick={() => setShowPaymentModal(false)}
-              className="w-full mt-4 py-3 text-gray-500 hover:text-gray-700 font-medium text-sm transition-colors"
+              className={`mt-4 w-full rounded-md py-3 text-sm font-medium text-neutral-600 hover:text-neutral-900 ${ui.focus}`}
             >
-              Cancel
+              Go back
             </button>
           </div>
         </div>
       )}
 
-      {/* Loading Overlay */}
       {isLoading && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 backdrop-blur-sm">
-          <div className="bg-white rounded-2xl p-8 flex flex-col items-center shadow-2xl">
-            <div className="w-16 h-16 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin"></div>
-            <p className="mt-4 text-gray-700 font-medium">Processing your booking...</p>
-            <p className="text-sm text-gray-400">Please wait</p>
+        <div
+          role="status"
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60"
+        >
+          <div className="flex flex-col items-center rounded-2xl bg-white p-8 shadow-2xl">
+            <Loader2 className="h-10 w-10 animate-spin text-black" aria-hidden="true" />
+            <p className="mt-4 font-medium text-neutral-900">Processing your booking</p>
+            <p className="text-sm text-neutral-500">This takes a few seconds.</p>
           </div>
         </div>
       )}
-
-      <style>{`
-        @keyframes fade-in {
-          from {
-            opacity: 0;
-            transform: translateY(-10px) scale(0.98);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0) scale(1);
-          }
-        }
-
-        .animate-fade-in {
-          animation: fade-in 0.3s ease-out;
-        }
-
-        @keyframes spin {
-          to {
-            transform: rotate(360deg);
-          }
-        }
-
-        .animate-spin {
-          animation: spin 1s linear infinite;
-        }
-      `}</style>
     </div>
   );
 }

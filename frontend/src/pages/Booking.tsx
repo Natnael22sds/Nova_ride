@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -14,11 +14,11 @@ import {
   Users,
   X,
 } from "lucide-react";
-import FlatRatesDropdown from "../components/FlatRatesDropdown";
+import FarePicker from "../components/FarePicker";
+import type { FareSelection } from "../components/FarePicker";
 import CustomBookingCard from "../components/CustomBookingCard";
 import api from "../api/axios";
-// Adjust this path to wherever your flat rates file lives.
-import { flatRatesData } from "../data/flatRates";
+import { fareFor, findFare } from "../components/Fares";
 import { business } from "../components/Business";
 import { ui } from "../components/ui";
 
@@ -30,7 +30,10 @@ const bookingSchema = z.object({
     .string()
     .min(1, "Choose a pickup date and time")
     .refine((v) => new Date(v).getTime() > Date.now(), "Choose a future date and time"),
-  passengers: z.coerce.number().min(1, "At least one passenger is required"),
+  passengers: z.coerce
+    .number()
+    .min(1, "At least one passenger is required")
+    .max(7, "For groups of more than 7, please call us"),
   luggage: z.coerce.number().min(0).optional(),
   flightNumber: z.string().optional(),
   notes: z.string().optional(),
@@ -99,20 +102,17 @@ function usePrefill() {
   return useMemo(() => {
     const direction = params.get("direction");
     const community = params.get("destination") ?? "";
+    const option = community ? findFare(community) : undefined;
 
-    const route = community
-      ? flatRatesData.flatMap((zone) => zone.routes).find((r) => r.location === community)
-      : undefined;
-
-    const fare =
-      route && (direction === "fromAirport" || direction === "toAirport")
-        ? { amount: route[direction], community, direction }
+    const fare: FareSelection | null =
+      option && (direction === "fromAirport" || direction === "toAirport")
+        ? { community, direction, amount: fareFor(option, direction) }
         : null;
 
     return {
       fare,
-      pickup: fare?.direction === "fromAirport" ? business.airport : "",
-      destination: fare?.direction === "toAirport" ? business.airport : "",
+      pickup: fare ? (fare.direction === "fromAirport" ? business.airport : fare.community) : "",
+      destination: fare ? (fare.direction === "toAirport" ? business.airport : fare.community) : "",
     };
   }, [params]);
 }
@@ -136,10 +136,17 @@ export default function Booking() {
   const [isLoading, setIsLoading] = useState(false);
   const [formData, setFormData] = useState<BookingData | null>(null);
   const [submitError, setSubmitError] = useState("");
+  const [fare, setFare] = useState<FareSelection | null>(prefill.fare);
+  const lastCommunity = useRef<string | null>(prefill.fare?.community ?? null);
 
   const {
     register,
     handleSubmit,
+    setValue,
+    getValues,
+    watch,
+    setError,
+    setFocus,
     formState: { errors },
   } = useForm<BookingForm, any, BookingData>({
     resolver: zodResolver(bookingSchema),
@@ -156,6 +163,16 @@ export default function Booking() {
     .toISOString()
     .slice(0, 16);
 
+  const pickupValue = watch("pickupAddress");
+  const destinationValue = watch("destinationAddress");
+  const communityHint = "Add your street address after the community name.";
+  const pickupHint =
+    fare && fare.direction === "toAirport" && pickupValue === fare.community ? communityHint : undefined;
+  const destinationHint =
+    fare && fare.direction === "fromAirport" && destinationValue === fare.community
+      ? communityHint
+      : undefined;
+
   useEffect(() => {
     if (!showPaymentModal) return;
     const onKey = (e: KeyboardEvent) => {
@@ -165,7 +182,32 @@ export default function Booking() {
     return () => window.removeEventListener("keydown", onKey);
   }, [showPaymentModal]);
 
+  // Choosing a fare fills in the airport side and the community side of the trip.
+  const onFareChange = (next: FareSelection | null) => {
+    setFare(next);
+    if (!next) return;
+
+    const airportField = next.direction === "fromAirport" ? "pickupAddress" : "destinationAddress";
+    const otherField = next.direction === "fromAirport" ? "destinationAddress" : "pickupAddress";
+    const other = getValues(otherField);
+
+    setValue(airportField, business.airport, { shouldValidate: true });
+    // Only replace the other field if it is empty or still holds what we filled in before.
+    if (!other || other === business.airport || other === lastCommunity.current) {
+      setValue(otherField, next.community, { shouldValidate: true });
+    }
+    lastCommunity.current = next.community;
+  };
+
   const onValid = (data: BookingData) => {
+    if (fare) {
+      const otherField = fare.direction === "fromAirport" ? "destinationAddress" : "pickupAddress";
+      if (data[otherField].trim().toLowerCase() === fare.community.trim().toLowerCase()) {
+        setError(otherField, { type: "manual", message: "Add your street address after the community name." });
+        setFocus(otherField);
+        return;
+      }
+    }
     setSubmitError("");
     setFormData(data);
     setShowPaymentModal(true);
@@ -178,9 +220,9 @@ export default function Booking() {
     setSubmitError("");
 
     try {
-      const fareNote = prefill.fare
-        ? `Fixed fare $${prefill.fare.amount} (${prefill.fare.community}, ${
-            prefill.fare.direction === "fromAirport" ? "from" : "to"
+      const fareNote = fare
+        ? `Fixed fare $${fare.amount} (${fare.community}, ${
+            fare.direction === "fromAirport" ? "from" : "to"
           } the airport, HST included).`
         : "";
       const notes = [formData.notes?.trim(), fareNote].filter(Boolean).join(" ");
@@ -190,6 +232,7 @@ export default function Booking() {
         passengers: Number(formData.passengers),
         luggage: formData.luggage ? Number(formData.luggage) : 0,
         notes: notes || undefined,
+        preferredVehicleType: "SEDAN", // the server expects this field; the dispatcher assigns the real vehicle
         paymentOption,
         pickupPlaceId: null,
         destinationPlaceId: null,
@@ -232,25 +275,8 @@ export default function Booking() {
           pickup at no charge.
         </p>
 
-        {prefill.fare && (
-          <div className="mt-8 rounded-xl bg-black p-6 text-white" aria-live="polite">
-            <p className="text-sm text-white/70">
-              {prefill.fare.direction === "fromAirport"
-                ? `Airport to ${prefill.fare.community}`
-                : `${prefill.fare.community} to the airport`}
-            </p>
-            <p className="mt-1 text-4xl font-semibold tracking-tight text-[#F0B010]">
-              ${prefill.fare.amount}
-            </p>
-            <p className="mt-1 text-sm text-white/60">
-              HST included. Same fare for every vehicle. Enter your exact address below.
-            </p>
-          </div>
-        )}
-
-        <div className="mt-8 space-y-6">
-          <FlatRatesDropdown />
-          <CustomBookingCard />
+        <div className="mt-8">
+          <FarePicker initial={prefill.fare} onChange={onFareChange} />
         </div>
 
         <form onSubmit={handleSubmit(onValid)} noValidate className="mt-8 space-y-6">
@@ -261,6 +287,7 @@ export default function Booking() {
               <Field
                 id="pickupAddress"
                 label="Pickup address"
+                hint={pickupHint}
                 error={errors.pickupAddress?.message}
                 className="md:col-span-2"
               >
@@ -276,6 +303,7 @@ export default function Booking() {
               <Field
                 id="destinationAddress"
                 label="Destination address"
+                hint={destinationHint}
                 error={errors.destinationAddress?.message}
                 className="md:col-span-2"
               >
@@ -315,6 +343,7 @@ export default function Booking() {
                 <input
                   type="number"
                   min="1"
+                  max="7"
                   inputMode="numeric"
                   className={inputClass}
                   {...aria("passengers", errors.passengers?.message)}
@@ -406,7 +435,11 @@ export default function Booking() {
           </button>
         </form>
 
-        <section className="mt-10 rounded-xl border border-neutral-200 bg-white p-5 sm:p-6">
+        <div className="mt-6">
+          <CustomBookingCard />
+        </div>
+
+        <section className="mt-6 rounded-xl border border-neutral-200 bg-white p-5 sm:p-6">
           <h2 className="text-lg font-semibold text-neutral-900">Booking policy</h2>
           <dl className="mt-4 grid gap-5 text-sm md:grid-cols-3">
             <div>
@@ -477,9 +510,9 @@ export default function Booking() {
                   {formData.flightNumber}
                 </SummaryRow>
               )}
-              {prefill.fare && (
+              {fare && (
                 <p className="border-t border-neutral-200 pt-2.5 font-semibold text-neutral-900">
-                  Fixed fare ${prefill.fare.amount}, HST included
+                  Fixed fare ${fare.amount}, HST included
                 </p>
               )}
             </div>

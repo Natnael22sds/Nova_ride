@@ -1,33 +1,52 @@
-// CustomBookingCard.tsx
-export default function CustomBookingCard() {
-  function contactUs() {
-    window.location.href =
-      "mailto:novaridecustomerservice@gmail.com?subject=Custom Booking Request&body=Hello NovaRide,%0A%0AI would like to request a custom booking.%0A%0APickup Location:%0ADestination:%0APreferred Date:%0ANumber of Passengers:%0AAdditional Details:%0A";
-  }
+import { Mail, MessageCircle, Phone } from "lucide-react";
+import { business } from "../components/Business";
+import { ui } from "../components/ui";
 
+const emailBody = [
+  "Hello Nova Ride,",
+  "",
+  "I would like to request a custom booking.",
+  "",
+  "Pickup location:",
+  "Destination:",
+  "Preferred date and time:",
+  "Number of passengers:",
+  "Additional details:",
+].join("\n");
+
+const emailHref = `${business.emailHref}?subject=${encodeURIComponent(
+  "Custom booking request"
+)}&body=${encodeURIComponent(emailBody)}`;
+
+const whatsappHref = `${business.whatsappHref.split("?")[0]}?text=${encodeURIComponent(
+  "Hi Nova Ride, I'd like to ask about a custom booking."
+)}`;
+
+const secondary = `inline-flex items-center justify-center gap-2 rounded-md border border-neutral-300 px-4 py-2.5 text-sm font-semibold text-neutral-900 transition-colors hover:bg-neutral-50 ${ui.focus}`;
+
+export default function CustomBookingCard() {
   return (
-    <div className="mb-8 p-4 sm:p-6 bg-gradient-to-br from-purple-50 to-blue-50/30 rounded-xl border border-purple-100">
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-full bg-purple-100 flex items-center justify-center flex-shrink-0">
-            <span className="text-2xl">✉️</span>
-          </div>
-          <div>
-            <h3 className="text-base font-semibold text-gray-800">
-              Need a Custom Booking?
-            </h3>
-            <p className="text-sm text-gray-500">
-              Special requirements? Contact us directly
-            </p>
-          </div>
-        </div>
-        <button
-          onClick={contactUs}
-          className="px-6 py-2.5 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white font-medium rounded-lg transition-all duration-200 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 whitespace-nowrap"
-        >
-          Request Custom Booking
-        </button>
+    <aside className="rounded-xl border border-neutral-200 bg-white p-5 sm:p-6">
+      <h2 className="text-lg font-semibold text-neutral-900">Need something different?</h2>
+      <p className="mt-1 max-w-xl text-sm leading-relaxed text-neutral-600">
+        Groups of more than 7, tours, long-distance trips, or any special requirement. Contact us
+        and we&rsquo;ll arrange it.
+      </p>
+
+      <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+        <a href={business.phoneHref} className={`${ui.btnDark} gap-2`}>
+          <Phone className="h-4 w-4" aria-hidden="true" />
+          Call {business.phone}
+        </a>
+        <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className={secondary}>
+          <MessageCircle className="h-4 w-4" aria-hidden="true" />
+          WhatsApp
+        </a>
+        <a href={emailHref} className={secondary}>
+          <Mail className="h-4 w-4" aria-hidden="true" />
+          Email us
+        </a>
       </div>
-    </div>
+    </aside>
   );
 }

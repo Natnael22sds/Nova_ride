@@ -38,10 +38,13 @@ export default function Navbar() {
     e.preventDefault();
     setOpen(false);
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    document
-      .getElementById(id)
-      ?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-    window.history.replaceState(null, "", `#${id}`);
+    // Wait one frame so the menu has closed before measuring where to scroll.
+    window.requestAnimationFrame(() => {
+      document
+        .getElementById(id)
+        ?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+      window.history.replaceState(null, "", `#${id}`);
+    });
   };
 
   return (
@@ -124,7 +127,10 @@ export default function Navbar() {
       </div>
 
       {open && (
-        <div id="mobile-menu" className="border-t border-white/10 bg-black lg:hidden">
+        <div
+          id="mobile-menu"
+          className="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-white/10 bg-black shadow-lg lg:hidden"
+        >
           <ul className={`${ui.container} flex flex-col py-2`}>
             {navLinks.map((link) => (
               <li key={link.id}>

@@ -1,24 +1,11 @@
 {
-  "name": "NovaRide",
-  "short_name": "NovaRide",
-  "description": "Premium Taxi & Limo Service in Halifax",
-  "theme_color": "#1a1a2e",
-  "background_color": "#1a1a2e",
-  "display": "standalone",
-  "orientation": "portrait",
-  "start_url": "/",
+  "name": "Nova Ride Premium Taxi & Limo",
+  "short_name": "Nova Ride",
   "icons": [
-    {
-      "src": "/favicon-192x192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "/favicon-512x512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
-  ]
+    { "src": "/favicon-192x192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/favicon-512x512.png", "sizes": "512x512", "type": "image/png" }
+  ],
+  "theme_color": "#000000",
+  "background_color": "#000000",
+  "display": "standalone"
 }
